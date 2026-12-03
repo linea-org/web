@@ -3,7 +3,8 @@ export const SITE_URL =
 
 export const SITE_NAME = "Linea";
 
-export const SITE_TITLE = "Linea Labs · The AI agent runtime for production agents";
+/** Brand plus category, so a search for "linea software" or "linea lab" reads as a match. */
+export const SITE_TITLE = "Linea, AI agent runtime software | Linea Labs";
 
 export const SITE_DESCRIPTION =
-  "Linea Labs builds Linea, an AI agent runtime and control plane. You ship the agent. Linea runs the graph, holds the checkpoint, and replays the failed step.";
+  "Linea is AI agent runtime software from Linea Labs. It runs the graph behind your production agent, checkpoints every step, and replays the one that failed.";

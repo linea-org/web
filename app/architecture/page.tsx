@@ -18,8 +18,9 @@ import { SHOTS } from "@/lib/shots";
 
 export const metadata = pageMeta({
   title: "Architecture",
+  fullTitle: "Architecture: API, workers, leases, checkpoints | Linea Labs",
   description:
-    "One published graph, an API that starts the run, queue-backed workers with a 30-second lease, and a checkpoint after every completed node.",
+    "How Linea runs an agent: one published graph, an API that starts the run, queue-backed workers on a 30-second lease, and a checkpoint after every node.",
   path: "/architecture",
 });
 

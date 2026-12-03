@@ -3,14 +3,16 @@ import { Story } from "@/components/landing/story";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { Button, SparseMain } from "@/components/landing/ui";
 import { JsonLd } from "@/components/seo/json-ld";
+import { TrackView } from "@/components/seo/track-view";
 import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 import { breadcrumbGraph, faqGraph, pricingGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Pricing",
+  fullTitle: "Pricing: free in early access, then usage-based | Linea Labs",
   description:
-    "Linea is free during early access. Transparent usage-based pricing is coming soon.",
+    "Linea is free to use during early access. Usage-based pricing is planned, and Linea Labs will publish clear pricing before introducing any paid plan.",
   path: "/pricing",
 });
 
@@ -29,6 +31,8 @@ const PRICING_FAQ = [
 export default function PricingPage() {
   return (
     <SiteChrome cta={false}>
+      {/* GA4 view_pricing: fired once per view, on top of the automatic page_view. */}
+      <TrackView event="view_pricing" />
       <JsonLd data={pricingGraph()} />
       <JsonLd data={faqGraph(PRICING_FAQ)} />
       <JsonLd

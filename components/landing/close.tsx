@@ -31,7 +31,7 @@ const PATHS = [
 export function Close() {
   return (
     <Band rule={false} className="lp-defer">
-      <section id="start" className={`px-5 sm:px-8 ${SECTION_Y}`}>
+      <section id="start" data-ga-location="closing_cta" className={`px-5 sm:px-8 ${SECTION_Y}`}>
         <h2 className="text-center text-4xl leading-[1.05] font-medium tracking-[-0.04em] sm:text-5xl">
           Ready to build with Linea?
         </h2>

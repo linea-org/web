@@ -19,7 +19,7 @@ cp .env.example .env.local   # then fill in the values below
 pnpm dev                     # http://localhost:3000
 ```
 
-Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
+Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, and `pnpm indexnow` (see [docs/indexnow.md](docs/indexnow.md)).
 
 Without the Sanity project ID the site still renders, but the blog is empty. Without a Resend key the newsletter form says signups are not open yet.
 
@@ -53,6 +53,8 @@ Blog posts come from Sanity and refresh within about a minute of an edit, with n
 - `/getting-started` redirects to the docs site (see `next.config.ts`).
 - Sitemap dates for static pages come from `lib/page-dates.ts`. Update a page's date in the same commit that materially changes it. Blog dates come from Sanity.
 - Structured data is built in `lib/schema.ts`.
+- After publishing or materially changing a page, ping IndexNow with `pnpm indexnow` ([docs/indexnow.md](docs/indexnow.md)).
+- Google Analytics events (`waitlist_click`, `view_pricing`, `outbound_click`) are defined in `lib/analytics.ts`. Name a block's `location` with a `data-ga-location` attribute.
 
 ## Working in this repo
 

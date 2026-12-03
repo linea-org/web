@@ -14,8 +14,10 @@ const STATIC = [
   "/pricing",
   "/architecture",
   "/sdk",
-  "/faq",
 ] as const;
+
+// /faq is left out on purpose: it redirects to /#faq (app/faq/page.tsx), and a sitemap should
+// list only URLs that answer 200.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await listPosts();
