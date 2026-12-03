@@ -5,7 +5,8 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Careers",
-  description: "Learn about careers and future opportunities at Linea Labs.",
+  fullTitle: "Careers: no open roles yet, and what comes next | Linea Labs",
+  description: "Linea Labs has no open roles today. Read what we are building and how future roles will be posted, with clear ownership, scope, and expectations.",
   path: "/careers",
 });
 

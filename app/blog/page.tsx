@@ -8,8 +8,9 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Blog",
+  fullTitle: "Blog: AI agent runtime notes and checkpoints | Linea Labs",
   description:
-    "Notes on executing the graph, holding the checkpoint, and operating production agents.",
+    "Notes from the Linea Labs team on running an AI agent runtime in production: executing the graph, holding the checkpoint, and replaying a failed step.",
   path: "/blog",
 });
 

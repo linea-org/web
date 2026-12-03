@@ -32,11 +32,18 @@ export const SWIPE_ITEM = "w-[85%] shrink-0 snap-start sm:w-[60%] md:w-auto";
 export function Container({
   children,
   className = "",
+  gaLocation,
 }: {
   children: ReactNode;
   className?: string;
+  /** Names this block for the GA4 `location` parameter (see lib/analytics.ts). */
+  gaLocation?: string;
 }) {
-  return <div className={`px-5 sm:px-8 ${className}`}>{children}</div>;
+  return (
+    <div data-ga-location={gaLocation} className={`px-5 sm:px-8 ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 /** Short centered pages (careers, pricing, 404): the landing's glow, the cat, and a serif title. */

@@ -20,12 +20,19 @@ export function socialTitle(title: string): string {
 
 export function pageMeta({
   title,
+  fullTitle,
   description,
   path,
   type = "website",
   index = true,
 }: {
+  /** Short page name. The root layout's template adds " · Linea". */
   title: string;
+  /**
+   * Complete <title>, used as written instead of `title` plus the template. For pages whose
+   * title should read "<what the page is> | Linea Labs" at 50 to 60 characters.
+   */
+  fullTitle?: string;
   description: string;
   path: string;
   type?: "website" | "article";
@@ -33,10 +40,10 @@ export function pageMeta({
 }): Metadata {
   const url = absoluteUrl(path);
   const image = ogImageUrl(path);
-  const shareTitle = socialTitle(title);
+  const shareTitle = socialTitle(fullTitle ?? title);
 
   return {
-    title,
+    title: fullTitle ? { absolute: fullTitle } : title,
     description,
     alternates: { canonical: url },
     robots: index

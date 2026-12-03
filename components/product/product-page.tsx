@@ -21,6 +21,7 @@ import {
   LinkCards,
 } from "@/components/landing/blocks";
 import { Faq } from "@/components/landing/faq";
+import { ReadMoreRow } from "@/components/landing/read-more";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { Button, HEADING_GAP } from "@/components/landing/ui";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL, PLATFORM_URL } from "@/lib/docs";
@@ -312,6 +313,8 @@ export async function ProductPage({ product }: { product: Product }) {
         <Header product={product} />
         <Facts product={product} />
         <Body product={product} />
+        {/* The explainers sit on the runtime page, where the "what is a runtime" question starts. */}
+        {product.slug === "runtime" ? <ReadMoreRow /> : null}
         <RelatedPosts tags={TAGS[product.slug]} />
         <Faq
           items={faqsFor(...QUESTIONS[product.slug])}

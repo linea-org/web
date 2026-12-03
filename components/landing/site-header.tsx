@@ -175,7 +175,7 @@ function NavEntry({ item }: { item: NavItem }) {
 export async function SiteHeader() {
   return (
     <Band sticky rule={false}>
-      <header className="relative flex h-14 items-center justify-between px-5 sm:px-8">
+      <header data-ga-location="nav" className="relative flex h-14 items-center justify-between px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5">
             <Logo />

@@ -112,7 +112,7 @@ export async function Hero() {
     <>
       <Band rule={false} className="relative">
         <HeroGlow />
-        <Container className={`relative z-10 flex flex-col items-center pt-14 text-center sm:pt-16 lg:pt-20 ${SECTION_PB}`}>
+        <Container gaLocation="hero" className={`relative z-10 flex flex-col items-center pt-14 text-center sm:pt-16 lg:pt-20 ${SECTION_PB}`}>
           <PageLabel>The AI agent runtime and control plane</PageLabel>
           <h1 className="mx-auto mt-6 font-serif text-[2.75rem] leading-[1.02] font-normal tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.75rem]">
             Build and operate

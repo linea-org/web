@@ -7,6 +7,15 @@ export type BlogMeta = {
   author: string;
   excerpt: string;
   image: string;
+  /** Pixel size of `image`, so the page can reserve its space. Zero when unknown. */
+  imageWidth: number;
+  imageHeight: number;
+  /** Describes the hero image. Empty means decorative. */
+  imageAlt: string;
+  /** Full <title> when it differs from the headline; empty to use the headline. */
+  seoTitle: string;
+  /** Finished social card (1200 x 630); empty to generate one. */
+  socialImage: string;
   tags: string[];
 };
 

@@ -111,7 +111,7 @@ export function SiteFooter() {
     <Band rule={false}>
       <div className="px-5 pb-5 sm:px-8 sm:pb-8">
         {/* lg min-height: the mascot and its bubbles stand about 235px tall, so a short link list must not let them climb into the Company column. */}
-        <footer className="lp-surface lp-surface-floor relative overflow-hidden rounded-[14px] px-6 sm:px-10">
+        <footer data-ga-location="footer" className="lp-surface lp-surface-floor relative overflow-hidden rounded-[14px] px-6 sm:px-10">
           <div aria-hidden className="lp-noise absolute inset-0" />
           <div className="relative lg:flex lg:min-h-[29rem] lg:flex-col">
             <div className="flex flex-col gap-8 pt-8 pb-8 sm:gap-10 sm:pt-14 sm:pb-10 lg:flex-row lg:items-center lg:gap-16">

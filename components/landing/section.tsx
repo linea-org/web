@@ -82,7 +82,7 @@ export function PageHero({
   return (
     <Band rule={false} className="relative">
       <HeroGlow />
-      <Container className={`relative z-10 ${SECTION_Y}`}>
+      <Container gaLocation="hero" className={`relative z-10 ${SECTION_Y}`}>
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
           <PageLabel>{eyebrow}</PageLabel>
           <h1
@@ -117,16 +117,20 @@ export function Section({
   children,
   className = "",
   defer = true,
+  gaLocation,
 }: {
   id?: string;
   children: ReactNode;
   className?: string;
   defer?: boolean;
+  /** Names this section for the GA4 `location` parameter (see lib/analytics.ts). */
+  gaLocation?: string;
 }) {
   return (
     <Band rule={false} className={defer ? "lp-defer" : ""}>
       <section
         id={id}
+        data-ga-location={gaLocation}
         className={`px-5 sm:px-8 ${SECTION_Y} ${className}`}
       >
         {children}

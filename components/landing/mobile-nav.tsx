@@ -70,7 +70,7 @@ export function MobileNav() {
     ({ "--i": row++ }) as CSSProperties;
 
   return (
-    <details ref={detailsRef} onToggle={handleToggle} className="lp-menu group lg:hidden">
+    <details ref={detailsRef} onToggle={handleToggle} data-ga-location="nav" className="lp-menu group lg:hidden">
       <summary
         className="lp-btn lp-btn-secondary inline-flex size-9 cursor-pointer list-none items-center justify-center border border-white/20 text-foreground [&::-webkit-details-marker]:hidden"
       >

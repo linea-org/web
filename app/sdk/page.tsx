@@ -17,8 +17,9 @@ import { SHOTS } from "@/lib/shots";
 
 export const metadata = pageMeta({
   title: "TypeScript SDK",
+  fullTitle: "TypeScript SDK to start and read agent runs | Linea Labs",
   description:
-    "The Linea SDK is TypeScript. Your app starts executions and reads them back, and a server key can prepare workflows. An admin publishes a version in the dashboard, and the host runs that published version.",
+    "The Linea SDK is TypeScript. Your app starts executions and reads them back; an admin publishes a version in the dashboard and the host runs that version.",
   path: "/sdk",
 });
 

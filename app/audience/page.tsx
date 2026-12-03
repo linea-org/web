@@ -17,6 +17,7 @@ import { SHOTS } from "@/lib/shots";
 
 export const metadata = pageMeta({
   title: "Who it is for",
+  fullTitle: "Who Linea is for: teams running AI agents | Linea Labs",
   description:
     "Linea is for technical builders who would otherwise assemble the ops layer themselves: runtime, replay, memory, and the records around the run.",
   path: "/audience",

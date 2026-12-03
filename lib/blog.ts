@@ -17,6 +17,11 @@ const META_FIELDS = /* groq */ `
   "author": coalesce(author, "Linea Labs"),
   "excerpt": coalesce(excerpt, ""),
   "image": coalesce(image.asset->url, ""),
+  "imageWidth": coalesce(image.asset->metadata.dimensions.width, 0),
+  "imageHeight": coalesce(image.asset->metadata.dimensions.height, 0),
+  "imageAlt": coalesce(image.alt, ""),
+  "seoTitle": coalesce(seoTitle, ""),
+  "socialImage": coalesce(socialImage.asset->url, ""),
   "tags": coalesce(tags, [])
 `;
 
@@ -26,7 +31,12 @@ const POST_QUERY = /* groq */ `*[_type == "post" && slug.current == $slug][0] {
   ${META_FIELDS},
   body[]{
     ...,
-    _type == "image" => { ..., "url": asset->url }
+    _type == "image" => {
+      ...,
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
+    }
   }
 }`;
 

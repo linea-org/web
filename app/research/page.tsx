@@ -77,8 +77,9 @@ function ResearchCards({ items }: { items: ResearchNote[] }) {
 
 export const metadata = pageMeta({
   title: "Research",
+  fullTitle: "Research: host, checkpoint and fix loop notes | Linea Labs",
   description:
-    "Notes on the substrate production agents need: a host that executes the graph, a checkpoint, and a fix loop.",
+    "Research notes from Linea Labs on what production agents need: a host that executes the graph, a checkpoint after each step, and a fix loop.",
   path: "/research",
 });
 
