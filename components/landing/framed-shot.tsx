@@ -25,9 +25,14 @@ export function FramedShot({
    */
   stretch = false,
   className = "",
+  width,
+  height,
 }: {
   src: string;
   alt: string;
+  /** The image's own pixel size, when it is not a 1627 x 967 console shot. */
+  width?: number;
+  height?: number;
   sizes?: string;
   eager?: boolean;
   match?: boolean;
@@ -62,7 +67,14 @@ export function FramedShot({
       className={`lp-reveal ${GLASS_FRAME} ${match ? "flex h-full items-center" : ""} ${className}`}
     >
       <div className={`${GLASS_INNER} w-full bg-black`}>
-        <PlatformShot src={src} alt={alt} sizes={sizes} eager={eager} />
+        <PlatformShot
+          src={src}
+          alt={alt}
+          sizes={sizes}
+          eager={eager}
+          width={width}
+          height={height}
+        />
       </div>
     </div>
   );

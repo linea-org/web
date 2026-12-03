@@ -103,7 +103,15 @@ const components: PortableTextComponents = {
     ),
   },
   types: {
-    image: ({ value }) => <MdImage src={value?.url} alt={value?.alt ?? ""} />,
+    image: ({ value }) => (
+      <MdImage
+        src={value?.url}
+        alt={value?.alt ?? ""}
+        width={value?.width}
+        height={value?.height}
+        caption={value?.caption}
+      />
+    ),
     code: CodeBlock,
     codeSwitcher: ({ value }) => (
       <SwitchableCode typescript={value?.typescript} python={value?.python} />

@@ -26,7 +26,8 @@ import {
 } from "@/lib/blog";
 import { LinkCards } from "@/components/landing/blocks";
 import { getProduct, PRODUCTS, type ProductSlug } from "@/lib/product";
-import { articleGraph, breadcrumbGraph } from "@/lib/schema";
+import { faqFromBody } from "@/lib/blog-faq";
+import { articleGraph, breadcrumbGraph, faqGraph } from "@/lib/schema";
 import { ogImageUrl, pageMeta } from "@/lib/seo";
 
 /** Posts are about the runtime, so an untagged one still points at that page. */
@@ -78,6 +79,8 @@ export async function generateMetadata({
   const path = `/blog/${slug}`;
   const base = pageMeta({
     title: meta.title,
+    // A post may carry its own title tag (brand last); otherwise the headline plus the site suffix.
+    fullTitle: meta.seoTitle || undefined,
     description: meta.excerpt,
     path,
     type: "article",
@@ -109,6 +112,7 @@ export default async function PostPage({ params }: PostPageProps) {
 
   const date = formatPostDate(meta.date);
   const products = productsFor(meta.tags);
+  const faq = faqFromBody(body);
 
   return (
     <SiteChrome cta={false}>
@@ -130,6 +134,7 @@ export default async function PostPage({ params }: PostPageProps) {
           { name: meta.title, path: `/blog/${slug}` },
         ])}
       />
+      {faq.length > 0 ? <JsonLd data={faqGraph(faq)} /> : null}
       <main>
         <Band rule={false}>
           <article className="px-5 sm:px-8">
@@ -167,7 +172,9 @@ export default async function PostPage({ params }: PostPageProps) {
 
             <FramedShot
               src={meta.image}
-              alt=""
+              alt={meta.imageAlt}
+              width={meta.imageWidth || undefined}
+              height={meta.imageHeight || undefined}
               eager
               sizes="(min-width: 80rem) 80rem, 100vw"
               className={HEADING_GAP}

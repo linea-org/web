@@ -11,6 +11,13 @@ export const post = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "seoTitle",
+      title: "Title tag",
+      type: "string",
+      description:
+        "Optional. The full <title> when it should differ from the headline, brand last (for example \"... | Linea Labs\"). Leave empty to use the headline plus \" · Linea\".",
+    }),
+    defineField({
       name: "slug",
       type: "slug",
       options: { source: "title", maxLength: 96 },
@@ -42,7 +49,23 @@ export const post = defineType({
       type: "image",
       description: "Product screenshot, 1627 x 967 works best.",
       options: { hotspot: false },
+      fields: [
+        defineField({
+          name: "alt",
+          type: "string",
+          title: "Alt text",
+          description: "What the image shows. Leave empty only if it is purely decorative.",
+        }),
+      ],
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "socialImage",
+      title: "Social card (optional)",
+      type: "image",
+      description:
+        "A finished 1200 x 630 PNG or JPG used as the Open Graph and Twitter card as it is. Leave empty to generate the usual card from the title and hero image.",
+      options: { hotspot: false },
     }),
     defineField({
       name: "tags",
@@ -101,6 +124,12 @@ export const post = defineType({
               type: "string",
               title: "Alt text",
               validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "caption",
+              type: "string",
+              title: "Caption",
+              description: "Optional one-line caption shown under the image.",
             }),
           ],
         }),

@@ -18,9 +18,14 @@ export function PlatformShot({
   fit = "contain",
   tone = "neutral",
   className = "",
+  width = SHOT_SIZE.width,
+  height = SHOT_SIZE.height,
 }: {
   src: string;
   alt: string;
+  /** The image's own pixel size when it is not a 1627 x 967 console shot, so its space is reserved. */
+  width?: number;
+  height?: number;
   eager?: boolean;
   sizes?: string;
   fill?: boolean;
@@ -32,8 +37,8 @@ export function PlatformShot({
   const { props } = getImageProps({
     src,
     alt,
-    width: SHOT_SIZE.width,
-    height: SHOT_SIZE.height,
+    width,
+    height,
     sizes,
     quality: 70,
     loading: eager ? "eager" : "lazy",

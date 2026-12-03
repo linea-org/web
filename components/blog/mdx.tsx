@@ -35,18 +35,43 @@ export async function Pre({
 export function MdImage({
   src,
   alt = "",
+  width,
+  height,
+  caption,
 }: {
   src?: string;
   alt?: string;
+  /** Pixel size of the file, so the browser reserves the right space before it loads. */
+  width?: number;
+  height?: number;
+  /** One line shown under the image. */
+  caption?: string;
 }) {
   if (!src) {
     return null;
   }
 
-  return (
-    <span className="my-8 block overflow-hidden rounded-[10px] ring-1 ring-white/10">
-      <PlatformShot src={src} alt={alt} sizes="(min-width: 768px) 42rem, 100vw" />
+  const frame = (
+    <span className="block overflow-hidden rounded-[10px] ring-1 ring-white/10">
+      <PlatformShot
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="(min-width: 768px) 42rem, 100vw"
+      />
     </span>
+  );
+
+  if (!caption) {
+    return <span className="my-8 block">{frame}</span>;
+  }
+
+  return (
+    <figure className="my-8">
+      {frame}
+      <figcaption className="mt-3 text-center text-sm text-muted">{caption}</figcaption>
+    </figure>
   );
 }
 
