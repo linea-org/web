@@ -64,7 +64,7 @@ export const post = defineType({
       title: "Social card (optional)",
       type: "image",
       description:
-        "A finished 1200 x 630 PNG or JPG used as the Open Graph and Twitter card as it is. Leave empty to generate the usual card from the title and hero image.",
+        "A finished 1200 x 630 PNG used as the Open Graph and Twitter card as it is. Leave empty to generate the usual card from the title and hero image.",
       options: { hotspot: false },
     }),
     defineField({

@@ -37,7 +37,7 @@ const client = createClient({
 });
 
 const post = await client.fetch(
-  `*[_type == "post" && slug.current == $slug][0]{ _id, title, body }`,
+  `*[_type == "post" && slug.current == $slug][0]{ _id, _rev, title, body }`,
   { slug: SOURCE_SLUG },
 );
 if (!post) {
@@ -81,8 +81,19 @@ if (!write) {
   process.exit(0);
 }
 
-await client
-  .patch(post._id)
-  .insert("before", `body[${at}]`, [pointer])
-  .commit();
+// ifRevisionID makes the write fail if the post changed since it was read, so the position above
+// cannot land in the wrong place and two overlapping runs cannot both insert the paragraph.
+try {
+  await client
+    .patch(post._id)
+    .ifRevisionId(post._rev)
+    .insert("before", `body[${at}]`, [pointer])
+    .commit();
+} catch (error) {
+  if (error?.statusCode === 409) {
+    console.error("\nThe post changed while this ran. Nothing was written; run the script again.");
+    process.exit(1);
+  }
+  throw error;
+}
 console.log("\nWritten. The site picks it up within about a minute.");
