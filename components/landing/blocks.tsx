@@ -221,17 +221,19 @@ export function LinkCards({
       {items.map((item, index) => {
         const surface = SURFACES[index % SURFACES.length];
         // Two columns (sm to lg) leave an odd last card alone on the left: centre it
-        // under the pair, at one column's width. From lg it is back in its own column.
+        // under the pair, at one column's width. From lg it is back in its own column;
+        // a lone card takes the middle of the three columns, so it stays centred.
         const orphan =
           items.length % 2 === 1 && index === items.length - 1
             ? "sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.375rem)] lg:col-span-1 lg:mx-0 lg:w-auto"
             : "";
+        const alone = items.length === 1 ? "lg:col-start-2" : "";
 
         return (
           <Link
             key={item.href}
             href={item.href}
-            className={`lp-surface lp-press group flex flex-col rounded-[10px] px-5 py-6 sm:px-6 ${surface.card} ${orphan}`}
+            className={`lp-surface lp-press group flex flex-col rounded-[10px] px-5 py-6 sm:px-6 ${surface.card} ${orphan} ${alone}`}
           >
             <span className="flex items-center justify-between gap-4">
               <span
