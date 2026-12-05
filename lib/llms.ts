@@ -76,6 +76,7 @@ export function llmsTxt(posts: LlmsPost[]): string {
     `- [About](${page("/about")}): Who Linea Labs is and what it is building.`,
     `- [Contact](${page("/contact")}): ${CONTACT_EMAIL}.`,
     `- [Privacy policy](${page("/privacy")}): What the site collects.`,
+    `- [Terms of use](${page("/terms")}): The terms for using the site and early access.`,
     "",
     "## Source",
     "",

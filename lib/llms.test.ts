@@ -26,7 +26,7 @@ describe("llms.txt", () => {
   });
 
   it("lists the trust pages and developer resources", () => {
-    for (const path of ["/about", "/contact", "/privacy", "/developers"]) {
+    for (const path of ["/about", "/contact", "/privacy", "/terms", "/developers"]) {
       expect(text).toContain(`(https://www.getlinea.app${path})`);
     }
     expect(text).toContain("contact@getlinea.app");

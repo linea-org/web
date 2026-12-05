@@ -9,6 +9,7 @@ const STATIC = [
   "/about",
   "/contact",
   "/privacy",
+  "/terms",
   "/developers",
   "/audience",
   "/blog",

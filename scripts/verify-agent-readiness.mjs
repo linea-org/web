@@ -34,7 +34,7 @@ const vary = (response) => (response.headers.get("vary") ?? "").toLowerCase()
 }
 
 // 4. Markdown negotiation on the homepage and other pages
-for (const path of ["/", "/runtime", "/about", "/contact", "/privacy", "/developers"]) {
+for (const path of ["/", "/runtime", "/about", "/contact", "/privacy", "/terms", "/developers"]) {
   const markdown = await get(path, "text/markdown")
   const body = await markdown.text()
   check(`${path} answers Accept: text/markdown with 200 Markdown`, markdown.status === 200 && type(markdown).startsWith("text/markdown") && body.trim().length > 0, `${markdown.status} ${type(markdown)}`)
@@ -55,7 +55,7 @@ for (const path of ["/", "/runtime", "/about", "/contact", "/privacy", "/develop
 }
 
 // Trust pages: at least 500 characters of readable text each
-for (const path of ["/about", "/contact", "/privacy"]) {
+for (const path of ["/about", "/contact", "/privacy", "/terms"]) {
   const body = await (await get(path, "text/markdown")).text()
   check(`${path} has at least 500 characters of content`, body.length >= 500, body.length)
 }
@@ -111,7 +111,7 @@ for (const method of ["GET", "POST", "DELETE"]) {
   check("/llms.txt is 200 text/plain", response.status === 200 && type(response).startsWith("text/plain"), `${response.status} ${type(response)}`)
   check("llms.txt starts with an H1 and a summary", /^# .+\n\n> .+/.test(body))
   check("llms.txt says when to use Linea", /## When to use Linea/.test(body) && /probably not what you need/.test(body))
-  check("llms.txt links the OpenAPI document, API catalog, developers page and trust pages", ["/openapi.json", "/.well-known/api-catalog", "/developers", "/about", "/contact", "/privacy"].every((p) => body.includes(p)))
+  check("llms.txt links the OpenAPI document, API catalog, developers page and trust pages", ["/openapi.json", "/.well-known/api-catalog", "/developers", "/about", "/contact", "/privacy", "/terms"].every((p) => body.includes(p)))
 }
 
 // 9. Organization JSON-LD
@@ -135,7 +135,7 @@ for (const method of ["GET", "POST", "DELETE"]) {
 // Discovery
 {
   const sitemap = await (await get("/sitemap.xml")).text()
-  for (const path of ["/about", "/contact", "/privacy", "/developers"]) {
+  for (const path of ["/about", "/contact", "/privacy", "/terms", "/developers"]) {
     check(`sitemap lists ${path}`, sitemap.includes(`${path}</loc>`))
   }
   const robots = await (await get("/robots.txt")).text()
