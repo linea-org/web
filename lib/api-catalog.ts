@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site";
 export const API_ORIGIN = "https://api.getlinea.app";
 
 export const OPENAPI_URL = `${SITE_URL}/openapi.json`;
-export const API_DOCS_URL = `${DOCS_URL}/docs/api`;
+export const API_DOCS_URL = `${DOCS_URL}/docs/reference/api`;
 
 /** RFC 9727: the catalog is a linkset whose first entry anchors itself and lists each API, followed by one entry per API. */
 export function apiCatalog() {

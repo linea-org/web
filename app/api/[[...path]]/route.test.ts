@@ -23,12 +23,12 @@ describe("/api", () => {
     const { error } = await route.GET().json();
     expect(error.message).toContain("not generally available");
     expect(error.message).toContain("/openapi.json");
-    expect(error.message).toContain("https://docs.getlinea.app/docs/api");
+    expect(error.message).toContain("https://docs.getlinea.app/docs/reference/api");
   });
 
   it("points machine readers at the API description and documentation", () => {
     const link = route.GET().headers.get("link") ?? "";
     expect(link).toContain('</openapi.json>; rel="service-desc"');
-    expect(link).toContain('<https://docs.getlinea.app/docs/api>; rel="service-doc"');
+    expect(link).toContain('<https://docs.getlinea.app/docs/reference/api>; rel="service-doc"');
   });
 });

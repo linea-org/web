@@ -1,3 +1,4 @@
+import { API_DOCS_URL } from "@/lib/api-catalog";
 import { API_NOT_SERVED_MESSAGE, apiError } from "@/lib/api-error";
 
 /** Everything under /api answers in JSON, never in the HTML 404 page, so a client that probes this host can parse the answer. */
@@ -6,7 +7,7 @@ function notServed() {
     status: 404,
     headers: {
       "Cache-Control": "no-store",
-      Link: '</openapi.json>; rel="service-desc"; type="application/json", <https://docs.getlinea.app/docs/api>; rel="service-doc"',
+      Link: `</openapi.json>; rel="service-desc"; type="application/json", <${API_DOCS_URL}>; rel="service-doc"`,
     },
   });
 }
