@@ -7,6 +7,9 @@ import { SITE_URL } from "@/lib/site";
 const STATIC = [
   "/",
   "/about",
+  "/contact",
+  "/privacy",
+  "/developers",
   "/audience",
   "/blog",
   "/research",

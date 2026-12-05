@@ -1,0 +1,108 @@
+import { LegalPage, Mail, TextLink } from "@/components/landing/legal-page";
+import { COMPANY_NAME, CONTACT_EMAIL } from "@/lib/company";
+import { pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "Privacy policy",
+  fullTitle: "Privacy policy: what getlinea.app collects and why | Linea Labs",
+  description:
+    "What the Linea Labs website collects when you read it, subscribe to the newsletter or write to us, who handles it for us, and how to ask us to change or delete it.",
+  path: "/privacy",
+});
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      eyebrow="Privacy"
+      title="What this site collects, and why."
+      lead="We collect little. This page lists what, who handles it for us, and how to ask us about it."
+      updated="December 5, 2026"
+      blocks={[
+        {
+          heading: "Who this covers",
+          paragraphs: [
+            `This policy covers the website at www.getlinea.app, run by ${COMPANY_NAME} (“we”, “us”). It covers reading the site, subscribing to the newsletter and writing to us. The Linea platform at platform.getlinea.app handles account data separately and is not covered here.`,
+          ],
+        },
+        {
+          heading: "What we collect",
+          items: [
+            "Your email address, if you subscribe to the newsletter. It is the only thing the signup form asks for.",
+            "Anything you put in an email to us, including your address and name, if you write to us.",
+            "Technical data about your visit: the pages you open, your approximate location from your IP address, your browser and device type, and the page you came from. Our hosting and analytics providers record this.",
+            "Which links you click: on getlinea.app we record clicks on the start-building and waitlist buttons, visits to the pricing page, and clicks that leave the site (the destination and the part of the page the link was in).",
+          ],
+        },
+        {
+          heading: "Analytics and cookies",
+          paragraphs: [
+            "We use two analytics tools. Vercel Web Analytics counts visits in aggregate and is described by Vercel as working without cookies. Google Analytics 4 loads only on getlinea.app, not on preview or local copies, and uses cookies to tell visits and visitors apart. The site has no cookie banner today. If you do not want to be counted, block Google Analytics and its cookies in your browser or with a content blocker. The site works the same either way.",
+            "We do not use advertising cookies, we do not run ads, and we do not build profiles of individuals.",
+          ],
+        },
+        {
+          heading: "How we use it",
+          items: [
+            "To send the newsletter to the people who asked for it, and only that.",
+            "To answer the messages you send us.",
+            "To see which pages are read, so we can fix and write the ones that matter.",
+            "To keep the site secure and working.",
+          ],
+        },
+        {
+          heading: "Who handles it for us",
+          paragraphs: [
+            "We do not sell personal information. These providers process data on our behalf, under their own terms and privacy policies:",
+          ],
+          items: [
+            "Vercel hosts the site and provides Vercel Web Analytics. Hosting records request logs, including IP addresses.",
+            "Google provides Google Analytics 4.",
+            "Resend stores newsletter subscribers and delivers the newsletter.",
+            "Sanity stores the content of our blog and serves its images.",
+          ],
+        },
+        {
+          heading: "How long we keep it",
+          paragraphs: [
+            "We keep a newsletter address until you unsubscribe or ask us to delete it. We keep emails you send us for as long as we need to answer them and keep a record of the conversation. Analytics and hosting logs are kept for the periods our providers set in their own settings. Because these providers may process data outside your country, your information may be transferred across borders.",
+          ],
+        },
+        {
+          heading: "Your choices",
+          items: [
+            "Unsubscribe from the newsletter at any time with the link in any issue.",
+            <>
+              Ask us what we hold about you, or to correct or delete it, by
+              emailing <Mail address={CONTACT_EMAIL} />. We will act on the
+              request or tell you why we cannot.
+            </>,
+            "Block analytics cookies in your browser settings.",
+          ],
+        },
+        {
+          heading: "Children",
+          paragraphs: [
+            "The site is written for developers and is not directed at children. We do not knowingly collect personal information from anyone under 16.",
+          ],
+        },
+        {
+          heading: "Changes to this policy",
+          paragraphs: [
+            "When we change what the site collects, we update this page and its date. Earlier wording is available from us on request.",
+          ],
+        },
+        {
+          heading: "Contact",
+          paragraphs: [
+            <>
+              Questions about this policy go to{" "}
+              <Mail address={CONTACT_EMAIL} />. Our{" "}
+              <TextLink href="/contact">contact page</TextLink> lists the other
+              ways to reach us.
+            </>,
+          ],
+        },
+      ]}
+    />
+  );
+}
