@@ -44,9 +44,12 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-/** The choice as the page sees it: storage first, else what was clicked in this tab. */
+/**
+ * The choice as the page sees it: the latest click in this tab wins, even when the browser refused to save it (an old
+ * "granted" must not outlive a Decline). Otherwise whatever is stored, which another tab may have changed.
+ */
 export function currentConsent(): Consent {
-  return readConsent() ?? memoryChoice;
+  return memoryChoice ?? readConsent();
 }
 
 /** A string snapshot for useSyncExternalStore: `unset`, `granted` or `denied`, plus `+open` while the banner is reopened. */
@@ -58,7 +61,11 @@ export function subscribeConsent(listener: () => void): () => void {
   listeners.add(listener);
   // Another tab changing the choice should change this one too.
   const onStorage = (event: StorageEvent) => {
-    if (event.key === CONSENT_KEY || event.key === null) listener();
+    if (event.key === CONSENT_KEY || event.key === null) {
+      // Another tab chose after this tab's click, so its choice is the newer one.
+      memoryChoice = null;
+      listener();
+    }
   };
   if (typeof window !== "undefined") window.addEventListener("storage", onStorage);
   return () => {

@@ -56,6 +56,28 @@ describe("Markdown route", () => {
     expect(response.headers.get("location")).toBe("https://docs.getlinea.app/");
   });
 
+  it("keeps a decoded slash or host in a segment from choosing where the page is fetched", async () => {
+    for (const segment of ["/example.com", "//example.com", "\\example.com", "@example.com"]) {
+      vi.unstubAllGlobals();
+      await call([segment], async () => new Response(html("<p>x</p>")));
+      const requested = new URL(String(vi.mocked(fetch).mock.calls[0]![0]));
+      expect(requested.origin, segment).toBe("https://www.getlinea.app");
+    }
+    await call(["/example.com"], async () => new Response(html("<p>x</p>")));
+    expect(String(vi.mocked(fetch).mock.calls[0]![0])).toBe("https://www.getlinea.app/%2Fexample.com");
+  });
+
+  it("caches pages but never caches a temporary failure", async () => {
+    const page = await call(["about"], async () => new Response(html("<p>x</p>")));
+    expect(page.headers.get("cache-control")).toContain("s-maxage=3600");
+    const failed = await call(["about"], async () => new Response("boom", { status: 500 }));
+    expect(failed.headers.get("cache-control")).toBe("no-store");
+    const unreachable = await call(["about"], async () => {
+      throw new Error("down");
+    });
+    expect(unreachable.headers.get("cache-control")).toBe("no-store");
+  });
+
   it("says so in Markdown when the page cannot be rendered", async () => {
     const failed = await call(["about"], async () => new Response("boom", { status: 500 }));
     expect(failed.status).toBe(502);

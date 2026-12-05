@@ -14,12 +14,15 @@ const MARKDOWN_HEADERS = {
 
 const REVALIDATE_SECONDS = 3600;
 
+/** Temporary failures must not be cached: a shared cache would keep serving the error after the page recovers. */
+const CACHEABLE = `public, s-maxage=${REVALIDATE_SECONDS}, stale-while-revalidate=86400`;
+
 function markdownResponse(body: string, status: number, canonical?: string) {
   return new Response(body, {
     status,
     headers: {
       ...MARKDOWN_HEADERS,
-      "Cache-Control": `public, s-maxage=${REVALIDATE_SECONDS}, stale-while-revalidate=86400`,
+      "Cache-Control": status >= 500 ? "no-store" : CACHEABLE,
       ...(canonical ? { Link: `<${canonical}>; rel="canonical"` } : {}),
     },
   });
@@ -30,12 +33,21 @@ export async function GET(
   { params }: { params: Promise<{ path?: string[] }> }
 ) {
   const { path = [] } = await params;
-  const pathname = `/${path.join("/")}`;
+  // Route parameters arrive decoded, so a segment can hold a slash or a whole host ("/md/%2Fexample.com"). Encoding
+  // each segment keeps it a path segment, and the origin check refuses anything that still escapes.
+  const pathname = `/${path.map(encodeURIComponent).join("/")}`;
+  const target = new URL(pathname, request.url);
+  if (target.origin !== new URL(request.url).origin) {
+    return markdownResponse(
+      notFoundMarkdown(pathname, SITE_URL, `${DOCS_URL}/docs`),
+      404
+    );
+  }
   const canonical = new URL(pathname, SITE_URL).toString();
 
   let upstream: Response;
   try {
-    upstream = await fetch(new URL(pathname, request.url), {
+    upstream = await fetch(target, {
       headers: { Accept: "text/html" },
       redirect: "manual",
       next: { revalidate: REVALIDATE_SECONDS },

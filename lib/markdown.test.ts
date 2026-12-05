@@ -65,6 +65,16 @@ describe("htmlToMarkdown", () => {
     expect(titled.startsWith("# Docs | Linea\n\nNo heading here")).toBe(true);
   });
 
+  it("keeps the source of a diagram that is only drawn in the browser", () => {
+    const diagram = htmlToMarkdown(
+      '<html><body><main><h1>Post</h1><figure><div role="img" aria-label="Flow"><div class="animate-pulse"></div><pre hidden><code class="language-mermaid">flowchart LR\n  A --> B</code></pre></div><figcaption>How it flows</figcaption></figure></main></body></html>',
+      ORIGIN,
+    );
+    expect(diagram).toContain("flowchart LR");
+    expect(diagram).toContain("A --> B");
+    expect(diagram).toContain("How it flows");
+  });
+
   it("is never empty, even for a page without <main>", () => {
     const bare = htmlToMarkdown("<html><body><p>Only a body</p></body></html>", ORIGIN);
     expect(bare).toContain("Only a body");

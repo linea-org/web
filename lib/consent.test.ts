@@ -103,6 +103,38 @@ describe("stored choice", () => {
   });
 });
 
+describe("a click the browser could not save", () => {
+  it("still beats an older choice that is stored", () => {
+    const { data, storage } = fakeStorage({
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    stubBrowser(storage);
+    data.set(CONSENT_KEY, "granted");
+    expect(currentConsent()).toBe("granted");
+    setConsent("denied");
+    expect(data.get(CONSENT_KEY)).toBe("granted");
+    expect(currentConsent()).toBe("denied");
+    expect(consentSnapshot()).toBe("denied");
+  });
+
+  it("gives way to another tab's later choice", () => {
+    const { data, storage } = fakeStorage({
+      setItem: () => {
+        throw new Error("quota");
+      },
+    });
+    const { win } = stubBrowser(storage);
+    subscribeConsent(() => {});
+    setConsent("denied");
+    data.set(CONSENT_KEY, "granted");
+    const onStorage = win.addEventListener.mock.calls[0]![1] as (e: { key: string | null }) => void;
+    onStorage({ key: CONSENT_KEY });
+    expect(currentConsent()).toBe("granted");
+  });
+});
+
 describe("reopening the banner", () => {
   it("flags the snapshot without changing the stored choice", () => {
     const { data, storage } = fakeStorage();
