@@ -6,14 +6,16 @@
  * unless that component is also live: the ID is set and the page is on getlinea.app, so
  * localhost, preview builds and the Sanity Studio never send an event.
  *
- * The site has no cookie-consent banner, so there is no consent state to read. If one is added,
- * gate `trackEvent` on it here, in this one place.
+ * Google Analytics sets cookies, so it also needs the visitor's consent (lib/consent.ts): until they
+ * choose "Accept" in the cookie banner nothing loads and `trackEvent` sends nothing.
  *
  * Event names (mark `waitlist_click` and `view_pricing` as key events in GA4 Admin):
  *   waitlist_click  { location }
  *   view_pricing    {}
  *   outbound_click  { destination, location }
  */
+
+import { currentConsent } from "@/lib/consent";
 
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
@@ -37,7 +39,7 @@ const GTAG_POLL_MS = 250;
 const GTAG_POLL_TRIES = 40;
 
 export function trackEvent(name: AnalyticsEvent, params: Record<string, string> = {}): void {
-  if (!GA_ID || typeof window === "undefined" || !onLiveHost()) {
+  if (!GA_ID || typeof window === "undefined" || !onLiveHost() || currentConsent() !== "granted") {
     return;
   }
 

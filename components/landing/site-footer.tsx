@@ -4,6 +4,7 @@ import { ExternalIcon } from "@/components/landing/external-icon";
 import { Band } from "@/components/landing/frame";
 import { Logo } from "@/components/landing/logo";
 import { SocialIcon } from "@/components/landing/social-icon";
+import { CookieSettingsButton } from "@/components/seo/cookie-banner";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { SOCIAL_LINKS } from "@/lib/socials";
 
@@ -32,12 +33,16 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/blog", label: "Blog" },
       { href: "/research", label: "Research" },
       { href: "/audience", label: "Who it is for" },
+      { href: "/developers", label: "Developers" },
     ],
   },
   {
     title: "Company",
     links: [
       { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
       { href: "/careers", label: "Careers", badge: "soon" },
     ],
   },
@@ -156,8 +161,9 @@ export function SiteFooter() {
               </div>
             </div>
             <div className="flex flex-col-reverse gap-4 border-t border-white/25 pt-6 pb-6 sm:flex-row sm:items-center sm:justify-between sm:border-t-0 sm:pt-0 sm:pb-8 lg:mt-auto">
-              <p className={`text-sm ${mutedClass}`}>
-                © 2026 Linea Labs. All rights reserved.
+              <p className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-sm ${mutedClass}`}>
+                <span>© 2026 Linea Labs. All rights reserved.</span>
+                <CookieSettingsButton className={`min-h-10 underline underline-offset-4 sm:min-h-0 ${linkClass}`} />
               </p>
               <SocialLinks className="-mx-3.5 flex items-center sm:-mx-2 lg:hidden" />
             </div>

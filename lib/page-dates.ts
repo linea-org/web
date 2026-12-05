@@ -20,6 +20,10 @@ export const PAGE_DATES = {
   "/runtime": "2026-12-03",
   "/replay": "2026-11-22",
   "/memory": "2026-11-22",
+  "/developers": "2026-12-05",
+  "/contact": "2026-12-05",
+  "/privacy": "2026-12-05",
+  "/terms": "2026-12-05",
 } as const;
 
 export type DatedPath = keyof typeof PAGE_DATES;

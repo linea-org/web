@@ -1,3 +1,4 @@
+import { COMPANY_NAME, CONTACT_EMAIL, POSTAL_ADDRESS } from "@/lib/company";
 import { FAQS } from "@/lib/faq";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import {
@@ -12,21 +13,34 @@ const SITE_ID = `${SITE_URL}/#website`;
 const APP_ID = `${SITE_URL}/#app`;
 const LOGO = `${SITE_URL}/linea.svg`;
 
+export function organizationNode(address = POSTAL_ADDRESS) {
+  return {
+    "@type": "Organization",
+    "@id": ORG_ID,
+    name: COMPANY_NAME,
+    url: SITE_URL,
+    email: CONTACT_EMAIL,
+    logo: {
+      "@type": "ImageObject",
+      url: LOGO,
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      email: CONTACT_EMAIL,
+      availableLanguage: "English",
+    },
+    // Only a real address: none is published yet, and a made-up one would be worse than none.
+    ...(address ? { address: { "@type": "PostalAddress", ...address } } : {}),
+    sameAs: [TWITTER_URL, LINKEDIN_URL, GITHUB_URL, DISCORD_URL],
+  };
+}
+
 export function siteGraph() {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        "@id": ORG_ID,
-        name: "Linea Labs",
-        url: SITE_URL,
-        logo: {
-          "@type": "ImageObject",
-          url: LOGO,
-        },
-        sameAs: [TWITTER_URL, LINKEDIN_URL, GITHUB_URL, DISCORD_URL],
-      },
+      organizationNode(),
       {
         "@type": "WebSite",
         "@id": SITE_ID,

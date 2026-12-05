@@ -132,7 +132,14 @@ export function MermaidDiagram({
             {code}
           </pre>
         ) : (
-          <div aria-hidden className="mx-auto h-48 max-w-md animate-pulse rounded-lg bg-white/[0.03]" />
+          <>
+            <div aria-hidden className="mx-auto h-48 max-w-md animate-pulse rounded-lg bg-white/[0.03]" />
+            {/* The diagram is drawn in the browser, so the server HTML carries its source for readers that never run
+                scripts (the Markdown rendition of the page, crawlers). Hidden: it is not shown to anyone. */}
+            <pre hidden>
+              <code className="language-mermaid">{code}</code>
+            </pre>
+          </>
         )}
       </div>
       {caption ? (
