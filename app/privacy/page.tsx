@@ -30,13 +30,14 @@ export default function PrivacyPage() {
             "Your email address, if you subscribe to the newsletter. It is the only thing the signup form asks for.",
             "Anything you put in an email to us, including your address and name, if you write to us.",
             "Technical data about your visit: the pages you open, your approximate location from your IP address, your browser and device type, and the page you came from. Our hosting and analytics providers record this.",
-            "Which links you click: on getlinea.app we record clicks on the start-building and waitlist buttons, visits to the pricing page, and clicks that leave the site (the destination and the part of the page the link was in).",
+            "Which links you click, if you accept Google Analytics: we record clicks on the start-building and waitlist buttons, visits to the pricing page, and clicks that leave the site (the destination and the part of the page the link was in).",
           ],
         },
         {
           heading: "Analytics and cookies",
           paragraphs: [
-            "We use two analytics tools. Vercel Web Analytics counts visits in aggregate and is described by Vercel as working without cookies. Google Analytics 4 loads only on getlinea.app, not on preview or local copies, and uses cookies to tell visits and visitors apart. The site has no cookie banner today. If you do not want to be counted, block Google Analytics and its cookies in your browser or with a content blocker. The site works the same either way.",
+            "We use two analytics tools. Vercel Web Analytics counts visits in aggregate and is described by Vercel as working without cookies, so it runs without asking. Google Analytics 4 uses cookies to tell visits and visitors apart, so it loads only if you choose Accept in the cookie banner, and only on getlinea.app, not on preview or local copies. Until you choose, and if you choose Decline, no Google Analytics script loads and none of its cookies are set.",
+            "Your choice is saved in your browser's local storage under the name linea-analytics-consent, not in a cookie, and it never leaves your browser. You can change it at any time with Cookie settings in the footer. Declining deletes any Google Analytics cookies already set for getlinea.app. If your browser blocks local storage, the banner asks again on each visit. The site works the same whichever you choose.",
             "We do not use advertising cookies, we do not run ads, and we do not build profiles of individuals.",
           ],
         },
@@ -76,7 +77,7 @@ export default function PrivacyPage() {
               emailing <Mail address={CONTACT_EMAIL} />. We will act on the
               request or tell you why we cannot.
             </>,
-            "Block analytics cookies in your browser settings.",
+            "Decline or withdraw Google Analytics cookies in the cookie banner or from Cookie settings in the footer, or block cookies in your browser settings.",
           ],
         },
         {
@@ -98,7 +99,8 @@ export default function PrivacyPage() {
               Questions about this policy go to{" "}
               <Mail address={CONTACT_EMAIL} />. Our{" "}
               <TextLink href="/contact">contact page</TextLink> lists the other
-              ways to reach us.
+              ways to reach us. The <TextLink href="/terms">terms of use</TextLink>{" "}
+              cover using the site.
             </>,
           ],
         },

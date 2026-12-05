@@ -10,6 +10,14 @@ export type LegalBlock = {
   items?: ReactNode[];
 };
 
+/** "Analytics and cookies" becomes "analytics-and-cookies", so a page can link straight to a block. */
+export function blockId(heading: string): string {
+  return heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 const LINK = "text-foreground underline underline-offset-4 hover:text-white";
 
 export function Mail({ address }: { address: string }) {
@@ -59,7 +67,11 @@ export function LegalPage({
                 <p className="text-sm text-muted">Last updated {updated}.</p>
               ) : null}
               {blocks.map((block) => (
-                <section key={block.heading} className="flex flex-col gap-3">
+                <section
+                  key={block.heading}
+                  id={blockId(block.heading)}
+                  className="flex scroll-mt-24 flex-col gap-3"
+                >
                   <h2 className="text-xl font-medium tracking-tight">
                     {block.heading}
                   </h2>

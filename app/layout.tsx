@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { SiteAnalytics } from "@/components/seo/analytics";
+import { CookieBanner } from "@/components/seo/cookie-banner";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteGraph } from "@/lib/schema";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={siteGraph()} />
         {children}
         <SiteAnalytics />
+        <CookieBanner />
       </body>
     </html>
   );
