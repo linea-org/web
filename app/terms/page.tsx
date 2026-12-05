@@ -92,9 +92,9 @@ export default function TermsPage() {
           ],
         },
         {
-          heading: "Governing law",
+          heading: "Questions and disputes",
           paragraphs: [
-            "The law that governs these terms, and the courts that hear disputes about them, will be named here once Linea Labs is incorporated. Until then, please contact us first: most problems are quicker to settle by talking.",
+            `These terms are an agreement between you and ${COMPANY_NAME}. If something goes wrong or you disagree with how we have applied them, please contact us first: most problems are quicker to settle by talking.`,
           ],
         },
         {
