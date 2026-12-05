@@ -8,7 +8,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "test": "vitest run",
+    "sync:openapi": "node scripts/sync-openapi.mjs",
+    "verify:agents": "node scripts/verify-agent-readiness.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
@@ -17,6 +20,7 @@
     "mermaid": "^12.3.0",
     "next": "16.4.6",
     "next-sanity": "^13.4.0",
+    "node-html-markdown": "^2.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sanity": "^6.23.0",
@@ -31,7 +35,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@10.18.2"
 }
