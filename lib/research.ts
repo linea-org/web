@@ -19,7 +19,7 @@ export const RESEARCH: ResearchNote[] = [
     title: "The half frameworks do not ship",
     date: "2026-08-04",
     kind: "Thesis",
-    copy: "Frameworks write the loop. They do not host the process, keep memory, or hold the checkpoint a single-node replay needs.",
+    copy: "Frameworks write the loop. They do not host the process or keep memory, and the checkpointer a single-node replay needs is yours to choose and run.",
   },
   {
     href: "/blog/memory-is-not-a-side-quest",
