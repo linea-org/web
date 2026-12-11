@@ -12,14 +12,14 @@ export const RESEARCH: ResearchNote[] = [
     title: "Why replay needs the checkpoint",
     date: "2026-08-18",
     kind: "Note",
-    copy: "A step can only be replayed against the payload it originally received. That payload exists only if the host executed the run.",
+    copy: "A step can only be replayed against the payload it originally received. On Linea, that payload is the checkpoint the host writes as it runs the node.",
   },
   {
     href: "/blog/the-half-frameworks-do-not-ship",
     title: "The half frameworks do not ship",
     date: "2026-08-04",
     kind: "Thesis",
-    copy: "Frameworks write the loop. They do not host the process, keep memory, or hold the checkpoint a single-node replay needs.",
+    copy: "Frameworks write the loop. They do not host the process or keep memory, and the checkpointer a single-node replay needs is yours to choose and run.",
   },
   {
     href: "/blog/memory-is-not-a-side-quest",

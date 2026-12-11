@@ -152,7 +152,7 @@ export const PRODUCTS: Product[] = [
     description:
       "Because Linea executed the graph, it holds the checkpoint. Replay one node against the exact input it saw — no deploy, no full re-run.",
     excerpt:
-      "An observability tool can show the failure. It never ran the graph, so it has no checkpoint to replay from. Linea does.",
+      "Tools that record beside your agent can replay the calls they captured. Linea replays from the checkpoint the runtime already writes at each step, the record that also resumes a run after its worker dies.",
     image: "/linea/linea-failed-step.png",
     imageAlt:
       "A failed Linea execution with the failing memory step expanded and Replay and Add to regression suite buttons",
