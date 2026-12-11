@@ -115,10 +115,10 @@ export function SiteFooter() {
   return (
     <Band rule={false}>
       <div className="px-5 pb-5 sm:px-8 sm:pb-8">
-        {/* lg min-height: the mascot and its bubbles stand about 235px tall, so a short link list must not let them climb into the Company column. */}
+        {/* From lg the mascot has its own column at the right, so the link columns reflow to the left and never sit under it or its bubbles. */}
         <footer data-ga-location="footer" className="lp-surface lp-surface-floor relative overflow-hidden rounded-[14px] px-6 sm:px-10">
           <div aria-hidden className="lp-noise absolute inset-0" />
-          <div className="relative lg:flex lg:min-h-[29rem] lg:flex-col">
+          <div className="relative lg:grid lg:min-h-[29rem] lg:grid-cols-[minmax(0,1fr)_8rem] lg:grid-rows-[auto_1fr] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_9rem]">
             <div className="flex flex-col gap-8 pt-8 pb-8 sm:gap-10 sm:pt-14 sm:pb-10 lg:flex-row lg:items-center lg:gap-16">
               <div className="flex flex-1 flex-col gap-8 sm:gap-10 lg:flex-row lg:justify-between lg:gap-16">
                 <div className="max-w-[18rem] sm:w-48 sm:shrink-0">
@@ -167,27 +167,30 @@ export function SiteFooter() {
               </p>
               <SocialLinks className="-mx-3.5 flex items-center sm:-mx-2 lg:hidden" />
             </div>
-          </div>
-          <div className="pointer-events-none absolute right-10 bottom-0 hidden w-32 lg:block xl:w-36">
-            {/* Conversation above the head; the lower bubble's tail points at the cat. */}
-            <div className="absolute right-1 bottom-full mb-1 flex flex-col items-end gap-1.5">
-              <p className={`${bubbleClass} rounded-xl`}>All steps checkpointed.</p>
-              <p
-                className={`${bubbleClass} rounded-xl after:absolute after:-bottom-1 after:right-7 after:size-2.5 after:rotate-45 after:rounded-[2px] after:bg-[#f6e4da]`}
-              >
-                Resume anytime.
-              </p>
+            {/* Decorative and out of the accessibility tree; never a click target. */}
+            <div aria-hidden className="pointer-events-none relative hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
+              <div className="absolute inset-x-0 bottom-0">
+                {/* Conversation above the head; the lower bubble's tail points at the cat. */}
+                <div className="absolute right-1 bottom-full mb-1 flex flex-col items-end gap-1.5">
+                  <p className={`${bubbleClass} rounded-xl`}>All steps checkpointed.</p>
+                  <p
+                    className={`${bubbleClass} rounded-xl after:absolute after:-bottom-1 after:right-7 after:size-2.5 after:rotate-45 after:rounded-[2px] after:bg-[#f6e4da]`}
+                  >
+                    Resume anytime.
+                  </p>
+                </div>
+                {/* Warm halo so the black cat does not sink into the orange. */}
+                <div
+                  aria-hidden
+                  className="absolute -inset-x-8 top-6 -bottom-4 bg-[radial-gradient(ellipse_at_50%_55%,rgb(255_214_184/0.42),transparent_68%)]"
+                />
+                {/* Sits on the edge, lower paws cropped by the footer. */}
+                <Cat
+                  sizes="9rem"
+                  className="relative w-full translate-y-[9%] drop-shadow-[0_8px_16px_rgba(60,20,5,0.35)]"
+                />
+              </div>
             </div>
-            {/* Warm halo so the black cat does not sink into the orange. */}
-            <div
-              aria-hidden
-              className="absolute -inset-x-8 top-6 -bottom-4 bg-[radial-gradient(ellipse_at_50%_55%,rgb(255_214_184/0.42),transparent_68%)]"
-            />
-            {/* Sits on the edge, lower paws cropped by the footer. */}
-            <Cat
-              sizes="9rem"
-              className="relative w-full translate-y-[9%] drop-shadow-[0_8px_16px_rgba(60,20,5,0.35)]"
-            />
           </div>
         </footer>
       </div>
