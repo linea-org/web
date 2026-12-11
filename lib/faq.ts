@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "What is step-level replay?",
-    a: "Because Linea executes the graph, it holds the checkpoint: the exact input a node received. Replay runs that one step again against that input. No deploy, no reproducing state, no re-running the steps before it. An observability vendor can show the failure; it never ran the graph, so it has no checkpoint to replay from.",
+    a: "Because Linea executes the graph, it holds the checkpoint: the exact input a node received. Replay runs that one step again against that input. No deploy, no reproducing state, no re-running the steps before it. Tools that record beside your agent can replay the calls they captured. Linea replays from the checkpoint the runtime already writes as it runs each step, the same record that resumes a run after its worker dies, so replay, recovery and approvals come from one record.",
   },
   {
     q: "Do I have to use the visual builder?",

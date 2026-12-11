@@ -273,6 +273,7 @@ const NEXT: Record<
     { href: "/runtime", title: "Runtime", copy: "The host that runs the graph.", icon: "runtime" },
     { href: "/memory", title: "Memory", copy: "Facts that survive the run.", icon: "memory" },
     { href: "/sdk", title: "SDK", copy: "Start runs from TypeScript.", icon: "sdk" },
+    { href: "/blog/ai-agent-replay-debugging-tools-compared", title: "Replay tools compared", copy: "Record-beside tools and host checkpoints.", icon: "blog" },
   ],
   memory: [
     { href: "/runtime", title: "Runtime", copy: "The host that runs the graph.", icon: "runtime" },

@@ -47,7 +47,7 @@ const SAID = [
   },
   {
     title: "The fix loop is on the host",
-    copy: "Replay the failing step against the input it saw. Publish a version. The suite checks the fix. An observability tool can show the break; it never ran the graph.",
+    copy: "Replay the failing step against the input it saw. Publish a version. The suite checks the fix. Replay uses the checkpoint the host already writes at each step, the same record that resumes a run.",
   },
   {
     title: "One versioned graph",

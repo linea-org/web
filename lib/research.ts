@@ -12,7 +12,7 @@ export const RESEARCH: ResearchNote[] = [
     title: "Why replay needs the checkpoint",
     date: "2026-08-18",
     kind: "Note",
-    copy: "A step can only be replayed against the payload it originally received. That payload exists only if the host executed the run.",
+    copy: "A step can only be replayed against the payload it originally received. On Linea, that payload is the checkpoint the host writes as it runs the node.",
   },
   {
     href: "/blog/the-half-frameworks-do-not-ship",
