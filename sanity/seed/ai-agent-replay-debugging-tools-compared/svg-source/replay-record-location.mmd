@@ -1,0 +1,8 @@
+%% Where the replay record lives in each approach
+flowchart LR
+  A[Your agent code] -->|SDK hook or HTTP proxy| R[(Recording file or service)]
+  F[Framework loop] -->|after each step| C[(Checkpointer you run)]
+  H[Hosted runtime worker] -->|while running the step| K[(Checkpoint written by the host)]
+  classDef host stroke:#cf7946,stroke-width:2.5px
+  class H,K host
+  linkStyle 2 stroke:#cf7946,stroke-width:2.5px
