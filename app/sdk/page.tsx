@@ -91,11 +91,11 @@ export default function SdkPage() {
         <PageHero
           eyebrow="SDK"
           title="Start the run from your app."
-          lead="The SDK is TypeScript. It starts executions and reads them back, and a server key can create workflows and save drafts and versions. Publishing needs a signed-in admin in the dashboard, and the host runs the version that was published."
+          lead="The SDK is TypeScript. It starts executions and reads them back, and a server key can create workflows and save drafts and versions. Publishing and binding a version to an Environment are dashboard-only. The host runs the version bound to that Environment."
           actions={
             <>
               <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-                Start building
+                Join the waitlist
               </Button>
               <Button href={DOCS_URL} variant="secondary" shortcut="d">
                 Read the docs

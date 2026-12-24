@@ -72,7 +72,7 @@ export default function AboutPage() {
           actions={
             <>
               <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-                Start building
+                Join the waitlist
               </Button>
               <Button href="/careers" variant="secondary" shortcut="c">
                 Careers

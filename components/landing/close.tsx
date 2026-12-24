@@ -40,7 +40,7 @@ export function Close() {
         </div>
         <div className={`${HEADING_GAP} flex flex-wrap justify-center gap-3`}>
           <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-            Start building
+            Join the waitlist
           </Button>
           <Button href={DOCS_URL} variant="secondary" shortcut="d">
             Read the docs

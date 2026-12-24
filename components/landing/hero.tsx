@@ -126,7 +126,7 @@ export async function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-              Start building
+              Join the waitlist
             </Button>
             <Button href="/runtime" variant="secondary" shortcut="a">
               Explore the platform

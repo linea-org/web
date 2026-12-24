@@ -49,7 +49,7 @@ export default function AudiencePage() {
           actions={
             <>
               <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-                Start building
+                Join the waitlist
               </Button>
               <Button href="/runtime" variant="secondary" shortcut="a">
                 See the runtime
