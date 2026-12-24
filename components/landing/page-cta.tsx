@@ -13,7 +13,7 @@ export function PageCta() {
       </h2>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-          Start building
+          Join the waitlist
         </Button>
         <Button href={DOCS_URL} variant="secondary" shortcut="d">
           Read the docs
