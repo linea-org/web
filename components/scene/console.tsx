@@ -417,7 +417,21 @@ function Selectable({ text, marked }: { text: string; marked: number }) {
   );
 }
 
-function DataCard({ title, value, marked = 0 }: { title: string; value: { readonly [key: string]: Value }; marked?: number }) {
+function DataCard({
+  title,
+  value,
+  marked = 0,
+  folded = false,
+  pressed = false,
+  onFold,
+}: {
+  title: string;
+  value: { readonly [key: string]: Value };
+  marked?: number;
+  folded?: boolean;
+  pressed?: boolean;
+  onFold?: () => void;
+}) {
   const keys = Object.entries(value);
   const column = keys.some(([key]) => key.length > 10) ? "w-[126px]" : "w-[120px]";
   return (
@@ -431,11 +445,25 @@ function DataCard({ title, value, marked = 0 }: { title: string; value: { readon
         <span aria-hidden className="ml-3 grid size-7 place-items-center text-(--c-fg)/80">
           <Icon name="copy" className="size-3.5" />
         </span>
-        <span aria-hidden className="ml-1 grid size-7 place-items-center rounded-md bg-(--c-muted)">
-          <Icon name="up" className="size-3.5" />
-        </span>
+        {onFold ? (
+          <button
+            type="button"
+            data-cursor={`${title.toLowerCase()}-fold`}
+            data-pressed={pressed}
+            aria-label={title}
+            aria-expanded={!folded}
+            onClick={onFold}
+            className="console-press relative ml-1 grid size-7 place-items-center rounded-md bg-(--c-muted) after:absolute after:-inset-1"
+          >
+            <Icon name={folded ? "down" : "up"} className="size-3.5" />
+          </button>
+        ) : (
+          <span aria-hidden className="ml-1 grid size-7 place-items-center rounded-md bg-(--c-muted)">
+            <Icon name="up" className="size-3.5" />
+          </span>
+        )}
       </div>
-      <dl className="border-t border-(--c-border)">
+      <dl hidden={folded} className="border-t border-(--c-border)">
         <div aria-hidden className="flex h-10 items-center border-b border-(--c-border)/60 px-4 text-xs text-(--c-muted-fg)">
           <span className={column}>Item</span>
           <span>Value</span>
@@ -539,6 +567,7 @@ function Details({
   onConfig,
   onRun,
   onCancel,
+  onFold,
   onClose,
 }: {
   story: Story;
@@ -550,6 +579,7 @@ function Details({
   onConfig: (config: string) => void;
   onRun: () => void;
   onCancel: () => void;
+  onFold: () => void;
   onClose: () => void;
 }) {
   const at = order.indexOf(step.id);
@@ -613,7 +643,7 @@ function Details({
         <span className="px-[8.5px] text-(--c-fg)/60">Raw data</span>
       </div>
       <div className="mt-4 space-y-4">
-        <DataCard title="Input" value={step.input} />
+        <DataCard title="Input" value={step.input} folded={story.folded} pressed={story.press === "input-fold"} onFold={onFold} />
         <DataCard title="Output" value={step.output} marked={step.id === "replay" ? story.marked : 0} />
       </div>
     </div>
@@ -637,6 +667,7 @@ export function Console({ player }: { player: Player }) {
   const { story, yours, act, replay } = player;
   const app = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
+  const trace = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const focusAfter = useRef<string | null>(null);
 
@@ -662,21 +693,22 @@ export function Console({ player }: { player: Player }) {
     if (sheet.current) sheet.current.scrollTop = 0;
   }, [story.open]);
 
-  // Wide, the page moves down to an open step. Narrow, it stays at its end, where the reply and the trace fit together.
+  // Wide, the page moves down until an open step is at its top. Narrow, it stays at its end, where the reply and the trace fit together.
   useEffect(() => {
     const box = page.current;
     if (!box) return;
     const narrow = box.clientWidth < 1024 * 0.7;
     const down = narrow ? rows.length > 0 : story.lowered;
-    box.scrollTo({ top: down ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
+    const end = narrow ? box.scrollHeight : (trace.current?.offsetTop ?? 0);
+    box.scrollTo({ top: down ? end : 0, behavior: player.still ? "instant" : "smooth" });
   }, [story.lowered, story.open, rows.length, finished, player.still]);
 
   useEffect(() => {
     const box = sheet.current;
-    box?.scrollTo({ top: story.scrolled ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
-  }, [story.scrolled, player.still]);
+    box?.scrollTo({ top: story.folded ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
+  }, [story.folded, player.still]);
 
-  const open = (id: StepId) => act(() => ({ open: id, editing: false }));
+  const open = (id: StepId) => act(() => ({ open: id, editing: false, folded: false }));
   const openAndFocus = (id: StepId) => {
     focusAfter.current = "[data-step-title]";
     open(id);
@@ -719,6 +751,7 @@ export function Console({ player }: { player: Player }) {
         replay();
       }}
       onCancel={cancel}
+      onFold={() => act((now) => ({ folded: !now.folded }))}
       onClose={close}
     />
   );
@@ -809,7 +842,7 @@ export function Console({ player }: { player: Player }) {
             </span>
           </div>
 
-          <div className="mt-3 flex items-start @5xl:gap-4">
+          <div ref={trace} className={`mt-3 flex items-start @5xl:gap-4 ${story.open || story.replay === "waiting" ? "@5xl:min-h-[820px]" : ""}`}>
             <Trace
               story={story}
               open={story.open}
@@ -825,7 +858,7 @@ export function Console({ player }: { player: Player }) {
               ref={sheet}
               data-open={story.open !== null}
               inert={story.open === null}
-              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-y-auto rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) [scrollbar-width:none] @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-[588px] @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${story.open ? "" : "@5xl:hidden"}`}
+              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-y-auto rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) [scrollbar-width:none] @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-[816px] @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${story.open ? "" : "@5xl:hidden"}`}
             >
               {details}
             </div>

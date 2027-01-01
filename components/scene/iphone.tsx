@@ -145,7 +145,7 @@ function RunList({
             <span className="min-w-0 flex-1">
               <span className="block truncate text-base leading-[21px] font-bold">{run.name}</span>
               <span className="mt-0.5 block truncate text-sm leading-[18px] text-[#62626c]">
-                {run.trigger} · {run.duration} · {run.cost}
+                {[run.trigger, run.duration, run.cost].filter(Boolean).join(" · ")}
               </span>
             </span>
             <Badge status={run.status} />
@@ -159,7 +159,7 @@ function RunList({
 
 function RunDetail({ run, onBack }: { run: PhoneRun; onBack: () => void }) {
   const stats = [
-    ["Duration", run.duration],
+    ["Duration", run.duration ?? "—"],
     ["Cost", run.cost],
     ["Environment", "Production"],
   ];

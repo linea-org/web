@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXED_REPLY, ORIGINAL_REPLY } from "@/lib/replay-demo";
-import { CHAPTERS, FIXED_PROMPT, PROMPT, STORY_MS, configWith, sceneAt, settle, simulateReply } from "@/components/scene/story";
+import { CHAPTERS, FIXED_PROMPT, OTHER_RUNS, PROMPT, STORY_MS, configWith, sceneAt, settle, simulateReply } from "@/components/scene/story";
 
 const everyMoment = Array.from({ length: Math.floor(STORY_MS / 50) }, (_, i) => sceneAt(i * 50));
 
@@ -8,6 +8,19 @@ describe("the first screen's story", () => {
   it("replays only once the run has finished, and never runs Send again", () => {
     for (const story of everyMoment.filter((s) => s.editing || s.replay !== "idle")) {
       expect(story.steps).toEqual({ start: "done", facts: "done", draft: "done", send: "done" });
+    }
+  });
+
+  it("announces only the customer's answer, and is gone before anything is replayed", () => {
+    for (const story of everyMoment.filter((s) => s.notice)) expect(story).toMatchObject({ followUp: true, replay: "idle", selected: false });
+  });
+
+  it("gives a run that waits for a person no duration and no row for the step it waits on", () => {
+    const paused = OTHER_RUNS.filter((run) => run.status === "Paused");
+    expect(paused.length).toBeGreaterThan(0);
+    for (const run of paused) {
+      expect(run.duration).toBeUndefined();
+      expect(run.steps.every((step) => step.status === "Succeeded")).toBe(true);
     }
   });
 

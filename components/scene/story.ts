@@ -16,6 +16,8 @@ export type Story = {
   steps: Record<Exclude<StepId, "replay">, StepState>;
   reply: "none" | "typing" | "sent";
   followUp: boolean;
+  /** Acme support's own notification of that answer. Linea itself sends none to a computer, only to its iPhone app. */
+  notice: boolean;
   /** The step whose details are open. */
   open: StepId | null;
   editing: boolean;
@@ -28,12 +30,12 @@ export type Story = {
   replayOutput: string;
   /** The page has been scrolled down, so the open step is in full view. */
   lowered: boolean;
-  /** The step's details have been scrolled down to the output. */
-  scrolled: boolean;
+  /** The step's input is folded away, which brings its output up. */
+  folded: boolean;
   /** How many characters of the new reply the named cursor has selected. */
   marked: number;
   /** What the named cursor is pressing right now. */
-  press: StepId | "replay-button" | "run-button" | null;
+  press: StepId | "replay-button" | "run-button" | "input-fold" | null;
   /** The iPhone beside the desktop: the list of active runs, then this run's own screen. */
   phone: "list" | "run";
   /** The phone's list only has active runs, so this one leaves it once the run has ended and the list is read again. */
@@ -66,6 +68,8 @@ const AT = {
   finished: 3600,
   reply: 3750,
   followUp: 4700,
+  notice: 4850,
+  noticeGone: 7300,
   openDraft: 6050,
   lower: 6300,
   openEditor: 7250,
@@ -75,7 +79,7 @@ const AT = {
   run: 10250,
   waiting: 10600,
   replayed: 11750,
-  scroll: 12350,
+  fold: 12620,
   mark: 13550,
   marked: 14150,
   leave: 16900,
@@ -116,6 +120,7 @@ export function sceneAt(t: number): Story {
     },
     reply: t >= AT.reply ? "sent" : t >= AT.draft ? "typing" : "none",
     followUp: t >= AT.followUp,
+    notice: t >= AT.notice && t < AT.noticeGone,
     open: t >= AT.openDraft && t < AT.waiting ? "draft" : t >= AT.replayed && t < AT.leave ? "replay" : null,
     editing: t >= AT.openEditor && t < AT.waiting,
     selected: t >= AT.select && t < AT.type,
@@ -123,7 +128,7 @@ export function sceneAt(t: number): Story {
     replay: t < AT.run ? "idle" : t < AT.waiting ? "sending" : t < AT.replayed ? "waiting" : "done",
     replayOutput: FIXED_REPLY,
     lowered: t >= AT.lower && t < AT.leave,
-    scrolled: t >= AT.scroll && t < AT.leave,
+    folded: t >= AT.fold && t < AT.leave,
     marked:
       t < AT.mark || t >= AT.leave ? 0 : Math.min(FIXED_REPLY.length, Math.ceil(((t - AT.mark) / (AT.marked - AT.mark)) * FIXED_REPLY.length)),
     phone: t >= AT.openRun && t < AT.backToList ? "run" : "list",
@@ -135,7 +140,9 @@ export function sceneAt(t: number): Story {
         ? "replay-button"
         : pressed(t, AT.run)
           ? "run-button"
-          : null,
+          : pressed(t, AT.fold)
+            ? "input-fold"
+            : null,
   };
 }
 
@@ -147,6 +154,7 @@ export function settle(story: Story): Story {
     steps: { start: "done", facts: "done", draft: "done", send: "done" },
     reply: "sent",
     followUp: true,
+    notice: false,
     selected: false,
     open: story.replay === "waiting" ? "replay" : story.open,
     editing: story.editing && story.replay === "idle",
@@ -176,14 +184,14 @@ export const MOVES: readonly Move[] = [
   { from: 7890, to: 8230, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
   { from: 8420, to: 8900, target: "run-button", x: 2.2, y: 0.9, bow: 0.1 },
   { from: 9650, to: 10130, target: "run-button", x: 0.55, y: 0.62, bow: 0.14 },
-  { from: 11900, to: 12400, target: "app", x: 0.84, y: 0.6, bow: -0.1 },
+  { from: 11850, to: 12480, target: "input-fold", x: 0.55, y: 0.6, bow: -0.1 },
   { from: 12850, to: 13450, target: "output-start", x: 0, y: 0.6, bow: 0.12 },
   { from: 13550, to: 14150, target: "output-end", x: 1, y: 0.62, bow: 0.02 },
   { from: 16500, to: 17200, target: "app", x: 0.66, y: 0.96, bow: 0.1 },
 ];
 
 export const CURSOR_SHOWN = { from: 5100, to: 17000 } as const;
-export const CLICKS: readonly number[] = [AT.openDraft, AT.openEditor, AT.run];
+export const CLICKS: readonly number[] = [AT.openDraft, AT.openEditor, AT.run, AT.fold];
 
 /** ---------- The run ---------- */
 
@@ -271,11 +279,14 @@ export const RUN = {
 
 /** ---------- The iPhone app's list: made-up runs around this one ---------- */
 
+/** A run that waits for a person has no duration to show, and no row for the step it waits on. */
+
 export type PhoneRun = {
   id: string;
   name: string;
   trigger: string;
-  duration: string;
+  /** Left out while the run is paused. */
+  duration?: string;
   cost: string;
   status: "Running" | "Paused" | "Failed" | "Succeeded";
   steps: readonly { name: string; meta: string; status: PhoneRun["status"] }[];
@@ -285,7 +296,6 @@ const first = { name: "start", meta: "9ms · $0.0000", status: "Succeeded" } as 
 const waits = (cost: string): PhoneRun["steps"] => [
   first,
   { name: "ai", meta: `1.9s · ${cost}`, status: "Succeeded" },
-  { name: "approval", meta: "Running… · $0.0000", status: "Running" },
 ];
 const fails = (name: string, meta: string): PhoneRun["steps"] => [first, { name, meta, status: "Failed" }];
 
@@ -300,13 +310,13 @@ export const SUPPORT_RUN: PhoneRun = {
 };
 
 export const OTHER_RUNS: readonly PhoneRun[] = [
-  { id: "a1c07e52-5d3b-4f60-8a19-2b9e6d04c7f1", name: "Invoice reminders", trigger: "Schedule", duration: "Running…", cost: "$0.0042", status: "Paused", steps: waits("$0.0042") },
+  { id: "a1c07e52-5d3b-4f60-8a19-2b9e6d04c7f1", name: "Invoice reminders", trigger: "Schedule", cost: "$0.0042", status: "Paused", steps: waits("$0.0042") },
   { id: "b83f1d09-7a42-4c8e-9f35-60d1ae72b4c8", name: "Lead research", trigger: "API", duration: "6.4s", cost: "$0.02", status: "Failed", steps: fails("ai", "6.4s · $0.02") },
   { id: "c25e904b-1f86-4d7a-b0c3-94e7f8a13d60", name: "Weekly digest", trigger: "Schedule", duration: "Running…", cost: "$0.0009", status: "Running", steps: [first, { name: "ai", meta: "Running… · $0.0009", status: "Running" }] },
-  { id: "d94a6c17-82e5-4b3f-a7d0-15f8c3e96b2a", name: "Refund checks", trigger: "Webhook", duration: "Running…", cost: "$0.0021", status: "Paused", steps: waits("$0.0021") },
+  { id: "d94a6c17-82e5-4b3f-a7d0-15f8c3e96b2a", name: "Refund checks", trigger: "Webhook", cost: "$0.0021", status: "Paused", steps: waits("$0.0021") },
   { id: "e07b35f8-c641-49da-8e2f-a3d90b5c7e14", name: "Ticket triage", trigger: "Webhook", duration: "2.1s", cost: "$0.0013", status: "Failed", steps: fails("http", "2.1s · $0.0013") },
   { id: "f61d82ae-3b97-4e05-9c48-7fa2e6b01d53", name: "Call summaries", trigger: "API", duration: "8.8s", cost: "$0.02", status: "Failed", steps: fails("ai", "8.8s · $0.02") },
-  { id: "0a7c49e3-d518-4f2b-b6e1-c80f5d3a9274", name: "Churn alerts", trigger: "Schedule", duration: "Running…", cost: "$0.0031", status: "Paused", steps: waits("$0.0031") },
+  { id: "0a7c49e3-d518-4f2b-b6e1-c80f5d3a9274", name: "Churn alerts", trigger: "Schedule", cost: "$0.0031", status: "Paused", steps: waits("$0.0031") },
   { id: "1be8f026-94d7-4a3c-8f50-3e6b7c12da89", name: "Order updates", trigger: "Webhook", duration: "1.7s", cost: "$0.0008", status: "Failed", steps: fails("http", "1.7s · $0.0008") },
-  { id: "2cf91b74-06a8-4de3-9b17-d54e8a0f63c2", name: "Contract review", trigger: "Manual", duration: "Running…", cost: "$0.06", status: "Paused", steps: waits("$0.06") },
+  { id: "2cf91b74-06a8-4de3-9b17-d54e8a0f63c2", name: "Contract review", trigger: "Manual", cost: "$0.06", status: "Paused", steps: waits("$0.06") },
 ];

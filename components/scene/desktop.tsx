@@ -11,6 +11,7 @@ import { MESSAGE, ORIGINAL_REPLY } from "@/lib/replay-demo";
 import linea from "@/public/linea.svg";
 import cat from "@/public/linea/scene/cat.webp";
 import dusk from "@/public/linea/scene/dusk.webp";
+import github from "@/public/linea/scene/github.svg";
 
 /* ---------- The computer ---------- */
 
@@ -100,26 +101,31 @@ const DOCK: readonly { icon: IconName; from: string; to: string; open?: boolean 
   { icon: "folder", from: "#8fc9f7", to: "#3f8fe0" },
   { icon: "globe", from: "#ffffff", to: "#dfe7f2", open: true },
   { icon: "chat", from: "#7fe0a0", to: "#26a957", open: true },
-  { icon: "mail", from: "#9ad0ff", to: "#3477e6" },
-  { icon: "calendar", from: "#ffffff", to: "#eceae6" },
-  { icon: "notes", from: "#ffe9a6", to: "#f3bd3e" },
   { icon: "terminal", from: "#4b4b52", to: "#1c1c21" },
-  { icon: "settings", from: "#c9cbd1", to: "#8b8e97" },
 ];
 
+const TILE = "relative grid size-12 place-items-center rounded-[12px]";
+const RAISED = "shadow-[0_2px_5px_rgb(60_30_10/0.28),inset_0_0.5px_0_rgb(255_255_255/0.6)]";
+
+/**
+ * Plain icons, Linea, and the one app Linea connects to whose logo may be shown here. GitHub's file is its own, with its
+ * clear space built in, on flat black with no effects, as its guidelines ask.
+ */
 function Dock() {
   return (
     <div aria-hidden className="desk-only absolute bottom-2 left-1/2 flex h-[68px] -translate-x-1/2 items-center gap-2.5 rounded-[22px] border border-white/40 bg-[#fff6e8]/35 px-2.5 backdrop-blur-xl">
       {DOCK.map(({ icon, from, to, open }) => (
-        <span
-          key={icon}
-          className="relative grid size-12 place-items-center rounded-[12px] shadow-[0_2px_5px_rgb(60_30_10/0.28),inset_0_0.5px_0_rgb(255_255_255/0.6)]"
-          style={{ background: `linear-gradient(${from}, ${to})`, color: ["globe", "calendar"].includes(icon) ? "#31507c" : "#fff" }}
-        >
+        <span key={icon} className={`${TILE} ${RAISED}`} style={{ background: `linear-gradient(${from}, ${to})`, color: icon === "globe" ? "#31507c" : "#fff" }}>
           <Icon name={icon} className="size-6" />
           {open ? <i className="absolute -bottom-[7px] size-1 rounded-full bg-[#1d1712]/70" /> : null}
         </span>
       ))}
+      <span className={`${TILE} ${RAISED} bg-linear-to-b from-[#6a57ff] to-[#4330dd]`}>
+        <Image src={linea} alt="" className="size-7 brightness-0 invert" />
+      </span>
+      <span className={`${TILE} overflow-hidden bg-black`}>
+        <Image src={github} alt="" unoptimized className="size-12" />
+      </span>
       <i className="mx-0.5 h-10 w-px bg-[#1d1712]/20" />
       <span className="grid size-12 place-items-center rounded-[12px] bg-gradient-to-b from-white/85 to-white/45 text-[#5b5f68]">
         <Icon name="trash" className="size-6" />
@@ -185,14 +191,14 @@ function Typing() {
 
 /** They only ever get the first reply: a replay does not send again. */
 function CustomerChat({ story }: { story: Story }) {
-  const theirs = "ml-auto w-fit max-w-[94%] rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
+  const theirs = "ml-auto w-fit max-w-full rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
   const ours = "w-fit max-w-[88%] rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5";
 
   return (
     <div
       role="group"
       aria-label="What the customer sees"
-      className="desk-only desk-window-back absolute top-[538px] left-[14px] w-[290px] overflow-hidden rounded-[12px] bg-white text-left text-[13px] leading-5 text-[#19191c]"
+      className="desk-only desk-window-back absolute! top-[478px] left-[12px] flex h-[484px] w-[288px] flex-col overflow-hidden rounded-[12px] bg-white text-left text-[13px] leading-5 text-[#19191c]"
     >
       <div aria-hidden className="relative flex h-9 items-center justify-center border-b border-[#e3e3e6] bg-[#f4f4f5] text-[13px] font-semibold">
         <span className="absolute left-3">
@@ -200,7 +206,7 @@ function CustomerChat({ story }: { story: Story }) {
         </span>
         Acme support
       </div>
-      <div className="h-[172px] space-y-2 p-3">
+      <div className="flex-1 space-y-2.5 p-3 pt-4">
         <p className={`console-in ${theirs}`} data-in={story.asked}>
           {MESSAGE}
         </p>
@@ -218,6 +224,35 @@ function CustomerChat({ story }: { story: Story }) {
           {FOLLOW_UP}
         </p>
       </div>
+      {/* A picture of a message field: there is nobody to write to. */}
+      <div aria-hidden className="m-3 mt-0 flex h-9 items-center rounded-full border border-[#d9d9de] pr-1 pl-3.5 text-[#6d6d75]">
+        Message
+        <span className="ml-auto grid size-7 place-items-center rounded-full bg-[#1f7a5c] text-white">
+          <Icon name="up" className="size-4" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The customer's answer as the support app announces it: the moment that sends Maya to the run. A picture, not a control. */
+function Notice({ shown }: { shown: boolean }) {
+  return (
+    <div
+      aria-hidden
+      data-in={shown}
+      className="desk-notice desk-only absolute top-[42px] right-3.5 z-20 flex w-[344px] items-center gap-3 rounded-[20px] p-3 text-left text-[13px] leading-[18px] text-[#19191c]"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: "linear-gradient(#7fe0a0, #26a957)" }}>
+        <Icon name="chat" className="size-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex font-semibold">
+          Acme support
+          <span className="ml-auto text-xs font-normal text-[#5c5c63]">now</span>
+        </span>
+        <span className="block">{FOLLOW_UP}</span>
+      </span>
     </div>
   );
 }
@@ -341,6 +376,7 @@ export function Desktop() {
             </Window>
             <CustomerChat story={player.story} />
             <Dock />
+            <Notice shown={player.story.notice} />
           </div>
           <Window player={player} className="desk-iphone desk-only">
             <i aria-hidden className="desk-shade" />

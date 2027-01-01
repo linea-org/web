@@ -477,7 +477,7 @@ body:has(.scene-light) {
     z-index: 1;
     width: min(100vw - 6rem, 90rem, 90svh + 27.5rem);
     aspect-ratio: 1766 / var(--computer);
-    --computer: 1072;
+    --computer: 1280;
   }
 
   .desk {
@@ -497,7 +497,7 @@ body:has(.scene-light) {
   .desk-metal {
     position: absolute;
     inset: 7px 0 auto;
-    height: 912px;
+    height: 1120px;
     border-radius: 26px;
     background: linear-gradient(96deg, #e9dccd, #c2bab5 2%, #aea8a6 60%, #878183);
     box-shadow:
@@ -526,7 +526,7 @@ body:has(.scene-light) {
     top: 11px;
     left: 4px;
     width: 1758px;
-    height: 904px;
+    height: 1112px;
     border-radius: 22px;
     background: linear-gradient(160deg, #1d1c20, #09090b 22%);
     box-shadow:
@@ -541,7 +541,7 @@ body:has(.scene-light) {
     top: 11px;
     left: 4px;
     width: 1758px;
-    height: 904px;
+    height: 1112px;
     border-radius: 22px;
     background: linear-gradient(112deg, rgb(255 244 226 / 0.075), rgb(255 244 226 / 0.02) 24%, transparent 24.2% 71%, rgb(255 244 226 / 0.045) 71.2%, rgb(255 244 226 / 0.01) 88%, transparent 88.2%);
     pointer-events: none;
@@ -564,7 +564,7 @@ body:has(.scene-light) {
     top: 27px;
     left: 19px;
     width: 1728px;
-    height: 872px;
+    height: 1080px;
     overflow: hidden;
     border: 0;
     border-radius: 9px;
@@ -575,7 +575,7 @@ body:has(.scene-light) {
 
   .desk-stand {
     position: absolute;
-    top: 914px;
+    top: 1122px;
     left: 0;
     width: 100%;
     overflow: visible;
@@ -607,7 +607,7 @@ body:has(.scene-light) {
     top: 42px;
     left: 34px;
     width: 1440px;
-    height: 688px;
+    height: 916px;
     border-radius: 12px;
     box-shadow:
       0 0 0 0.75px rgb(0 0 0 / 0.28),
@@ -622,9 +622,29 @@ body:has(.scene-light) {
       0 14px 34px -8px rgb(40 20 8 / 0.34);
   }
 
+  /* It slides in from the edge of the screen and back out to it. */
+  .desk-notice {
+    background: rgb(250 246 240 / 0.93);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.18),
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      0 12px 32px -6px rgb(30 14 8 / 0.45);
+    transition:
+      transform 480ms var(--scene-ease-drawer),
+      opacity 200ms ease;
+  }
+
+  .desk-notice[data-in="false"] {
+    opacity: 0;
+    transform: translateX(calc(100% + 20px));
+    transition:
+      transform 340ms var(--scene-ease-drawer),
+      opacity 200ms ease 140ms;
+  }
+
   .desk-iphone {
     position: absolute;
-    right: -50px;
+    right: -62px;
     bottom: -26px;
   }
 
@@ -648,11 +668,11 @@ body:has(.scene-light) {
   filter: blur(3px);
 }
 
-/* ---------- The iPhone, in points: 402 by 874, drawn at about three quarters beside the desktop. ---------- */
+/* ---------- The iPhone, in points: 402 by 874, drawn a little smaller beside the desktop. ---------- */
 
 .desk-iphone {
-  width: 324px;
-  height: 682px;
+  width: 358px;
+  height: 754px;
 }
 
 .iphone {
@@ -666,7 +686,7 @@ body:has(.scene-light) {
   color: #09090b;
   font-family: var(--font-dm-sans), sans-serif;
   text-align: left;
-  transform: scale(0.76);
+  transform: scale(0.84);
   transform-origin: 0 0;
   border: 4px solid transparent;
   background:
@@ -1051,6 +1071,12 @@ rect.console-bar {
   .console-press:not(:disabled):active,
   .iphone-glass:active {
     transform: none;
+  }
+
+  .desk-notice,
+  .desk-notice[data-in="false"] {
+    transform: none;
+    transition: none;
   }
 
   .iphone-view,

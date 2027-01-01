@@ -209,12 +209,12 @@ export function useStory(
   );
 
   const replay = useCallback(() => {
-    act((story) => ({ replay: "sending", scrolled: false, lowered: true, marked: 0, replayOutput: simulateReply(story.config) }));
+    act((story) => ({ replay: "sending", folded: false, lowered: true, marked: 0, replayOutput: simulateReply(story.config) }));
     wait(REPLAY_MS.sending, () => {
       act(() => ({ replay: "waiting", editing: false, open: null }));
       wait(REPLAY_MS.waiting, () => {
         act(() => ({ replay: "done", open: "replay" }));
-        wait(500, () => act((story) => (story.open === "replay" ? { scrolled: true } : {})));
+        wait(500, () => act((story) => (story.open === "replay" ? { folded: true } : {})));
       });
     });
   }, [act, wait]);
