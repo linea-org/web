@@ -1,5 +1,5 @@
 import { useCallback, useRef, type RefObject } from "react";
-import { PATHS } from "@/components/scene/story";
+import { CLICKS, CURSOR_SHOWN, MOVES } from "@/components/scene/story";
 
 type Point = { x: number; y: number };
 
@@ -28,19 +28,18 @@ export function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: Ref
       const cursor = cursorRef.current;
       if (!root || !cursor) return;
 
-      const path = root.offsetWidth > 1000 ? PATHS.wide : PATHS.narrow;
-      const visible = shown && t >= path.from && t < path.to;
+      const visible = shown && t >= CURSOR_SHOWN.from && t < CURSOR_SHOWN.to;
       cursor.style.opacity = visible ? "1" : "0";
       if (!visible) return;
 
-      const index = path.moves.findLastIndex((move) => t >= move.from);
+      const index = MOVES.findLastIndex((move) => t >= move.from);
       const place = (i: number) => {
-        const move = path.moves[i];
+        const move = MOVES[i];
         const point = pointIn(root, move.target, move.x, move.y);
         if (point) places.current[i] = point;
         return places.current[i] ?? { x: root.offsetWidth * 0.7, y: root.offsetHeight * 0.6 };
       };
-      const move = path.moves[index];
+      const move = MOVES[index];
       const to = place(index);
       const from = index > 0 ? place(index - 1) : to;
       const p = move.to > move.from ? Math.min(1, (t - move.from) / (move.to - move.from)) : 1;
@@ -48,7 +47,7 @@ export function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: Ref
       const bend = Math.sin(Math.PI * eased) * move.bow;
       const x = from.x + (to.x - from.x) * eased - (to.y - from.y) * bend;
       const y = from.y + (to.y - from.y) * eased + (to.x - from.x) * bend;
-      const click = path.clicks.find((at) => Math.abs(t - at) < 130);
+      const click = CLICKS.find((at) => Math.abs(t - at) < 130);
       const press = click === undefined ? 1 : 1 - 0.14 * (1 - Math.abs(t - click) / 130);
 
       cursor.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;

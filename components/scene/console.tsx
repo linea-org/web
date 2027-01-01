@@ -149,31 +149,6 @@ const TONE = {
 
 const stripes = (ink: string) => `repeating-linear-gradient(135deg, ${ink} 0 1.5px, transparent 1.5px 5px)`;
 
-/** What the console shows when the pointer rests on a step. */
-function RestCard({ step }: { step: Step }) {
-  const returned = typeof step.output.text === "string" ? step.output.text : JSON.stringify(step.output);
-  return (
-    <span className="console-pop absolute top-[30px] left-12 z-30 hidden w-96 rounded-lg border border-(--c-input) bg-white p-3 text-xs leading-4 shadow-(--c-shadow-pop) @5xl:block">
-      <span className="flex items-baseline gap-2">
-        <span className="text-[13px] leading-5 font-medium">{step.title}</span>
-        {step.type ? <span className="font-mono text-(--c-muted-fg)">{step.type}</span> : null}
-      </span>
-      <span className="mt-1.5 block text-(--c-muted-fg) tabular-nums">
-        Succeeded · took {step.duration} · {step.facts.split(" · ")[1]}
-        {step.id === "replay" ? " · waited 39.1s after the previous step" : ""}
-      </span>
-      <span className="mt-1.5 line-clamp-2">
-        <span className="text-(--c-muted-fg)">Received </span>
-        {JSON.stringify(step.input)}
-      </span>
-      <span className="mt-1.5 line-clamp-2">
-        <span className="text-(--c-muted-fg)">Returned </span>
-        {returned}
-      </span>
-    </span>
-  );
-}
-
 function TraceRow({ bar: { step, left, width }, view }: { bar: Bar; view: RunView }) {
   const { fold, open } = view;
   const tone = TONE[step.tone];
@@ -186,9 +161,8 @@ function TraceRow({ bar: { step, left, width }, view }: { bar: Bar; view: RunVie
     <div
       data-cursor={step.id}
       data-pressed={view.press === step.id}
-      className={`console-row relative h-11 rounded-md px-2 pt-1.5 @5xl:flex @5xl:h-7 @5xl:items-center @5xl:rounded-none @5xl:pt-0 ${open?.id === step.id ? "bg-(--c-row)" : view.resting === step.id ? "@5xl:bg-(--c-muted)" : ""}`}
+      className={`console-row relative h-11 rounded-md px-2 pt-1.5 @5xl:flex @5xl:h-7 @5xl:items-center @5xl:rounded-none @5xl:pt-0 ${open?.id === step.id ? "bg-(--c-row)" : ""}`}
     >
-      {view.resting === step.id ? <RestCard step={step} /> : null}
       <div className={`flex items-center gap-2 @5xl:shrink-0 ${split ? "@5xl:w-[242.4px]" : "@5xl:w-[320px]"} ${replay ? "pl-9" : view.replayed ? "pl-5" : ""}`}>
         {replay ? <i className="absolute inset-y-0 left-[15px] w-px bg-(--c-border)" /> : null}
         {view.replayed && step.id === "review" ? <Icon name="down" className="absolute left-[9px] size-3.5 text-(--c-muted-fg)" /> : null}
@@ -320,16 +294,15 @@ function Marked({ text, letters }: { text: string; letters: number }) {
   return (
     <>
       <i data-cursor="mark-start" className="-mr-px inline-block h-5 w-px align-top" />
-      <span className={letters ? "@max-5xl:bg-[#b4d5fe]" : ""}>{text.slice(0, letters)}</span>
+      <span className={letters ? "bg-[#b4d5fe]" : ""}>{text.slice(0, letters)}</span>
       {text.slice(letters)}
       <i data-cursor="mark-end" className="-ml-px inline-block h-5 w-px align-top" />
     </>
   );
 }
 
-function DataCard({ title, value = {}, view, folded }: { title: "Input" | "Sent to the model" | "References" | "Output"; value?: Fields; view: RunView; folded?: "always" | "narrow" }) {
+function DataCard({ title, value = {}, view, folded = false }: { title: "Input" | "Sent to the model" | "References" | "Output"; value?: Fields; view: RunView; folded?: boolean }) {
   const keys = Object.entries(value);
-  const [chevron, body] = folded === "always" ? ["", "hidden"] : folded ? ["@5xl:rotate-180", "@max-5xl:hidden"] : ["rotate-180", ""];
   const longest = Math.max(0, ...keys.map(([key]) => key.length));
   const column = longest > 15 ? "w-[196px]" : longest > 10 ? "w-[126px]" : "w-[120px]";
   return (
@@ -348,10 +321,10 @@ function DataCard({ title, value = {}, view, folded }: { title: "Input" | "Sent 
           data-pressed={title === "Input" && view.press === "input-fold"}
           className="console-press ml-1 grid size-7 place-items-center rounded-md bg-(--c-muted)"
         >
-          <Icon name="down" className={`size-3.5 ${chevron}`} />
+          <Icon name={folded ? "down" : "up"} className="size-3.5" />
         </span>
       </div>
-      <div className={`border-t border-(--c-border) ${body}`}>
+      <div hidden={folded} className="border-t border-(--c-border)">
         <div className="flex h-10 items-center border-b border-(--c-border)/60 px-4 text-xs text-(--c-muted-fg)">
           <span className={column}>Item</span>
           <span>Value</span>
@@ -443,11 +416,11 @@ function Details({ step, view }: { step: Step; view: RunView }) {
         <span className="px-[8.5px] text-(--c-fg)/60">Raw data</span>
       </div>
       <div className="mt-4 space-y-4">
-        <DataCard title="Input" value={step.input} view={view} folded={view.folded ? "narrow" : undefined} />
+        <DataCard title="Input" value={step.input} view={view} folded={view.folded} />
         {step.references ? (
           <>
             {/* What the model was sent, closed: its text is the two cards around it. */}
-            <DataCard title="Sent to the model" view={view} folded="always" />
+            <DataCard title="Sent to the model" view={view} folded />
             <DataCard title="References" value={step.references} view={view} />
           </>
         ) : null}
@@ -490,7 +463,6 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
   // A step's details open at their top, and follow their output when the input folds away.
   useEffect(() => {
     const box = sheet.current;
-    if (view.folded && page.current && page.current.clientWidth > 1024 * 0.7) return;
     const quiet = !view.folded || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     box?.scrollTo({ top: view.folded ? box.scrollHeight : 0, behavior: quiet ? "instant" : "smooth" });
   }, [view.folded, open]);
@@ -595,14 +567,14 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
           ) : null}
           {view.resumed ? <p className="mt-3 text-(--c-muted-fg)">Resumed {view.resumed}</p> : null}
 
-          <div ref={trace} className={`mt-3 flex items-start @5xl:gap-4 ${view.waitingOn || view.resumed ? "mt-4!" : ""} ${open || view.awaiting ? "@5xl:min-h-[820px]" : ""}`}>
+          <div ref={trace} className={`mt-3 flex items-start @5xl:gap-4 ${view.waitingOn || view.resumed ? "mt-4!" : ""} ${open || view.awaiting ? "@5xl:min-h-(--panel)" : ""}`}>
             <Trace view={view} />
             {/* Wide: beside the trace. Narrow: a sheet over the page. */}
             <div data-open={open !== null} className="console-veil absolute inset-0 z-10 bg-[#0a0a0a]/20 @5xl:hidden" />
             <div
               ref={sheet}
               data-open={open !== null}
-              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-hidden rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-[816px] @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${open ? "" : "@5xl:hidden"}`}
+              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-hidden rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-(--panel) @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${open ? "" : "@5xl:hidden"}`}
             >
               {last ? <Details step={open ?? last} view={view} /> : null}
             </div>

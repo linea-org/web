@@ -556,6 +556,24 @@ body:has(.scene-light) {
   }
 }
 
+/* A tab's feet curve out into the toolbar. */
+.desk-tab::before,
+.desk-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -9px;
+  width: 9px;
+  height: 9px;
+  background: radial-gradient(circle at 0 0, transparent 8.5px, #fff 9px);
+}
+
+.desk-tab::after {
+  right: -9px;
+  left: auto;
+  background: radial-gradient(circle at 100% 0, transparent 8.5px, #fff 9px);
+}
+
 /* A phone shows it at the top of the screen, and it comes down from there. */
 .desk-notice {
   top: 60px;
@@ -580,26 +598,19 @@ body:has(.scene-light) {
 }
 
 .desk-page {
+  position: relative;
   flex: 1;
   min-height: 0;
 }
 
-/* The end of a loop: what the apps show fades out, and the next loop starts on clean screens. */
-.desk .console-main,
-.desk .desk-talk,
-.desk .iphone-view {
-  transition: opacity 260ms ease;
+/* The end of a loop: its last picture fades over its first. */
+.scene-layer {
+  position: absolute;
+  inset: 0;
 }
 
-.desk .iphone-view {
-  transition:
-    transform 460ms var(--scene-ease-drawer),
-    opacity 260ms ease;
-}
-
-.desk[data-ending="true"] .console-main,
-.desk[data-ending="true"] .desk-talk {
-  opacity: 0;
+.scene-layer[data-leaving="true"] {
+  animation: scene-leave 340ms ease-in-out both;
 }
 
 .desk-cat {
@@ -746,7 +757,7 @@ body:has(.scene-light) {
     top: 42px;
     left: 24px;
     width: 1440px;
-    height: 916px;
+    height: 628px;
     border-radius: 12px;
     box-shadow:
       0 0 0 0.75px rgb(0 0 0 / 0.28),
@@ -942,6 +953,8 @@ body:has(.scene-light) {
 /* ---------- The console's look, light theme. Values measured in the running app. ---------- */
 
 .console {
+  /* The tallest the details can be: the app gives them the height of its window. */
+  --panel: 532px;
   --c-page: #fafafa;
   --c-fg: #09090b;
   --c-side-fg: #18181b;
@@ -1082,6 +1095,12 @@ body:has(.scene-light) {
 
 @keyframes console-caret {
   50% {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-leave {
+  to {
     opacity: 0;
   }
 }

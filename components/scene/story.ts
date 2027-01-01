@@ -26,8 +26,6 @@ export type RunView = {
   waitingOn?: string;
   /** The step whose details are open. */
   open: Step | null;
-  /** The step the pointer rests on: a wide console shows a card with what it returned. */
-  resting?: string | null;
   /** The row or button that is being pressed. */
   press: string | null;
   editor?: { words: string; selected: boolean; sending: boolean } | null;
@@ -35,9 +33,9 @@ export type RunView = {
   awaiting?: boolean;
   /** The page has been scrolled down, so the open step is in full view. */
   lowered?: boolean;
-  /** In the narrow layout the step's input is folded away, which brings its output up. */
+  /** The step's input is folded away, which brings its output up. */
   folded?: boolean;
-  /** In the narrow layout, how much of a value in the details is highlighted. */
+  /** How much of a value in the details is highlighted. */
   mark?: { in: "Input" | "Output"; key: string; letters: number };
 };
 
@@ -54,8 +52,6 @@ type Story = {
   listed: boolean;
   /** A thumb is on the run in the phone's list. */
   tap: boolean;
-  /** The last result fades out, so the loop starts on a clean screen. */
-  ending: boolean;
 };
 
 /** The step's config as the editor shows it: JSON, with the prompt in it. */
@@ -77,7 +73,6 @@ const AT = {
   answer: 2550,
   notice: 2650,
   noticeGone: 5100,
-  rest: 3600,
   openReview: 4450,
   lower: 4500,
   openEditor: 5100,
@@ -90,8 +85,6 @@ const AT = {
   fold: 9100,
   mark: 9550,
   marked: 10000,
-  restAgain: 9700,
-  ending: 12900,
   tapRun: 1900,
   openRun: 2000,
   backToList: 8000,
@@ -143,7 +136,6 @@ export function sceneAt(t: number): Story {
       total: line.total,
       replayed,
       open: line.bars.find(({ step }) => step.id === open)?.step ?? null,
-      resting: t >= AT.rest && t < AT.openReview ? "review" : t >= AT.restAgain ? "replay" : null,
       press: PRESSES.find(({ at }) => Math.abs(t - at) < 90)?.on ?? null,
       editor:
         t >= AT.openEditor && t < AT.waiting
@@ -160,7 +152,6 @@ export function sceneAt(t: number): Story {
     phone: t >= AT.openRun && t < AT.backToList ? "run" : "list",
     listed: t >= AT.start && t < AT.backToList,
     tap: t >= AT.tapRun && t < AT.openRun + 60,
-    ending: t >= AT.ending,
   };
 }
 
@@ -169,39 +160,22 @@ export function sceneAt(t: number): Story {
  * so the path follows the layout at every size. `bow` bends the path the way a wrist does.
  */
 type Move = { from: number; to: number; target: string; x: number; y: number; bow: number };
-type Path = { moves: readonly Move[]; clicks: readonly number[]; from: number; to: number };
 
-const SHARED: readonly Move[] = [
+export const MOVES: readonly Move[] = [
   { from: 0, to: 0, target: "app", x: 0.62, y: 0.93, bow: 0 },
-  { from: 2600, to: 3250, target: "review", x: 0.45, y: 0.55, bow: 0.14 },
+  { from: 3350, to: 4350, target: "review", x: 0.3, y: 0.55, bow: 0.14 },
   { from: 4570, to: 5010, target: "replay-button", x: 0.5, y: 0.6, bow: -0.1 },
   { from: 5150, to: 5510, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
   { from: 5510, to: 5850, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
   { from: 6010, to: 7650, target: "run-button", x: 0.55, y: 0.62, bow: 0.16 },
+  { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
+  { from: 9180, to: 9550, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
+  { from: 9550, to: 10000, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
+  { from: 10900, to: 11900, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
 ];
-const CLICKS = PRESSES.map(({ at }) => at);
 
-/** In the wide layout she ends resting on the replay, which shows its result. In the narrow one she folds the input away. */
-export const PATHS: { wide: Path; narrow: Path } = {
-  wide: {
-    moves: [...SHARED, { from: 8740, to: 9420, target: "replay", x: 0.93, y: 0.55, bow: 0.12 }],
-    clicks: CLICKS.slice(0, -1),
-    from: 2500,
-    to: AT.ending,
-  },
-  narrow: {
-    moves: [
-      ...SHARED,
-      { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
-      { from: 9180, to: 9550, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
-      { from: 9550, to: 10000, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
-      { from: 11050, to: 12050, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
-    ],
-    clicks: CLICKS,
-    from: 2500,
-    to: 11750,
-  },
-};
+export const CURSOR_SHOWN = { from: 3100, to: 11600 } as const;
+export const CLICKS: readonly number[] = PRESSES.map(({ at }) => at);
 
 /** ---------- The iPhone app's list: made-up runs around this one ---------- */
 

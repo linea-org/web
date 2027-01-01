@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
+import { AppIcon } from "@/components/scene/apps";
 import { Console } from "@/components/scene/console";
-import { Icon, type IconName } from "@/components/scene/icon";
+import { Icon } from "@/components/scene/icon";
 import { IPhone, Runs, StatusIcons } from "@/components/scene/iphone";
 import { Demo } from "@/components/scene/demo";
 import { Player } from "@/components/scene/player";
@@ -14,17 +15,16 @@ import { useScene } from "@/components/scene/use-scene";
 import linea from "@/public/linea.svg";
 import cat from "@/public/linea/scene/cat.webp";
 import dusk from "@/public/linea/scene/dusk.webp";
-import github from "@/public/linea/scene/github.svg";
 
 /* ---------- The computer ---------- */
 
-const MENUS = ["File", "Edit", "View", "History", "Window", "Help"];
+const MENUS = ["File", "Edit", "View", "History", "Bookmarks", "Window", "Help"];
 
 function MenuBar() {
   return (
     <div className="desk-only relative z-10 flex h-8 items-center bg-[#201d3a]/35 px-4 text-[13.5px] text-white backdrop-blur-xl">
       <Image src={linea} alt="" className="mr-5 h-[17px] w-auto brightness-0 invert" />
-      <span className="mr-5 font-semibold">Browser</span>
+      <span className="mr-5 font-semibold">Chrome</span>
       {MENUS.map((menu) => (
         <span key={menu} className="mr-5">
           {menu}
@@ -56,72 +56,62 @@ export function Lights() {
   );
 }
 
-/** Browser tabs and address, so a console window reads as a web app. */
+/** Chrome's tab and toolbar, so a console window reads as a web app. */
 export function BrowserBar({ run }: { run: Run }) {
-  const address = `platform.getlinea.app/w/acme/executions/${run.id}`;
   return (
-    <div className="desk-only text-[13px] text-[#3a3a3e]">
-      <div className="flex h-[42px] items-end bg-[#e3e3e6] pl-[18px]">
-        <span className="mr-5 mb-[15px]">
+    <div className="desk-only text-[13px] text-[#3c4043]">
+      <div className="flex h-10 items-end bg-[#dfe5ee] pl-4">
+        <span className="mr-5 mb-3.5">
           <Lights />
         </span>
-        <span className="desk-tab relative flex h-[34px] w-64 items-center gap-2 rounded-t-[10px] bg-[#f7f7f8] px-3">
-          <span className="grid size-4 place-items-center rounded-[4px] bg-[#4f39f6]">
+        <span className="desk-tab relative flex h-[34px] w-60 items-center gap-2 rounded-t-[10px] bg-white pr-2 pl-3">
+          <span className="grid size-4 shrink-0 place-items-center rounded-[4px] bg-[#4f39f6]">
             <Image src={linea} alt="" className="size-[11px] brightness-0 invert" />
           </span>
           <span className="truncate">{run.workflow} · Linea</span>
-          <Icon name="x" className="ml-auto size-3.5 opacity-60" />
+          <Icon name="x" className="ml-auto size-3.5" />
         </span>
-        <Icon name="plus" className="mb-[9px] ml-3 size-4 opacity-60" />
+        <Icon name="plus" className="mb-[9px] ml-3.5 size-4" />
+        <Icon name="down" className="mr-4 mb-[9px] ml-auto size-4" />
       </div>
-      <div className="flex h-[42px] items-center gap-4 border-b border-[#dfdfe3] bg-[#f7f7f8] px-4">
-        <Icon name="back" className="size-[17px] opacity-80" />
-        <Icon name="forward" className="size-[17px] opacity-30" />
-        <Icon name="replay" className="size-[15px] scale-x-[-1] opacity-80" />
-        <span className="flex h-[30px] flex-1 items-center gap-2 rounded-full bg-[#e9e9ec] px-3.5 text-[#1f1f23]">
-          <Icon name="lock" className="size-3 opacity-60" />
-          <span>
-            {address.split("/")[0]}
-            <span className="opacity-55">{address.slice(address.indexOf("/"))}</span>
+      <div className="flex h-10 items-center gap-4 border-b border-[#e1e5ea] bg-white px-4">
+        <Icon name="back" className="size-[17px]" />
+        <Icon name="forward" className="size-[17px] opacity-35" />
+        <Icon name="replay" className="size-[15px] scale-x-[-1]" />
+        <span className="flex h-[30px] flex-1 items-center gap-2.5 rounded-full bg-[#eaeff6] pr-3 pl-1.5 text-[#1f1f23]">
+          <span className="grid size-[22px] place-items-center rounded-full bg-white">
+            <Icon name="controls" className="size-3" />
           </span>
+          <span>
+            platform.getlinea.app<span className="text-[#5f6368]">/w/acme/executions/{run.id}</span>
+          </span>
+          <Icon name="star" className="ml-auto size-[15px] text-[#5f6368]" />
         </span>
-        <Icon name="more" className="size-4 opacity-70" />
+        <span className="grid size-[22px] place-items-center rounded-full bg-[#a8401b] text-[11px] font-medium text-white">M</span>
+        <Icon name="more" className="size-4" />
       </div>
     </div>
   );
 }
 
-const DOCK: readonly { icon: IconName; from: string; to: string; open?: boolean }[] = [
-  { icon: "folder", from: "#8fc9f7", to: "#3f8fe0" },
-  { icon: "globe", from: "#ffffff", to: "#dfe7f2", open: true },
-  { icon: "pull", from: "#5b6f8f", to: "#2c3b57", open: true },
-  { icon: "terminal", from: "#4b4b52", to: "#1c1c21" },
-];
-
-const TILE = "relative grid size-12 place-items-center rounded-[12px]";
 const RAISED = "shadow-[0_2px_5px_rgb(60_30_10/0.28),inset_0_0.5px_0_rgb(255_255_255/0.6)]";
 
-/**
- * Plain icons, Linea, and the one app Linea connects to whose logo may be shown here. GitHub's file is its own, with its
- * clear space built in, on flat black with no effects, as its guidelines ask.
- */
+/** A dot marks the apps that are open. */
 function Dock() {
+  const dot = <i className="absolute bottom-[3px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-[#1d1712]/75" />;
   return (
     <div className="desk-only absolute bottom-2 left-1/2 flex h-[68px] -translate-x-1/2 items-center gap-2.5 rounded-[22px] border border-white/40 bg-[#fff6e8]/35 px-2.5 backdrop-blur-xl">
-      {DOCK.map(({ icon, from, to, open }) => (
-        <span key={icon} className={`${TILE} ${RAISED}`} style={{ background: `linear-gradient(${from}, ${to})`, color: icon === "globe" ? "#31507c" : "#fff" }}>
-          <Icon name={icon} className="size-6" />
-          {open ? <i className="absolute -bottom-[7px] size-1 rounded-full bg-[#1d1712]/70" /> : null}
+      {(["finder", "chrome", "github", "terminal"] as const).map((app) => (
+        <span key={app} className="relative flex h-full items-center">
+          <AppIcon app={app} className={app === "terminal" ? RAISED : ""} />
+          {app === "chrome" || app === "github" ? dot : null}
         </span>
       ))}
-      <span className={`${TILE} ${RAISED} bg-linear-to-b from-[#6a57ff] to-[#4330dd]`}>
+      <span className={`grid size-12 place-items-center rounded-[13px] bg-linear-to-b from-[#6a57ff] to-[#4330dd] ${RAISED}`}>
         <Image src={linea} alt="" className="size-7 brightness-0 invert" />
       </span>
-      <span className={`${TILE} overflow-hidden bg-black`}>
-        <Image src={github} alt="" unoptimized className="size-12" />
-      </span>
       <i className="mx-0.5 h-10 w-px bg-[#1d1712]/20" />
-      <span className="grid size-12 place-items-center rounded-[12px] bg-gradient-to-b from-white/85 to-white/45 text-[#5b5f68]">
+      <span className="grid size-12 place-items-center rounded-[13px] bg-gradient-to-b from-white/85 to-white/45 text-[#5b5f68]">
         <Icon name="trash" className="size-6" />
       </span>
     </div>
@@ -231,9 +221,7 @@ function PullRequestWindow({ comment, answer }: { comment: "none" | "writing" | 
 function Notice({ shown }: { shown: boolean }) {
   return (
     <div data-in={shown} className="desk-notice absolute z-20 flex items-center gap-3 rounded-[20px] p-3 text-left text-[13px] leading-[18px] text-[#19191c]">
-      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: "linear-gradient(#5b6f8f, #2c3b57)" }}>
-        <Icon name="pull" className="size-5" />
-      </span>
+      <AppIcon app="github" className="-m-1 scale-[.8333]" />
       <span className="min-w-0 flex-1">
         <span className="flex font-semibold">
           {PULL_REQUEST.title}
@@ -273,12 +261,12 @@ export function Desktop() {
   const desk = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const drawCursor = useCursor(desk, cursor);
-  const { scene, root, paused, player } = useScene({ placement: "home_demo", length: STORY_MS, parts: PARTS, at: sceneAt, onFrame: drawCursor });
+  const { scene, layers, root, paused, player } = useScene({ placement: "home_demo", length: STORY_MS, parts: PARTS, at: sceneAt, onFrame: drawCursor });
 
   return (
     <div ref={root} className="flex flex-1 flex-col">
       <Demo says={SAYS} className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
-        <div ref={desk} className="desk" data-ending={scene.ending} data-paused={paused}>
+        <div ref={desk} className="desk" data-paused={paused}>
           <Computer />
           <span className="desk-cat">
             <Image src={cat} alt="" fill sizes="160px" loading="eager" />
@@ -292,7 +280,11 @@ export function Desktop() {
               <BrowserBar run={RUNS.first} />
               <PhoneStatus />
               <div className="desk-page">
-                <Console view={scene.view} paused={paused} />
+                {layers.map(({ key, scene: { view }, leaving }) => (
+                  <div key={key} className="scene-layer" data-leaving={leaving}>
+                    <Console view={view} paused={paused} />
+                  </div>
+                ))}
               </div>
             </div>
             <PullRequestWindow comment={scene.comment} answer={scene.answer} />

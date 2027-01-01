@@ -40,13 +40,12 @@ describe("the first screen's story", () => {
 
   it("is as short as a video, and holds its result long enough to read", () => {
     expect(STORY_MS).toBeLessThanOrEqual(15000);
-    expect(moments.filter(({ view, ending }) => view.folded && !ending).length * 50).toBeGreaterThan(3000);
+    expect(moments.filter(({ view }) => view.folded).length * 50).toBeGreaterThan(3000);
     expect(PARTS.map(({ at }) => at)).toEqual([...PARTS.map(({ at }) => at)].sort((a, b) => a - b));
   });
 
-  it("starts each loop where the last one leaves off", () => {
+  it("starts each loop on a clean page", () => {
     expect(sceneAt(0)).toMatchObject({ comment: "none", answer: false, phone: "list", view: { bars: [], open: null } });
-    expect(sceneAt(STORY_MS - 1).ending).toBe(true);
   });
 });
 
