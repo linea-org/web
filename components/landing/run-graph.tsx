@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { GLASS_FRAME, GLASS_INNER } from "@/components/landing/framed-shot";
+import { GLASS_INNER } from "@/components/landing/framed-shot";
 
 type NodeStatus = "done" | "retried" | "waiting";
 
@@ -22,6 +22,31 @@ const NODES: GraphNode[] = [
   { id: "tool", kind: "Tool call", title: "Look up order", x: 112, y: 196, accent: "var(--stage-floor)", status: "retried" },
   { id: "http", kind: "HTTP", title: "Fetch refund policy", x: 288, y: 196, accent: "var(--stage-mist)", status: "done" },
   { id: "approval", kind: "Approval", title: "Refund over $50", x: 200, y: 276, accent: "var(--stage-mist)", status: "waiting" },
+];
+
+/** The same run, left to right, for wide frames. */
+const WIDE_NODES: GraphNode[] = NODES.map((node) => ({
+  ...node,
+  ...{
+    trigger: { x: 95, y: 100 },
+    model: { x: 325, y: 100 },
+    tool: { x: 565, y: 54 },
+    http: { x: 565, y: 146 },
+    approval: { x: 805, y: 100 },
+  }[node.id],
+}));
+
+const WIDE_EDGES = [
+  "M170 100 L250 100",
+  "M400 100 C445 100 445 54 490 54",
+  "M400 100 C445 100 445 146 490 146",
+  "M640 54 C685 54 685 100 730 100",
+  "M640 146 C685 146 685 100 730 100",
+];
+
+const WIDE_PULSES = [
+  { path: "M170 100 L400 100 C445 100 445 54 490 54 L640 54 C685 54 685 100 730 100", begin: "0s" },
+  { path: "M170 100 L400 100 C445 100 445 146 490 146 L640 146 C685 146 685 100 730 100", begin: "-1.6s" },
 ];
 
 const EDGES = [
@@ -92,47 +117,80 @@ function Node({ node, index }: { node: GraphNode; index: number }) {
   );
 }
 
-/** A support-agent run mid-flight: checkpointed steps, one retry, and a pending approval. */
-export function RunGraph() {
+function Graph({
+  id,
+  viewBox,
+  nodes,
+  edges,
+  pulses,
+  className = "",
+}: {
+  id: string;
+  viewBox: string;
+  nodes: GraphNode[];
+  edges: string[];
+  pulses: { path: string; begin: string }[];
+  className?: string;
+}) {
   return (
-    <div
-      aria-hidden
-      className={`lp-run-graph mx-auto w-full max-w-xl ${GLASS_FRAME}`}
-    >
-      <div className={`${GLASS_INNER} bg-[#0a0a0a]`}>
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs">
-          <span className="flex items-center gap-2 font-medium text-foreground">
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 rounded-full bg-[#9dbde4] opacity-60 motion-safe:animate-ping" />
-              <span className="relative size-2 rounded-full bg-[#9dbde4]" />
-            </span>
-            Run #2041
+    <svg viewBox={viewBox} className={`w-full font-sans ${className}`}>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="45%" stopColor="#9dbde4" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#9dbde4" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {edges.map((d) => (
+        <path key={d} d={d} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="1.25" />
+      ))}
+      <g className="motion-reduce:hidden">
+        {pulses.map((pulse) => (
+          <circle key={pulse.begin} r="6" fill={`url(#${id})`}>
+            <animateMotion dur="3.2s" begin={pulse.begin} repeatCount="indefinite" path={pulse.path} />
+          </circle>
+        ))}
+      </g>
+      {nodes.map((node, index) => (
+        <Node key={node.id} node={node} index={index} />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * A support-agent run mid-flight: checkpointed steps, one retry, and a pending approval.
+ * Fills its container: left to right from `md`, top to bottom on phones.
+ */
+export function RunGraph({ className = "" }: { className?: string }) {
+  return (
+    <div aria-hidden className={`lp-run-graph ${GLASS_INNER} bg-[#0a0a0a] ${className}`}>
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs">
+        <span className="flex items-center gap-2 font-medium text-foreground">
+          <span className="relative flex size-2">
+            <span className="absolute inset-0 rounded-full bg-[#9dbde4] opacity-60 motion-safe:animate-ping" />
+            <span className="relative size-2 rounded-full bg-[#9dbde4]" />
           </span>
-          <span className="text-muted">4 of 5 steps checkpointed</span>
-        </div>
-        <svg viewBox="0 0 400 316" className="block w-full font-sans">
-          <defs>
-            <radialGradient id="run-graph-pulse">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="45%" stopColor="#9dbde4" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#9dbde4" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          {EDGES.map((d) => (
-            <path key={d} d={d} fill="none" stroke="rgb(255 255 255 / 0.18)" strokeWidth="1.25" />
-          ))}
-          <g className="motion-reduce:hidden">
-            {PULSES.map((pulse) => (
-              <circle key={pulse.begin} r="6" fill="url(#run-graph-pulse)">
-                <animateMotion dur="3.2s" begin={pulse.begin} repeatCount="indefinite" path={pulse.path} />
-              </circle>
-            ))}
-          </g>
-          {NODES.map((node, index) => (
-            <Node key={node.id} node={node} index={index} />
-          ))}
-        </svg>
+          Run #2041
+        </span>
+        <span className="text-muted">4 of 5 steps checkpointed</span>
       </div>
+      <Graph
+        id="run-graph-pulse"
+        viewBox="0 0 400 316"
+        nodes={NODES}
+        edges={EDGES}
+        pulses={PULSES}
+        className="block md:hidden"
+      />
+      <Graph
+        id="run-graph-pulse-wide"
+        viewBox="0 0 900 200"
+        nodes={WIDE_NODES}
+        edges={WIDE_EDGES}
+        pulses={WIDE_PULSES}
+        className="hidden md:block"
+      />
     </div>
   );
 }

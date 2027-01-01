@@ -22,6 +22,18 @@ const TITLE_GAP = "mt-3";
 const LEAD_GAP = "mt-5";
 const ACTIONS_GAP = "mt-8";
 
+/**
+ * The home page's type scale: one serif for every heading, like the page titles, and one size
+ * of body text bright enough to read next to it.
+ */
+export const HOME_H1 =
+  "font-serif text-[2.5rem] leading-[1.04] font-normal tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.5rem]";
+export const HOME_H2 =
+  "font-serif text-[2rem] leading-[1.08] font-normal tracking-[-0.025em] text-balance sm:text-[2.5rem] lg:text-5xl";
+export const HOME_TEXT = "text-lg leading-7 text-pretty text-[#d4d4d8]";
+/** Pulls an ArrowLink left by its own padding, so its words line up with the text above. */
+export const FLUSH_LINK = "-ml-3 text-base";
+
 /** Sky / mist / floor, in order, for rows of three surface cards. */
 export const SURFACES = [
   "lp-surface-sky",

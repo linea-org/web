@@ -13,21 +13,21 @@ import { Story } from "@/components/landing/story";
 export function SiteChrome({
   children,
   cta = true,
-  announcement = true,
+  home = false,
 }: {
   children: ReactNode;
   cta?: boolean;
-  /** Off on the home page, where the bar would repeat the heading. */
-  announcement?: boolean;
+  /** The home page: no announcement bar, which would repeat the heading, and its own newsletter layout. */
+  home?: boolean;
 }) {
   return (
     <Frame>
       <div id="top">
-        {announcement ? <Announcement /> : null}
+        {home ? null : <Announcement />}
         <SiteHeader />
         {children}
         {cta ? <PageCta /> : null}
-        <Story />
+        <Story home={home} />
         <SiteFooter />
       </div>
     </Frame>

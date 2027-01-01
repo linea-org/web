@@ -10,7 +10,7 @@ import { faqGraph } from "@/lib/schema";
 
 export default function Home() {
   return (
-    <SiteChrome cta={false} announcement={false}>
+    <SiteChrome cta={false} home>
       <JsonLd data={faqGraph()} />
       <main>
         <Hero />
