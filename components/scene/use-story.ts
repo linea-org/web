@@ -21,24 +21,15 @@ const RESUME_MS = 700;
 
 type Point = { x: number; y: number };
 
-/** An element's point inside `root`, from layout boxes only, so a sliding panel's transform does not disturb it. */
+/** An element's point inside `root`, in the root's own pixels: the whole desktop is drawn scaled to fit the page. */
 function pointIn(root: HTMLElement, target: string, fx: number, fy: number): Point | null {
-  if (target === "window") return { x: root.offsetWidth * fx, y: root.offsetHeight * fy };
   const element = root.querySelector<HTMLElement>(`[data-cursor="${target}"]`);
   if (!element) return null;
-
-  let x = element.offsetWidth * fx;
-  let y = element.offsetHeight * fy;
-  let node: HTMLElement | null = element;
-
-  while (node && node !== root) {
-    const parent = node.offsetParent as HTMLElement | null;
-    x += node.offsetLeft - (parent?.scrollLeft ?? 0);
-    y += node.offsetTop - (parent?.scrollTop ?? 0);
-    node = parent;
-  }
-
-  return { x, y };
+  const box = element.getBoundingClientRect();
+  const frame = root.getBoundingClientRect();
+  if (!box.width || !frame.width) return null;
+  const scale = frame.width / root.offsetWidth;
+  return { x: (box.left + box.width * fx - frame.left) / scale, y: (box.top + box.height * fy - frame.top) / scale };
 }
 
 /** Minimum-jerk: how a hand speeds up and settles. */
@@ -84,7 +75,7 @@ function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: RefObject<
 }
 
 /**
- * One clock drives the whole window. React only re-renders when something in the picture changes; the cursor and the
+ * One clock drives the whole desktop. React only re-renders when something in the picture changes; the cursor and the
  * chapter progress are written straight to the page each frame.
  */
 export function useStory(
@@ -96,12 +87,14 @@ export function useStory(
   const shown = useRef("");
   const [auto, setAuto] = useState<Story>(() => sceneAt(0));
   const [chapter, setChapter] = useState(0);
-  /** Set once the visitor uses a control inside the window. From then on nothing moves by itself. */
+  /** Set once the visitor uses a control on the desktop. From then on nothing moves by itself. */
   const [own, setOwn] = useState<Story | null>(null);
   const [stopped, setStopped] = useState(false);
   const [held, setHeld] = useState(false);
   const [visible, setVisible] = useState(false);
   const [still, setStill] = useState(false);
+  /** Counts the times the story was sent somewhere, so the phone can drop what a visitor did to it. */
+  const [run, setRun] = useState(0);
   const { wait, clear } = useTimer();
   const { wait: waitHold, clear: clearHold } = useTimer();
   const drawCursor = useCursor(rootRef, cursorRef);
@@ -194,6 +187,7 @@ export function useStory(
       clear();
       clearHold();
       setOwn(null);
+      setRun((n) => n + 1);
       setHeld(false);
       setStopped(false);
       started.current = true;
@@ -215,13 +209,14 @@ export function useStory(
   );
 
   const replay = useCallback(() => {
-    act((story) => ({
-      editing: false,
-      open: "replay",
-      replay: "running",
-      replayOutput: simulateReply(story.prompt),
-    }));
-    wait(prefersReducedMotion() ? 300 : REPLAY_MS, () => act(() => ({ replay: "done" })));
+    act((story) => ({ replay: "sending", scrolled: false, replayOutput: simulateReply(story.config) }));
+    wait(REPLAY_MS.sending, () => {
+      act(() => ({ replay: "waiting", editing: false, open: null }));
+      wait(REPLAY_MS.waiting, () => {
+        act(() => ({ replay: "done", open: "replay" }));
+        wait(900, () => act((story) => (story.open === "replay" ? { scrolled: true } : {})));
+      });
+    });
   }, [act, wait]);
 
   return {
@@ -232,6 +227,7 @@ export function useStory(
     yours: own !== null,
     held: held && !own,
     still,
+    run,
     stopped,
     setStopped,
     hold,

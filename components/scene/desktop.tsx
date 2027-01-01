@@ -1,0 +1,311 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, type ReactNode } from "react";
+import { Console, PromptHint } from "@/components/scene/console";
+import { Icon, type IconName } from "@/components/scene/icon";
+import { IPhone, StatusIcons } from "@/components/scene/iphone";
+import { CHAPTERS, FOLLOW_UP, RUN, type Story } from "@/components/scene/story";
+import { useStory } from "@/components/scene/use-story";
+import { MESSAGE, ORIGINAL_REPLY } from "@/lib/replay-demo";
+import linea from "@/public/linea.svg";
+import canyon from "@/public/linea/scene/canyon-day.webp";
+import cat from "@/public/linea/scene/cat.webp";
+
+/* ---------- The computer ---------- */
+
+const MENUS = ["File", "Edit", "View", "History", "Window", "Help"];
+
+function MenuBar() {
+  return (
+    <div aria-hidden className="desk-only relative z-10 flex h-8 items-center bg-[#fffaf1]/70 px-4 text-[13.5px] text-[#1d1712] backdrop-blur-xl">
+      <Image src={linea} alt="" className="mr-5 h-[17px] w-auto brightness-0" />
+      <span className="mr-5 font-semibold">Browser</span>
+      {MENUS.map((menu) => (
+        <span key={menu} className="mr-5">
+          {menu}
+        </span>
+      ))}
+      <span className="ml-auto flex items-center gap-4">
+        <svg viewBox="0 0 27 13" className="h-[13px] w-[27px]">
+          <rect x=".5" y=".5" width="23" height="12" rx="3.6" fill="none" stroke="currentColor" opacity=".45" />
+          <rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor" />
+          <path d="M25 4.4v4.2c.9-.3 1.5-1.1 1.5-2.1s-.6-1.8-1.5-2.1Z" fill="currentColor" opacity=".5" />
+        </svg>
+        <Icon name="wifi" className="size-4" />
+        <Icon name="search" className="size-[15px]" />
+        <Icon name="controls" className="size-4" />
+        <span>Thu Dec 31&ensp;5:42 AM</span>
+      </span>
+    </div>
+  );
+}
+
+function Lights() {
+  return (
+    <span className="flex gap-2">
+      {["#ff5f57", "#febc2e", "#28c840"].map((colour) => (
+        <i key={colour} className="size-3 rounded-full shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.14)]" style={{ background: colour }} />
+      ))}
+    </span>
+  );
+}
+
+function BrowserBar() {
+  return (
+    <div aria-hidden className="desk-only text-[13px] text-[#3a3a3e]">
+      <div className="flex h-[42px] items-end bg-[#e3e3e6] pl-[18px]">
+        <span className="mr-5 mb-[15px]">
+          <Lights />
+        </span>
+        <span className="desk-tab relative flex h-[34px] w-60 items-center gap-2 rounded-t-[10px] bg-[#f7f7f8] px-3">
+          <span className="grid size-4 place-items-center rounded-[4px] bg-[#4f39f6]">
+            <Image src={linea} alt="" className="size-[11px] brightness-0 invert" />
+          </span>
+          {RUN.name} · Linea
+          <Icon name="x" className="ml-auto size-3.5 opacity-60" />
+        </span>
+        <Icon name="plus" className="mb-[9px] ml-3 size-4 opacity-60" />
+      </div>
+      <div className="flex h-[42px] items-center gap-4 border-b border-[#dfdfe3] bg-[#f7f7f8] px-4">
+        <Icon name="back" className="size-[17px] opacity-80" />
+        <Icon name="forward" className="size-[17px] opacity-30" />
+        <Icon name="replay" className="size-[15px] scale-x-[-1] opacity-80" />
+        <span className="flex h-[30px] flex-1 items-center gap-2 rounded-full bg-[#e9e9ec] px-3.5 text-[#1f1f23]">
+          <Icon name="lock" className="size-3 opacity-60" />
+          <span>
+            {RUN.address.split("/")[0]}
+            <span className="opacity-55">{RUN.address.slice(RUN.address.indexOf("/"))}</span>
+          </span>
+        </span>
+        <Icon name="more" className="size-4 opacity-70" />
+      </div>
+    </div>
+  );
+}
+
+const DOCK: readonly { icon: IconName; from: string; to: string; open?: boolean }[] = [
+  { icon: "folder", from: "#8fc9f7", to: "#3f8fe0" },
+  { icon: "globe", from: "#ffffff", to: "#dfe7f2", open: true },
+  { icon: "chat", from: "#7fe0a0", to: "#26a957", open: true },
+  { icon: "mail", from: "#9ad0ff", to: "#3477e6" },
+  { icon: "calendar", from: "#ffffff", to: "#eceae6" },
+  { icon: "notes", from: "#ffe9a6", to: "#f3bd3e" },
+  { icon: "terminal", from: "#4b4b52", to: "#1c1c21" },
+  { icon: "settings", from: "#c9cbd1", to: "#8b8e97" },
+];
+
+function Dock() {
+  return (
+    <div aria-hidden className="desk-only absolute bottom-2 left-1/2 flex h-[68px] -translate-x-1/2 items-center gap-2.5 rounded-[22px] border border-white/40 bg-[#fff6e8]/35 px-2.5 backdrop-blur-xl">
+      {DOCK.map(({ icon, from, to, open }) => (
+        <span
+          key={icon}
+          className="relative grid size-12 place-items-center rounded-[12px] shadow-[0_2px_5px_rgb(60_30_10/0.28),inset_0_0.5px_0_rgb(255_255_255/0.6)]"
+          style={{ background: `linear-gradient(${from}, ${to})`, color: ["globe", "calendar"].includes(icon) ? "#31507c" : "#fff" }}
+        >
+          <Icon name={icon} className="size-6" />
+          {open ? <i className="absolute -bottom-[7px] size-1 rounded-full bg-[#1d1712]/70" /> : null}
+        </span>
+      ))}
+      <i className="mx-0.5 h-10 w-px bg-[#1d1712]/20" />
+      <span className="grid size-12 place-items-center rounded-[12px] bg-gradient-to-b from-white/85 to-white/45 text-[#5b5f68]">
+        <Icon name="trash" className="size-6" />
+      </span>
+    </div>
+  );
+}
+
+/* ---------- What the customer sees ---------- */
+
+function Typing() {
+  return (
+    <span className="inline-flex h-5 items-center gap-1" role="img" aria-label="Writing a reply">
+      {[0, 1, 2].map((i) => (
+        <i key={i} className="console-dot size-1.5 rounded-full bg-[#8a8a91]" style={{ animationDelay: `${i * 140}ms` }} />
+      ))}
+    </span>
+  );
+}
+
+/** They only ever get the first reply: a replay does not send again. */
+function CustomerChat({ story }: { story: Story }) {
+  const theirs = "ml-auto w-fit max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
+  const ours = "w-fit max-w-[88%] rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5";
+
+  return (
+    <div
+      role="group"
+      aria-label="What the customer sees"
+      className="desk-only desk-window-back absolute top-[648px] left-[626px] w-[330px] overflow-hidden rounded-[12px] bg-white text-left text-[13.5px] leading-5 text-[#19191c]"
+    >
+      <div aria-hidden className="relative flex h-9 items-center justify-center border-b border-[#e3e3e6] bg-[#f4f4f5] text-[13px] font-semibold">
+        <span className="absolute left-3">
+          <Lights />
+        </span>
+        Acme support
+      </div>
+      <div className="h-[172px] space-y-2 p-3">
+        <p className={`console-in ${theirs}`} data-in={story.asked}>
+          {MESSAGE}
+        </p>
+        <div className="relative">
+          <p className={`console-in ${ours}`} data-in={story.reply === "sent"}>
+            {ORIGINAL_REPLY}
+          </p>
+          {story.reply === "typing" ? (
+            <span className="console-pop absolute top-0 left-0 rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5">
+              <Typing />
+            </span>
+          ) : null}
+        </div>
+        <p className={`console-in ${theirs}`} data-in={story.followUp}>
+          {FOLLOW_UP}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} aria-hidden className="scene-cursor">
+      <div style={{ transformOrigin: "0 0" }}>
+        <svg viewBox="0 0 17 24" className="desk-only h-[25px] w-[18px] drop-shadow-[0_1.5px_1.5px_rgb(0_0_0/0.35)]">
+          <path d="M1 1v17.2l4.1-3.9 2.7 6.5 3-1.3-2.7-6.3h5.700L1 1Z" fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+        <span className="desk-only absolute top-[22px] left-[13px] rounded-md bg-[#b04e27] px-1.5 text-[12px] leading-[18px] font-medium whitespace-nowrap text-white">
+          Maya
+        </span>
+        <span className="phone-only absolute! size-9 -translate-1/2 rounded-full border-2 border-white/80 bg-[#3a3a44]/35 shadow-[0_1px_6px_rgb(0_0_0/0.3)]" />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- The story's own controls, which are not part of any app ---------- */
+
+function Transport({ player, progressRef }: { player: ReturnType<typeof useStory>; progressRef: React.Ref<HTMLDivElement> }) {
+  const { chapter, yours, still, stopped, goTo } = player;
+  const round = "console-press grid h-9 min-w-9 place-items-center rounded-full border border-(--border) text-(--foreground) hover:bg-(--foreground)/5";
+  return (
+    <div className="mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-3 text-sm sm:mt-6">
+      <span className="text-(--muted) max-lg:order-last">Simulated example</span>
+      <div ref={progressRef} role="group" aria-label="Parts of the example" className="flex sm:gap-2">
+        {CHAPTERS.map((item, i) => {
+          const on = !yours && i === chapter;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              aria-current={on ? "step" : undefined}
+              onClick={() => goTo(i)}
+              className={`console-press relative h-10 rounded-md px-[7px] text-xs font-medium whitespace-nowrap sm:px-2 sm:text-sm ${on ? "" : "text-(--muted) hover:text-(--foreground)"}`}
+            >
+              {item.label}
+              <span aria-hidden className="absolute inset-x-[7px] bottom-1 h-0.5 overflow-hidden rounded-full bg-(--foreground)/15 sm:inset-x-2">
+                <span
+                  data-fill
+                  className={`block size-full origin-left rounded-full bg-[#c45c32] ${yours ? "opacity-0" : ""}`}
+                  style={{ transform: "scaleX(0)" }}
+                />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex items-center gap-1.5">
+        {still || yours ? null : (
+          <button type="button" aria-label={stopped ? "Play the example" : "Pause the example"} onClick={() => player.setStopped(!stopped)} className={round}>
+            <Icon name={stopped ? "play" : "pause"} className="size-3.5 fill-current" />
+          </button>
+        )}
+        <button type="button" onClick={() => goTo(0)} aria-label="Start again" className={`${round} ${yours ? "inline-flex! items-center gap-1.5 px-3.5" : ""}`}>
+          <Icon name="replay" className="size-3.5" />
+          {yours ? <span className="font-medium">Start again</span> : null}
+        </button>
+        <PromptHint player={player} />
+      </div>
+    </div>
+  );
+}
+
+/** Pointing at a window or focusing it pauses the story. Using a control in it hands the desktop to the visitor. */
+function Window({ player, className, children }: { player: ReturnType<typeof useStory>; className: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  return (
+    <div
+      ref={box}
+      onPointerMove={(event) => {
+        if (event.movementX || event.movementY) player.hold();
+      }}
+      onPointerDown={player.hold}
+      onPointerLeave={() => {
+        if (!box.current?.contains(document.activeElement)) player.release();
+      }}
+      onFocus={player.hold}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) player.release();
+      }}
+      className={className}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A computer screen and an iPhone, drawn at their real sizes and scaled to fit the page. On a small page the computer
+ * goes away and the same console shows its own narrow layout in a phone.
+ */
+export function Desktop() {
+  const root = useRef<HTMLDivElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
+  const player = useStory(root, cursor, progress);
+
+  return (
+    <div role="group" aria-label="Simulated example of a Linea run">
+      <div className="desk-fit">
+        <div ref={root} className="desk">
+          <span aria-hidden className="desk-cat">
+            <Image src={cat} alt="" fill sizes="160px" loading="eager" />
+            <i className="scene-lid" style={{ left: "13.6%", top: "27.5%" }} />
+            <i className="scene-lid" style={{ left: "66%", top: "27.5%" }} />
+          </span>
+          <div className="desk-screen">
+            <Image src={canyon} alt="" fill preload sizes="(min-width: 64rem) 1320px, 100vw" className="desk-only object-cover object-[50%_40%]" />
+            <MenuBar />
+            <Window player={player} className="desk-window">
+              <BrowserBar />
+              <PhoneStatus />
+              <div className="desk-page">
+                <Console player={player} />
+              </div>
+            </Window>
+            <CustomerChat story={player.story} />
+            <Dock />
+          </div>
+          <Window player={player} className="desk-iphone desk-only">
+            <IPhone key={player.run} story={player.story} still={player.still} />
+          </Window>
+          <Cursor ref={cursor} />
+        </div>
+      </div>
+      <Transport player={player} progressRef={progress} />
+    </div>
+  );
+}
+
+/** The top of a phone's screen, for the small layout. */
+function PhoneStatus() {
+  return (
+    <div aria-hidden className="phone-only h-[50px] items-center justify-between bg-(--c-page,#fafafa) pr-7 pl-10 text-[15px] font-semibold text-black">
+      5:42
+      <span className="absolute left-1/2 h-[30px] w-[106px] -translate-x-1/2 rounded-full bg-black" />
+      <span className="origin-right scale-[.86]">
+        <StatusIcons />
+      </span>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXED_REPLY, ORIGINAL_REPLY } from "@/lib/replay-demo";
-import { CHAPTERS, FIXED_PROMPT, PROMPT, STORY_MS, sceneAt, settle, simulateReply } from "@/components/scene/story";
+import { CHAPTERS, FIXED_PROMPT, PROMPT, STORY_MS, configWith, sceneAt, settle, simulateReply } from "@/components/scene/story";
 
 const everyMoment = Array.from({ length: Math.floor(STORY_MS / 50) }, (_, i) => sceneAt(i * 50));
 
@@ -12,13 +12,18 @@ describe("the first screen's story", () => {
   });
 
   it("types the corrected prompt before it replays", () => {
-    expect(sceneAt(CHAPTERS[2].at).prompt).toBe(PROMPT);
-    expect(everyMoment.find((s) => s.replay === "running")?.prompt).toBe(FIXED_PROMPT);
+    expect(sceneAt(CHAPTERS[2].at).config).toBe(configWith(PROMPT));
+    expect(everyMoment.find((s) => s.replay === "sending")?.config).toBe(configWith(FIXED_PROMPT));
   });
 
   it("starts each loop where the last one can leave it", () => {
-    expect(sceneAt(0)).toMatchObject({ asked: false, open: null, replay: "idle", prompt: PROMPT });
+    expect(sceneAt(0)).toMatchObject({ asked: false, open: null, replay: "idle", config: configWith(PROMPT), phone: "list" });
     expect(sceneAt(STORY_MS - 1).open).toBeNull();
+  });
+
+  it("opens the run on the phone only after it has ended, and drops it from the active list after", () => {
+    for (const story of everyMoment.filter((s) => s.phone === "run")) expect(story.steps.send).toBe("done");
+    expect(sceneAt(CHAPTERS[3].at)).toMatchObject({ phone: "list", listed: false });
   });
 
   it("hands over a finished run", () => {
@@ -27,7 +32,7 @@ describe("the first screen's story", () => {
   });
 
   it("gives the good reply only to a prompt that points at the facts", () => {
-    expect(simulateReply(FIXED_PROMPT)).toBe(FIXED_REPLY);
-    expect(simulateReply(PROMPT)).toBe(ORIGINAL_REPLY);
+    expect(simulateReply(configWith(FIXED_PROMPT))).toBe(FIXED_REPLY);
+    expect(simulateReply(configWith(PROMPT))).toBe(ORIGINAL_REPLY);
   });
 });
