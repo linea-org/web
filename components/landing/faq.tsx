@@ -57,7 +57,7 @@ export function FaqCard() {
       <div className="mt-4 -mb-3 divide-y divide-white/10 border-t border-white/10">
         {FAQS.map((item) => (
           <details key={item.q} name="faq" className="lp-faq group">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-base font-medium tracking-tight text-balance [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 lg:min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3.5 lg:py-3 text-base font-medium tracking-tight text-balance [&::-webkit-details-marker]:hidden">
               {item.q}
               <FaqChevron />
             </summary>

@@ -209,12 +209,12 @@ export function ReplayDemo({
             </ol>
           </div>
 
-          <div id={`${REPLAY_DEMO_ID}-step`} className="p-4 sm:p-5">
+          <div id={`${REPLAY_DEMO_ID}-step`} className="p-4 sm:p-5 lg:py-4">
             <p className={LABEL}>{step.kind} step</p>
             <h3 className="mt-1 text-lg font-medium tracking-tight">{step.title}</h3>
 
             {step.id === FAILED_STEP_ID ? (
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 lg:mt-3 sm:gap-3">
                 <Reply label="Old reply" tone="bad">{ORIGINAL_REPLY}</Reply>
                 <Reply label={NEW_REPLY} tone={phase !== "done" ? "empty" : fixed ? "good" : "bad"}>
                   {phase === "done" ? choice.reply : null}
@@ -228,7 +228,7 @@ export function ReplayDemo({
             )}
 
             {/* Keyed by step, so it is closed again on each one. */}
-            <details key={step.id} className="mt-3">
+            <details key={step.id} className="mt-3 lg:mt-2">
               <summary
                 onClick={start}
                 className={`w-fit cursor-pointer rounded-[4px] py-1 text-xs text-muted transition-colors hover:text-foreground motion-reduce:transition-none ${FOCUS_RING}`}
@@ -240,7 +240,7 @@ export function ReplayDemo({
 
             {step.id === FAILED_STEP_ID ? (
               <>
-                <fieldset disabled={phase === "running"} className="mt-4">
+                <fieldset disabled={phase === "running"} className="mt-4 lg:mt-3">
                   <legend className={LABEL}>Choose a prompt</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {DEMO_PROMPTS.map((item) => (
@@ -273,7 +273,7 @@ export function ReplayDemo({
                   type="button"
                   onClick={replay}
                   aria-disabled={phase === "running"}
-                  className={`lp-btn lp-btn-primary mt-4 inline-flex h-10 w-full items-center justify-center rounded-md border border-white bg-white px-4 text-sm font-medium tracking-tight text-black sm:w-auto ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
+                  className={`lp-btn lp-btn-primary mt-4 lg:mt-3 inline-flex h-10 w-full items-center justify-center rounded-md border border-white bg-white px-4 text-sm font-medium tracking-tight text-black sm:w-auto ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-black`}
                 >
                   {phase === "running" ? "Replaying this step…" : "Replay this step"}
                 </button>

@@ -16,7 +16,7 @@ export function Close() {
     <section
       id="start"
       data-ga-location="closing_cta"
-      className={`lp-reveal flex scroll-mt-20 flex-col lg:min-h-[32rem] ${HOME_CARD}`}
+      className={`lp-reveal flex h-full scroll-mt-20 flex-col ${HOME_CARD}`}
     >
       <CardText title="Ready to build with Linea?" lead="Free during early access.">
         <div className="mt-5 flex flex-wrap gap-3">
@@ -28,14 +28,14 @@ export function Close() {
           </Button>
         </div>
       </CardText>
-      {/* Level with the last three questions beside it. The card has a fixed height, so opening an
-          answer does not move these links. */}
-      <ul data-cta-placement="docs_cards" className="mt-8 -mb-3 divide-y divide-white/10 border-t border-white/10 lg:mt-auto">
+      {/* The rows share whatever height is left, so this card always ends level with the questions
+          beside it, whether or not an answer is open. */}
+      <ul data-cta-placement="docs_cards" className="mt-8 -mb-3 flex flex-1 flex-col divide-y divide-white/10 border-t border-white/10">
         {DOCS_LINKS.map((link) => (
-          <li key={link.href}>
+          <li key={link.href} className="flex flex-1">
             <Link
               href={link.href}
-              className="lp-press group flex h-14 items-center justify-between text-base font-medium tracking-tight outline-none hover:text-[#c9dcf5] focus-visible:ring-2 focus-visible:ring-white/40"
+              className="lp-press group flex min-h-14 w-full items-center justify-between text-base font-medium tracking-tight outline-none hover:text-[#c9dcf5] focus-visible:ring-2 focus-visible:ring-white/40"
             >
               {link.label}
               <ArrowIcon />
