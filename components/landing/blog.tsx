@@ -1,26 +1,35 @@
-import { PostCards } from "@/components/blog/post-cards";
-import { Band } from "@/components/landing/frame";
-import { HOME_GROUP_Y } from "@/components/landing/home-card";
-import { ArrowLink, HOME_H2 } from "@/components/landing/section";
+import Link from "next/link";
+import { ListSection } from "@/components/landing/scene";
+import { ArrowLink } from "@/components/landing/section";
 import { listPosts } from "@/lib/blog";
+import { formatPostDate } from "@/lib/blog-meta";
 
 export async function Blog() {
   const posts = (await listPosts()).slice(0, 3);
 
   return (
-    <Band rule={false} className="lp-defer">
-      <section id="blog" className={HOME_GROUP_Y}>
-        {/* Heading and link sit on the two outer edges of the cards below. */}
-        <div className="flex items-end justify-between gap-4">
-          <h2 className={HOME_H2}>From the Linea team</h2>
-          <ArrowLink href="/blog" className="-mr-3 -mb-1 shrink-0 text-base!">
-            View Blog
-          </ArrowLink>
-        </div>
-        <div className="mt-5">
-          <PostCards posts={posts} compact />
-        </div>
-      </section>
-    </Band>
+    <ListSection
+      id="blog"
+      title="Blog"
+      action={
+        <ArrowLink href="/blog" className="-mr-3 text-base! lg:mr-0 lg:-ml-3">
+          All posts
+        </ArrowLink>
+      }
+    >
+      <ul className="divide-y divide-white/10 border-y border-white/10">
+        {posts.map((post) => (
+          <li key={post.slug}>
+            <Link
+              href={`/blog/${post.slug}`}
+              className="lp-press flex flex-col gap-x-6 gap-y-1 py-4 outline-none hover:text-[#c9dcf5] focus-visible:ring-2 focus-visible:ring-white/40 sm:flex-row sm:items-baseline sm:justify-between"
+            >
+              <h3 className="text-lg leading-6 font-medium tracking-tight text-balance">{post.title}</h3>
+              <p className="shrink-0 text-sm text-muted">{formatPostDate(post.date)}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </ListSection>
   );
 }

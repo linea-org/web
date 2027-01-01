@@ -1,47 +1,26 @@
-import { Cat } from "@/components/landing/cat";
 import { Band } from "@/components/landing/frame";
-import { HeroGlow } from "@/components/landing/hero-glow";
-import { ReplayDemo } from "@/components/landing/replay-demo";
-import { HOME_H1, HOME_TEXT, PageLabel } from "@/components/landing/section";
-import { Button, Container } from "@/components/landing/ui";
-import { PLATFORM_URL } from "@/lib/docs";
-import { REPLAY_DEMO_ID } from "@/lib/replay-demo";
+import { ReplayScene } from "@/components/landing/replay-scene";
+import { HOME_H1, HOME_TEXT } from "@/components/landing/section";
 
 export function Hero() {
   return (
-    <Band rule={false} className="relative">
-      <HeroGlow />
-      <Container gaLocation="hero" ctaPlacement="hero" className="relative z-10 flex flex-col items-center pt-10 pb-8 text-center sm:pt-12 sm:pb-10 lg:pt-6">
-        <PageLabel>AI agent runtime</PageLabel>
-        {/* One step larger than HOME_H1: on its own center line the title has the full width. */}
-        <h1 className={`mt-5 lg:mt-4 ${HOME_H1} min-[80rem]:text-[4.5rem]!`}>
+    <Band rule={false} className="isolate">
+      {/* Not `relative`: the scene's glow spreads over the whole band. */}
+      <div data-ga-location="hero" data-cta-placement="hero" className="px-5 pt-5 pb-12 text-center sm:px-8 sm:pt-10 lg:pt-8">
+        <p className="text-sm font-medium tracking-tight text-[#d4d4d8]">AI agent runtime</p>
+        <h1 className={`mt-2 ${HOME_H1} min-[80rem]:text-[4.25rem]!`}>
           Run AI agents in production.
           <br />
-          <em className="text-[#c9dcf5] italic">Replay the step that failed.</em>
+          <em className="italic">Replay the step that failed.</em>
         </h1>
-        {/* Wide enough for one line under the title on desktop. */}
-        <p className={`mt-5 lg:mt-4 max-w-sm sm:max-w-lg lg:max-w-none lg:text-xl ${HOME_TEXT}`}>
+        <p className={`mt-3 ${HOME_TEXT} text-base! leading-6! sm:text-lg! lg:text-xl!`}>
           Linea runs your agent, saves every step, and lets you rerun just the
           one that went wrong.
         </p>
-        <div className="mt-6 lg:mt-5 flex flex-wrap justify-center gap-3">
-          <Button href={`#${REPLAY_DEMO_ID}`} ctaId="replay_demo">
-            Replay a failed run
-          </Button>
-          <Button href={PLATFORM_URL} variant="secondary" externalIcon={false}>
-            Join the waitlist
-          </Button>
+        <div id="replay" className="mt-6 scroll-mt-20 sm:mt-10 lg:mt-12">
+          <ReplayScene />
         </div>
-        <Cat
-          priority
-          sizes="6rem"
-          className="mt-4 w-14 lg:mt-2 drop-shadow-[0_10px_16px_rgba(255,255,255,0.16)] lg:w-20"
-        />
-        {/* The demo is the page's replay section, so `#replay` lands here too. */}
-        <div id="replay" className="-mt-px w-full scroll-mt-20">
-          <ReplayDemo placement="home_demo" next={{ href: "/replay", label: "See how replay works" }} />
-        </div>
-      </Container>
+      </div>
     </Band>
   );
 }

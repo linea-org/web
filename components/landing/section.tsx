@@ -31,8 +31,6 @@ export const HOME_H1 =
 export const HOME_H2 =
   "font-serif text-[1.75rem] leading-[1.1] font-normal tracking-[-0.025em] text-balance sm:text-4xl min-[80rem]:text-[2.5rem]";
 export const HOME_TEXT = "text-lg leading-7 text-balance text-[#d4d4d8]";
-/** Pulls an ArrowLink left by its own padding, so its words line up with the text above. */
-export const FLUSH_LINK = "-ml-3 text-base!";
 
 /** Sky / mist / floor, in order, for rows of three surface cards. */
 export const SURFACES = [

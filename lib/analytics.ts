@@ -14,9 +14,10 @@
  *   view_pricing    {}
  *   outbound_click  { destination, location }
  *   cta_click       { cta_id, placement, destination }  every link inside a `data-cta-placement` block
- *   demo_start      { placement }                       the replay demo (components/landing/replay-demo.tsx)
- *   demo_replay     { placement, prompt }
- *   demo_complete   { placement }
+ *   demo_start      { placement }                       once per demo: `home_demo`, `home_crash` or `replay_demo`
+ *   demo_replay     { placement, prompt }               every replay (the home page and /replay)
+ *   demo_crash      { placement }                       every "Crash the worker" on the home page
+ *   demo_complete   { placement }                       once per demo, when the run is fixed or has recovered
  *
  * A waitlist or GitHub link in such a block sends cta_click as well as its own event, so never add the two up.
  * GA4's enhanced measurement also sends its own `click` for links that leave getlinea.app.
@@ -33,6 +34,7 @@ export type AnalyticsEvent =
   | "cta_click"
   | "demo_start"
   | "demo_replay"
+  | "demo_crash"
   | "demo_complete";
 
 declare global {

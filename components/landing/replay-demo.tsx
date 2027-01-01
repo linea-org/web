@@ -95,7 +95,7 @@ export function ReplayDemo({
   placement,
   next,
 }: {
-  placement: "home_demo" | "replay_demo";
+  placement: "replay_demo";
   /** Where to read more once the demo is done. */
   next: { href: string; label: string };
 }) {

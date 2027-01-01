@@ -1,6 +1,6 @@
 import { Band } from "@/components/landing/frame";
-import { HOME_CARD } from "@/components/landing/home-card";
-import { HOME_H2, SectionHeading } from "@/components/landing/section";
+import { ListSection } from "@/components/landing/scene";
+import { SectionHeading } from "@/components/landing/section";
 import {
   Container,
   HEADING_GAP,
@@ -49,15 +49,14 @@ export function Faq({
   );
 }
 
-/** The home page's version: every question, in one card with hairline rows. */
-export function FaqCard() {
+/** The home page's version: every question as a plain row on the page. */
+export function FaqList() {
   return (
-    <section id="faq" className={`lp-reveal h-full scroll-mt-20 ${HOME_CARD}`}>
-      <h2 className={HOME_H2}>Questions</h2>
-      <div className="mt-4 -mb-3 divide-y divide-white/10 border-t border-white/10">
+    <ListSection id="faq" title="Questions">
+      <div className="divide-y divide-white/10 border-y border-white/10">
         {FAQS.map((item) => (
           <details key={item.q} name="faq" className="lp-faq group">
-            <summary className="flex min-h-14 lg:min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3.5 lg:py-3 text-base font-medium tracking-tight text-balance [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-lg leading-6 font-medium tracking-tight text-balance [&::-webkit-details-marker]:hidden">
               {item.q}
               <FaqChevron />
             </summary>
@@ -67,7 +66,7 @@ export function FaqCard() {
           </details>
         ))}
       </div>
-    </section>
+    </ListSection>
   );
 }
 

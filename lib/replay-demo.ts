@@ -24,7 +24,7 @@ export type DemoStep = {
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 
-const MESSAGE = "Why does my account say past due?";
+export const MESSAGE = "Why does my account say past due?";
 const FACTS = ["plan is annual", "last invoice failed"];
 
 export const ORIGINAL_REPLY = "Thanks for reaching out. How can we help?";
