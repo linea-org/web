@@ -1,282 +1,3 @@
-/* The home page preview with the desktop in it (/preview/light). Everything here is scoped to .scene. */
-
-.scene {
-  --scene-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  background: var(--background);
-  color: var(--foreground);
-}
-
-/* Light: paper and ink. White and black swap jobs, so the real site header follows without a second copy of it. */
-.scene-light {
-  --background: #f6efe2;
-  --foreground: #1f1813;
-  --muted: #5d5148;
-  --border: rgb(31 24 19 / 0.14);
-  --card: #fcf8f0;
-  --color-white: #1f1813;
-  --color-black: #fdf9f1;
-  --scene-sentence: #40362e;
-}
-
-/* Cards on painted surfaces keep their own colours. */
-.scene-light .lp-surface {
-  --color-white: #fff;
-  --color-black: #000;
-}
-
-html:has(.scene-light) {
-  color-scheme: light;
-}
-
-body:has(.scene-light) {
-  background-color: #f6efe2;
-}
-
-.scene-light .lp-btn-primary::before {
-  background: rgb(255 255 255 / 0.14);
-}
-
-.scene-light .lp-btn-secondary::before {
-  background: rgb(31 24 19 / 0.07);
-}
-
-.scene-light .lp-btn-secondary {
-  background-color: rgb(253 249 241 / 0.55);
-}
-
-.scene-light .lp-search {
-  background: #fcf8f0;
-  box-shadow: 0 32px 64px -16px rgb(64 38 20 / 0.35);
-}
-
-/* ---------- The header: nothing at the top of the page, a bar with its own surface once it scrolls. ---------- */
-
-.scene-top {
-  height: 4.5rem;
-  padding: 0.625rem 0.75rem 0;
-}
-
-.scene-bar {
-  --cta: 8.25rem;
-  height: 3.25rem;
-  max-width: 74rem;
-  padding-inline: 0.5rem;
-  transition: transform 220ms var(--ease-out);
-}
-
-/* The surface is a layer that fades in, so the bar itself never changes size. */
-.scene-bar::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 14px;
-  background: rgb(252 248 240 / 0.94);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow:
-    0 0 0 1px rgb(31 24 19 / 0.09),
-    0 1px 2px rgb(64 38 20 / 0.08),
-    0 12px 28px -14px rgb(64 38 20 / 0.34);
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.scene-bar[data-scrolled="true"] {
-  transform: translateY(-2px);
-}
-
-.scene-bar[data-scrolled="true"]::before {
-  opacity: 1;
-}
-
-/* Quiet controls: no box until they are pointed at. */
-.scene-quiet,
-.scene-tools > button {
-  transition:
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.scene-light .scene-tools > button {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-color: transparent;
-  background: none;
-  color: var(--scene-sentence);
-}
-
-.scene-tools > button::before {
-  display: none;
-}
-
-.scene-tools > button > svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .scene-quiet:hover,
-  .scene-light .scene-tools > button:hover {
-    background-color: rgb(31 24 19 / 0.065);
-    color: var(--foreground);
-  }
-}
-
-.scene-quiet:active,
-.scene-quiet[aria-expanded="true"],
-.scene-light .scene-tools > button:active {
-  background-color: rgb(31 24 19 / 0.065);
-  color: var(--foreground);
-}
-
-.scene-bar :focus-visible:not(input) {
-  outline: 2px solid #a8401b;
-  outline-offset: 2px;
-}
-
-/* The button's place is always kept. Until it is needed the icons stand in it, and move over by transform. */
-.scene-cta {
-  display: flex;
-  width: var(--cta);
-  justify-content: flex-end;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateX(6px);
-  transition:
-    opacity 160ms ease,
-    transform 220ms var(--ease-out),
-    visibility 0s 160ms;
-}
-
-.scene-tools {
-  transform: translateX(var(--cta));
-  transition: transform 260ms var(--ease-out);
-}
-
-.scene-bar[data-cta="true"] .scene-cta {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
-  transition-delay: 0s;
-}
-
-.scene-bar[data-cta="true"] .scene-tools {
-  transform: none;
-}
-
-/* The narrowest phones have no room for it. The button is in the menu there. */
-@media (max-width: 22rem) {
-  .scene-bar {
-    --cta: 0rem;
-  }
-
-  .scene-cta {
-    display: none;
-  }
-}
-
-.scene-chevron {
-  transition: transform 180ms var(--ease-out);
-}
-
-.scene-sheet {
-  border: 1px solid rgb(31 24 19 / 0.1);
-  background: #fdfaf3;
-  box-shadow:
-    0 2px 4px rgb(64 38 20 / 0.06),
-    0 24px 48px -16px rgb(64 38 20 / 0.34);
-}
-
-.scene-chip {
-  border: 1px solid rgb(31 24 19 / 0.1);
-  background: #f6efe2;
-  color: #7a3a1f;
-}
-
-.scene-drop {
-  visibility: hidden;
-  opacity: 0;
-  transform: translate(-50%, -6px);
-  transition:
-    opacity 110ms ease,
-    transform 110ms ease,
-    visibility 0s 110ms;
-}
-
-.scene-drop[data-open="true"] {
-  visibility: visible;
-  opacity: 1;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 150ms ease,
-    transform 200ms var(--ease-out);
-}
-
-.scene-drop-phone {
-  transform: translateY(-6px);
-}
-
-.scene-drop-phone[data-open="true"] {
-  transform: none;
-}
-
-.scene-veil {
-  left: 50%;
-  width: 100vw;
-  translate: -50% 0;
-  background: rgb(60 36 22 / 0.28);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 180ms ease;
-}
-
-.scene-veil[data-open="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.scene-burger path {
-  transform-origin: 50% 50%;
-  transition: transform 200ms var(--ease-out);
-}
-
-.scene-burger[data-open="true"] path:first-child {
-  transform: translateY(3px) rotate(45deg);
-}
-
-.scene-burger[data-open="true"] path:last-child {
-  transform: translateY(-3px) rotate(-45deg);
-}
-
-@media (min-width: 64rem) {
-  .scene-top {
-    height: 5rem;
-    padding-top: 0.875rem;
-  }
-
-  .scene-bar {
-    padding-inline: 0.875rem;
-  }
-
-  .scene-bar[data-scrolled="true"] {
-    transform: translateY(-6px);
-  }
-
-  .scene-light .scene-tools > button {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .scene-bar::before {
-    background: #fcf8f0;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
 /* The words keep a fixed share of the first screen, so the trace below is always in it. */
 .scene-words {
   --gap: clamp(0.75rem, 2svh, 1.25rem);
@@ -306,14 +27,6 @@ body:has(.scene-light) {
   flex: 1;
   flex-direction: column;
   margin-top: 1.75rem;
-}
-
-/* The paintings and the cat are scenery: no pointer, finger or selection finds them, only the page they are part of. */
-.scenery {
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 /* The canyon starts as paper just under the button and is all there by the time the rocks begin. */
@@ -464,60 +177,6 @@ body:has(.scene-light) {
   }
 }
 
-/* ---------- The sections below the first screen ---------- */
-
-.part {
-  position: relative;
-  isolation: isolate;
-}
-
-.part-in {
-  max-width: 74rem;
-  margin-inline: auto;
-  padding-inline: 1.25rem;
-}
-
-.part h2 {
-  font-size: clamp(1.875rem, 7.8vw, 2.875rem);
-}
-
-.part-sentence {
-  max-width: 38rem;
-  margin-top: 1rem;
-  color: var(--scene-sentence);
-}
-
-.part-link,
-.foot-link {
-  border-radius: 4px;
-}
-
-.part-link > svg {
-  transition: transform 160ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .part-link:hover > svg {
-    transform: translateX(3px);
-  }
-
-  .foot-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-}
-
-.part-link:focus-visible,
-.foot-link:focus-visible,
-.part .lp-btn:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.part .lp-btn:focus-visible {
-  outline-color: #fbeedd;
-}
-
 /* A demo's box has its size before the demo is there, so nothing moves when it loads. */
 .later {
   margin-top: 2.25rem;
@@ -548,6 +207,12 @@ body:has(.scene-light) {
   height: calc(var(--h) * 1px);
   transform: scale(tan(atan2(var(--desk-room), calc(var(--w) * 1px))));
   transform-origin: 0 0;
+}
+
+.runtime-later {
+  --w: 414;
+  --h: 716;
+  --room: min(100vw - 2.5rem, 26rem);
 }
 
 .crash-later,
@@ -702,204 +367,6 @@ body:has(.scene-light) {
   }
 }
 
-/*
- * 4. The newsletter. The live pages show it on a card that goes from sky to canyon floor; here those colours are the
- * evening itself: the paper cools into sky, warms to rust at the horizon, and darkens into the scene below.
- */
-.part-news {
-  padding: 10.5rem 0 15.5rem;
-  color: #1c1917;
-}
-
-.news-sky,
-.news-sky > i {
-  position: absolute;
-  inset: 0;
-}
-
-.news-sky {
-  z-index: -1;
-  background: linear-gradient(
-    in oklab,
-    #f4e1d0,
-    #e6dcd6 3.5rem,
-    #c3d0e1 7.5rem,
-    #a8c1e1 11rem,
-    #c9b9b4 calc(100% - 21.5rem),
-    #d19a80 calc(100% - 16rem),
-    #c66d4b calc(100% - 12rem),
-    #b05546 calc(100% - 9rem),
-    #7d4460 calc(100% - 5.5rem),
-    #493a69 calc(100% - 2.25rem),
-    #2c315f
-  );
-}
-
-/* The same grain as the live card, gone where it meets its neighbours. */
-.news-sky > i {
-  opacity: 0.24;
-  mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent);
-}
-
-.news-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3125rem 0.875rem;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.55);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
-  font-size: 0.8125rem;
-  line-height: 1.125rem;
-  font-weight: 500;
-}
-
-.news-pill > i {
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: #2563eb;
-}
-
-.part-news h2 {
-  margin-top: 1.25rem;
-}
-
-.news-line {
-  margin-top: 1rem;
-  color: #2f2a27;
-}
-
-.post-form {
-  position: relative;
-  width: min(30rem, 100%);
-  margin: 2rem auto 0;
-}
-
-.post-field {
-  display: flex;
-  align-items: center;
-  height: 3.75rem;
-  padding: 0.375rem;
-  border-radius: 14px;
-  background: rgb(255 248 242 / 0.72);
-  box-shadow:
-    0 0 0 1px rgb(60 20 10 / 0.16),
-    0 16px 36px -18px rgb(70 25 10 / 0.5);
-}
-
-.post-field:focus-within {
-  background: rgb(255 250 246 / 0.9);
-}
-
-.post-field:has(> input:focus-visible) {
-  outline: 2px solid #1c1917;
-  outline-offset: 2px;
-}
-
-.post-field > input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 0.875rem;
-  background: none;
-  outline: none;
-  font-size: 1rem;
-}
-
-.post-field > input::placeholder {
-  color: #5f504a;
-  opacity: 1;
-}
-
-.post-field > button {
-  height: 100%;
-  padding: 0 1.25rem;
-  border-radius: 10px;
-  background: #0c0a09;
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  white-space: nowrap;
-  transition: transform 160ms var(--ease-out);
-}
-
-.post-field > button:active {
-  transform: scale(0.97);
-}
-
-.post-field > button[aria-disabled="true"] {
-  background: #3f3835;
-}
-
-.post-field > button:focus-visible,
-.post-small > a:focus-visible {
-  outline: 2px solid #1c1917;
-  outline-offset: 3px;
-}
-
-.post-done {
-  flex: 1;
-  font-weight: 500;
-}
-
-.post-says,
-.post-small {
-  min-height: 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-  text-wrap: balance;
-}
-
-/* Two lines on a phone, whatever it says, so nothing below moves. */
-@media (max-width: 39.99rem) {
-  .post-says,
-  .post-small {
-    min-height: 3rem;
-  }
-}
-
-.post-says {
-  outline: none;
-  font-weight: 500;
-}
-
-.post-says:not(:empty),
-.post-small {
-  margin-top: 0.75rem;
-}
-
-.post-says:empty {
-  display: none;
-}
-
-.post-small > a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.post-trap {
-  position: absolute;
-  left: -200vw;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-/*
- * 5. The last light. All of it, from the first stars to the ledge, is in one window. --u is one pixel of the ledge as
- * it was painted: it follows the height of the window, and a wide window only shows more of the picture to each side.
- */
-.scene {
-  --u: 1px;
-}
-
-@media (min-width: 48rem) {
-  .scene {
-    --u: max(clamp(0.82px, 100svh / 900, 1.5px), 100vw / 2880);
-  }
-}
-
 /* Its own colour is the ground's, until the ledge has loaded. */
 .part-closing {
   height: 35rem;
@@ -980,116 +447,6 @@ body:has(.scene-light) {
   background: rgb(255 243 230 / 0.22);
 }
 
-/* ---------- The footer: the ledge, and the dark its front goes down into. ---------- */
-
-.foot {
-  --scene-sentence: #e3d5dc;
-  position: relative;
-  isolation: isolate;
-  background: #1b1426;
-  color: var(--scene-sentence);
-}
-
-/* The edge of the ledge is 350 down the picture, and that edge is where the footer starts. */
-.foot-ledge {
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--u) * -350);
-  left: calc(50% - var(--u) * 384);
-  width: calc(var(--u) * 768);
-  aspect-ratio: 768 / 700;
-}
-
-/* It ends in the same dark as the footer, and fades into it. */
-.foot-rock > picture > img {
-  mask-image: linear-gradient(#000 60%, transparent 90%);
-  width: 100%;
-  height: auto;
-}
-
-.foot-cat {
-  position: absolute;
-  top: calc(var(--u) * 33);
-  left: calc(50% - var(--u) * 20);
-  width: calc(var(--u) * 140);
-  aspect-ratio: 549 / 719;
-}
-
-.foot-cat > img {
-  height: 100%;
-}
-
-.foot-in {
-  max-width: 74rem;
-  margin-inline: auto;
-  padding: calc(var(--u) * 92) 1.25rem 0;
-  overflow-x: clip;
-  overflow-clip-margin: 2rem;
-}
-
-.foot-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem 1.5rem;
-}
-
-.foot-brand {
-  grid-column: 1 / -1;
-  color: #fff3e6;
-}
-
-.foot-link {
-  color: inherit;
-}
-
-.foot-base {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.25rem;
-  margin-top: 2.25rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgb(255 236 226 / 0.16);
-}
-
-/* The name, sunk in the ground. */
-.foot-name {
-  height: 0.56em;
-  margin: 1.5rem -0.08em 0 -0.044em;
-  padding-top: 0.05em;
-  overflow: hidden;
-  color: transparent;
-  background: linear-gradient(#4a3558, #2a1e38 78%, #1b1426);
-  background-clip: text;
-  -webkit-background-clip: text;
-  font-size: calc((100vw - 2.5rem) / 2.08);
-  line-height: 1;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-@media (min-width: 40rem) {
-  .part-in,
-  .foot-in {
-    padding-inline: 2rem;
-  }
-
-  .foot-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .foot-name {
-    font-size: min((100vw - 4rem) / 2.08, 33.65rem);
-  }
-
-  .foot-base {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
 @media (min-width: 48rem) {
   .part-closing {
     height: clamp(33rem, 70svh, 66rem);
@@ -1097,18 +454,6 @@ body:has(.scene-light) {
 
   .part-closing h2 {
     font-size: clamp(3rem, 6.1svh, 5rem);
-  }
-
-  .foot-ledge {
-    left: calc(50% - var(--u) * 1440);
-    width: calc(var(--u) * 2880);
-    aspect-ratio: 2880 / 700;
-  }
-
-  .foot-cat {
-    top: calc(var(--u) * -14);
-    left: calc(50% + var(--u) * 12);
-    width: calc(var(--u) * 176);
   }
 
   .part-closing .part-in {
@@ -1119,11 +464,6 @@ body:has(.scene-light) {
 @media (min-width: 40rem) and (max-width: 63.99rem) {
   .part-words {
     text-align: center;
-    text-wrap: balance;
-  }
-
-  .part-sentence {
-    margin-inline: auto;
     text-wrap: balance;
   }
 }
@@ -1143,6 +483,12 @@ body:has(.scene-light) {
 
   .part-crash .part-sentence {
     margin-top: 0.375rem;
+  }
+
+  .runtime-later {
+    --w: 1280;
+    --h: 836;
+    --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.531);
   }
 
   .crash-later {
@@ -1226,114 +572,6 @@ body:has(.scene-light) {
   .memory-recalled {
     left: auto;
   }
-
-  .foot-grid {
-    grid-template-columns: 1.5fr 1fr 1fr 0.8fr;
-    gap: 3rem;
-  }
-
-  .foot-brand {
-    grid-column: auto;
-    margin-top: -0.625rem;
-  }
-
-  .foot-base {
-    margin-top: 3rem;
-  }
-}
-
-/* The cat's eyes, over the painted ones. */
-.cat-eye {
-  position: absolute;
-  top: 27.6%;
-  left: 14.2%;
-  width: 21.8%;
-  height: 16%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: radial-gradient(circle at 46% 44%, #fff 52%, #d9d4d2);
-  box-shadow: 0 0 0 0.02em #1c191c;
-}
-
-.cat-eye[data-side="right"] {
-  left: 64.5%;
-}
-
-.cat-eye[data-late="true"] {
-  background: radial-gradient(circle at 40% 44%, #fff6ee 50%, #d5bfc8);
-}
-
-.cat-iris {
-  position: absolute;
-  top: 8%;
-  left: 27%;
-  width: 74%;
-  height: 84%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 60% 24%, #fff 0 9%, transparent 10.5%),
-    radial-gradient(circle at 54% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
-}
-
-.cat-eye[data-side="right"] > .cat-iris {
-  left: -1%;
-  background:
-    radial-gradient(circle at 48% 24%, #fff 0 9%, transparent 10.5%),
-    radial-gradient(circle at 46% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
-}
-
-.cat-lid {
-  position: absolute;
-  --lid: #353236;
-  inset: -4%;
-  background: radial-gradient(ellipse 62% 74% at 50% 8%, transparent 84%, #141115 88% 97%, transparent 100%), var(--lid);
-  transform: translateY(-104%);
-}
-
-.cat-eye[data-late="true"] > .cat-lid {
-  --lid: #43324c;
-}
-
-/* Clouds cross the sky, far too slowly to follow. They stay above the rocks. */
-.scene-clouds {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 26%;
-  overflow: hidden;
-  mask-image: linear-gradient(#000 55%, transparent);
-  opacity: 0.75;
-}
-
-.scene-clouds::before {
-  content: "";
-  position: absolute;
-  top: 4%;
-  left: -12%;
-  width: max(124%, 1200px);
-  aspect-ratio: 4;
-  background: url("/linea/scene/clouds-day.avif") 0 0 / 100% 100% no-repeat;
-}
-
-.scene-clouds[data-dusk="true"] {
-  height: 45%;
-  opacity: 0.35;
-}
-
-.scene-clouds[data-dusk="true"]::before {
-  background-image: url("/linea/scene/clouds-dusk.avif");
-}
-
-/* ---------- Sections arrive once. ---------- */
-
-[data-arrive="wait"] {
-  opacity: 0;
-  transform: translateY(22px);
-}
-
-[data-arrive="done"] {
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
 }
 
 /* ---------- The desk: a screen and an iPhone at their real sizes, scaled as one to the width they are given. ---------- */
@@ -1899,6 +1137,29 @@ body:has(.scene-light) {
   transition-duration: 240ms;
 }
 
+.builder-sheet {
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.builder-sheet[data-open="false"] {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.builder-node {
+  top: var(--ny);
+  left: var(--nx);
+}
+
+@container (min-width: 64rem) {
+  .builder-node {
+    top: var(--wy);
+    left: var(--wx);
+  }
+}
+
 .console-veil {
   transition: opacity 240ms var(--ease-out);
 }
@@ -1973,77 +1234,6 @@ body:has(.scene-light) {
   }
 }
 
-/* A blink, and now and then two. */
-@keyframes cat-blink {
-  0%,
-  46.6%,
-  49%,
-  93%,
-  94.6%,
-  95.4%,
-  97%,
-  100% {
-    transform: translateY(-104%);
-  }
-  47.6%,
-  48%,
-  93.7%,
-  93.9%,
-  96.1%,
-  96.3% {
-    transform: none;
-  }
-}
-
-/* It looks left, back, and up to the right. Eyes jump and then rest. */
-@keyframes cat-look {
-  0%,
-  22%,
-  41%,
-  60%,
-  81%,
-  100% {
-    transform: none;
-  }
-  23.2%,
-  40% {
-    transform: translate(-15%, 2%);
-  }
-  61.2%,
-  80% {
-    transform: translate(9%, -7%);
-  }
-}
-
-/* On the ledge it looks down at the links, back, and up at the button. */
-@keyframes cat-look-on {
-  0%,
-  18%,
-  41%,
-  58%,
-  81%,
-  100% {
-    transform: none;
-  }
-  19.2%,
-  40% {
-    transform: translate(-16%, 11%);
-  }
-  59.2%,
-  80% {
-    transform: translate(-13%, -9%);
-  }
-}
-
-@keyframes scene-drift {
-  from {
-    transform: translateX(-4%);
-  }
-  to {
-    transform: translateX(6%);
-  }
-}
-
 @keyframes scene-twinkle {
   0%,
   100% {
@@ -2068,22 +1258,6 @@ body:has(.scene-light) {
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  .cat-lid {
-    animation: cat-blink 11s linear 2s infinite;
-  }
-
-  .cat-iris {
-    animation: cat-look 13s var(--ease-out) 1s infinite;
-  }
-
-  .cat-eye[data-late="true"] > .cat-iris {
-    animation-name: cat-look-on;
-  }
-
-  .scene-clouds::before {
-    animation: scene-drift 70s ease-in-out infinite alternate;
-  }
-
   .part-star:nth-of-type(3n) {
     animation: scene-twinkle 5.5s ease-in-out infinite;
   }
@@ -2094,6 +1268,7 @@ body:has(.scene-light) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .builder-sheet,
   .console-sheet,
   .console-sheet[data-open="false"],
   .console-in,

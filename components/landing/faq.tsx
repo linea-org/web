@@ -1,5 +1,4 @@
 import { Band } from "@/components/landing/frame";
-import { ListSection } from "@/components/landing/scene";
 import { SectionHeading } from "@/components/landing/section";
 import {
   Container,
@@ -7,7 +6,6 @@ import {
   SECTION_PB,
   SECTION_PT,
 } from "@/components/landing/ui";
-import { FAQS } from "@/lib/faq";
 
 export function Faq({
   items,
@@ -46,27 +44,6 @@ export function Faq({
         </div>
       </section>
     </Band>
-  );
-}
-
-/** The home page's version: every question as a plain row on the page. */
-export function FaqList() {
-  return (
-    <ListSection id="faq" title="Questions">
-      <div className="divide-y divide-white/10 border-y border-white/10">
-        {FAQS.map((item) => (
-          <details key={item.q} name="faq" className="lp-faq group">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-lg leading-6 font-medium tracking-tight text-balance [&::-webkit-details-marker]:hidden">
-              {item.q}
-              <FaqChevron />
-            </summary>
-            <p className="lp-faq-answer max-w-2xl pr-8 pb-5 text-base leading-7 text-pretty text-[#d4d4d8]">
-              {item.a}
-            </p>
-          </details>
-        ))}
-      </div>
-    </ListSection>
   );
 }
 

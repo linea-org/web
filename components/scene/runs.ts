@@ -150,6 +150,15 @@ export const RECOVERED = timeline(
   { from: 52, to: TAKEN_OVER, label: "1m06s" },
 );
 
+/** ---------- The run on the runtime page: the same version, with nothing in its way ---------- */
+
+export const WHOLE = timeline(
+  [[START, 0, 12], [LOAD, 14, 52], [REVIEW, 52, 1652], [POST_RIGHT, 1655, 1895]],
+  "1.9s",
+  every(500, 1895),
+  every(200, 1895),
+);
+
 const STRIDES = [200, 500, 1000, 2000, 5000, 10000, 20000, 30000];
 
 /** The same run while Review change still counts as running: the axis grows with it, and its bar reaches the end. */
@@ -232,6 +241,7 @@ const shared = { workflow: WORKFLOW, cost: "<$0.01", tokens: TOKENS, request: re
 export const RUNS = {
   first: { ...shared, id: "4f2a8d31", version: "v3", started: "12/31/2026, 5:42:07 AM", queued: "Queued 408ms", ran: "1.9s", tokens: FIRST_TOKENS },
   crash: { ...shared, id: "9b61c0e7", version: "v4", started: "12/31/2026, 9:17:32 AM", queued: "Queued 212ms", ran: "67.9s" },
+  whole: { ...shared, id: "2d84be10", version: "v4", started: "12/31/2026, 9:03:11 AM", queued: "Queued 198ms", ran: "1.9s" },
   approval: { ...shared, id: "c7d2f4a8", version: "v5", started: "12/31/2026, 12:06:31 PM", queued: "Queued 187ms", ran: "99.8s" },
   saved: { id: "e3805b1d", workflow: "Save team rules", version: "v1", started: "12/31/2026, 4:12:39 PM", queued: "Queued 240ms", request: told, ran: "37ms", cost: "$0.00", tokens: "0 in / 0 out tokens" },
   recalled: { ...shared, id: "f0942ce6", version: "v5", started: "1/2/2027, 4:48:05 PM", queued: "Queued 196ms", request: request(NEXT_PULL_REQUEST), ran: "1.7s" },

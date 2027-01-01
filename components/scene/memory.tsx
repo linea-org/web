@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { Console } from "@/components/scene/console";
-import { Cursor } from "@/components/scene/desktop";
+import { Cursor } from "@/components/scene/cursor";
 import { Player } from "@/components/scene/player";
 import { RUNS } from "@/components/scene/runs";
 import { MEMORY_CURSOR, MEMORY_MS, MEMORY_PARTS, memoryAt } from "@/components/scene/stories";

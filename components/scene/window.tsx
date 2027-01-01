@@ -16,7 +16,7 @@ export function Lights() {
 }
 
 /** Chrome's tab and toolbar, so a console window reads as a web app. */
-export function BrowserBar({ run }: { run: Run }) {
+export function BrowserBar({ run, path = `executions/${run.id}` }: { run: Run; path?: string }) {
   return (
     <div className="desk-only text-[13px] text-[#3c4043]">
       <div className="flex h-10 items-end bg-[#dfe5ee] pl-4">
@@ -42,7 +42,7 @@ export function BrowserBar({ run }: { run: Run }) {
             <Icon name="controls" className="size-3" />
           </span>
           <span className="min-w-0 truncate">
-            platform.getlinea.app<span className="text-[#5f6368]">/w/acme/executions/{run.id}</span>
+            platform.getlinea.app<span className="text-[#5f6368]">/w/acme/{path}</span>
           </span>
           <Icon name="star" className="ml-auto size-[15px] shrink-0 text-[#5f6368]" />
         </span>
@@ -54,10 +54,10 @@ export function BrowserBar({ run }: { run: Run }) {
 }
 
 /** A browser window that stands on the page by itself. A small page has no room for tabs, so it gets one plain bar. */
-export function AppWindow({ run, className = "", children }: { run: Run; className?: string; children: ReactNode }) {
+export function AppWindow({ run, path, className = "", children }: { run: Run; path?: string; className?: string; children: ReactNode }) {
   return (
     <div className={`app-window ${className}`}>
-      <BrowserBar run={run} />
+      <BrowserBar run={run} path={path} />
       <div className="phone-only h-11 shrink-0 items-center gap-4 border-b border-[#e1e5ea] bg-[#dfe5ee] px-4 text-[13px] text-[#1f1f23]">
         <Lights />
         <span className="flex h-7 flex-1 items-center justify-center rounded-full bg-white">platform.getlinea.app</span>

@@ -38,9 +38,9 @@ export function FlowSteps({
               The last node's line fades out to the column edge, so the flow does not just stop. */}
           <span
             aria-hidden
-            className={`absolute top-4 left-10 hidden h-px lg:block ${index < items.length - 1 ? "w-[calc(100%-1rem)] bg-gradient-to-r from-[#9dbde4]/40 to-white/5" : "w-[calc(100%-2.5rem)] bg-gradient-to-r from-[#9dbde4]/40 to-transparent"}`}
+            className={`absolute top-4 left-10 hidden h-px lg:block ${index < items.length - 1 ? "w-[calc(100%-1rem)] bg-gradient-to-r from-accent/40 to-white/5" : "w-[calc(100%-2.5rem)] bg-gradient-to-r from-accent/40 to-transparent"}`}
           />
-          <span className="flex size-8 items-center justify-center rounded-full border border-[#9dbde4]/40 bg-[#9dbde4]/10 font-mono text-xs text-[#9dbde4] tabular-nums">
+          <span className="flex size-8 items-center justify-center rounded-full border border-accent/40 bg-accent/10 font-mono text-xs text-accent tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </span>
           <h3 className="mt-5 text-lg font-medium tracking-tight">
@@ -130,7 +130,7 @@ export function ComparePanels({
       {/* md and up: a table in a glass frame. Linea's column is one raised panel that shares the
           table's rows (subgrid), so every row stays level across all three columns. */}
       <div className={`hidden md:block ${GLASS_FRAME}`}>
-        <div className={`${GLASS_INNER} bg-[#0a0a0a] p-3 lg:p-4`}>
+        <div className={`${GLASS_INNER} bg-card p-3 lg:p-4`}>
           <div
             className="grid gap-x-3"
             style={{
@@ -274,7 +274,7 @@ export function KeyFacts({
       className={`lp-reveal grid gap-px overflow-hidden rounded-[14px] border border-white/10 bg-white/10 sm:grid-cols-2 ${COLS[items.length] ?? "lg:grid-cols-4"}`}
     >
       {items.map((item) => (
-        <div key={item.label} className="bg-[#0a0a0a] px-5 py-6 sm:px-6">
+        <div key={item.label} className="bg-card px-5 py-6 sm:px-6">
           <dt className="sr-only">{item.label}</dt>
           <dd>
             <span className="block font-serif text-3xl leading-none tracking-[-0.02em] sm:text-4xl">

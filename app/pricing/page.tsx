@@ -1,12 +1,12 @@
-import { LinkCards } from "@/components/landing/blocks";
-import { Faq } from "@/components/landing/faq";
-import { Section, SectionHeading } from "@/components/landing/section";
-import { Story } from "@/components/landing/story";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, HEADING_GAP, SparseMain } from "@/components/landing/ui";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TrackView } from "@/components/seo/track-view";
-import { DOCS_GETTING_STARTED_URL, DOCS_URL, PLATFORM_URL } from "@/lib/docs";
+import { LinkRows } from "@/components/site/link-rows";
+import { PageTop } from "@/components/site/page-top";
+import { Paint } from "@/components/site/paint";
+import { SitePage } from "@/components/site/site-page";
+import { Waitlist } from "@/components/site/waitlist";
+import { HEADING, SENTENCE } from "@/components/site/words";
+import { DOCS_GETTING_STARTED_URL } from "@/lib/docs";
 import { breadcrumbGraph, faqGraph, pricingGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 import { GITHUB_URL } from "@/lib/socials";
@@ -19,13 +19,17 @@ export const metadata = pageMeta({
   path: "/pricing",
 });
 
-/* Both answers restate what this page and the homepage already say; no plan or price is promised here. */
-const PRICING_FAQ = [
+/* The two plans are the two answers: nothing here promises a plan or a price beyond them. */
+const PLANS = [
   {
+    when: "Now, in early access",
+    price: "Free",
     q: "Is Linea free?",
     a: "Yes. Linea is free to use during early access.",
   },
   {
+    when: "Planned",
+    price: "Usage-based",
     q: "What will Linea cost?",
     a: "Usage-based pricing is planned. We will publish clear pricing before introducing paid plans.",
   },
@@ -33,65 +37,61 @@ const PRICING_FAQ = [
 
 /* Linea is waitlist-only, so these are things to read, not an invitation to build today. */
 const NEXT = [
-  {
-    href: "/runtime",
-    title: "How the runtime works",
-    copy: "Checkpoints, recovery and approvals.",
-    icon: "runtime",
-  },
-  {
-    href: DOCS_GETTING_STARTED_URL,
-    title: "Getting started",
-    copy: "The steps to run your first agent once you have access.",
-    icon: "start",
-  },
-  {
-    href: GITHUB_URL,
-    title: "GitHub",
-    copy: "Source for the SDKs and the protocol.",
-    icon: "github",
-  },
+  { href: "/runtime", title: "How the runtime works", copy: "Checkpoints, recovery and approvals." },
+  { href: DOCS_GETTING_STARTED_URL, title: "Getting started", copy: "The steps to run your first agent once you have access." },
+  { href: GITHUB_URL, title: "GitHub", copy: "Source for the SDKs and the protocol." },
 ] as const;
 
 export default function PricingPage() {
   return (
-    <SiteChrome cta={false}>
+    <SitePage page="pricing">
       {/* GA4 view_pricing: fired once per view, on top of the automatic page_view. */}
       <TrackView event="view_pricing" />
       <JsonLd data={pricingGraph()} />
-      <JsonLd data={faqGraph(PRICING_FAQ)} />
+      <JsonLd data={faqGraph(PLANS)} />
       <JsonLd
         data={breadcrumbGraph([
           { name: "Home", path: "/" },
           { name: "Pricing", path: "/pricing" },
         ])}
       />
-      <SparseMain title="Simple pricing is on the way.">
-        <p className="mt-5 max-w-xl text-sm leading-6 text-muted sm:text-base">
-          Linea is free to use during early access. We will publish clear,
-          usage-based pricing before introducing paid plans.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-            Join the waitlist
-          </Button>
-          <Button href={DOCS_URL} variant="secondary" shortcut="d">
-            Read the docs
-          </Button>
+      <main className="page">
+        <PageTop eyebrow="Pricing" title="Simple pricing is on the way." />
+
+        <div data-cta-placement="pricing_plans" data-ga-location="pricing_plans" className="part-in">
+          <div className="plans">
+            <div aria-hidden className="plans-sky scenery">
+              <Paint name="band" widths={[1200, 2400]} phone="39.99rem" least={1120} first />
+            </div>
+            {PLANS.map(({ when, price, q, a }, index) => (
+              <section key={price} className="plan">
+                <p className="plan-when">{when}</p>
+                <p className="plan-price font-serif">{price}</p>
+                <div className="plan-says">
+                  <h2>{q}</h2>
+                  <p>{a}</p>
+                  {index === 0 ? (
+                    <div data-main-cta className="mt-6">
+                      <Waitlist />
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+            ))}
+          </div>
         </div>
-      </SparseMain>
-      <Faq items={PRICING_FAQ} title="Pricing, answered." />
-      <Section id="next" gaLocation="pricing_next" className="pt-0!">
-        <SectionHeading
-          eyebrow="Where to go next"
-          title="See what you would be running."
-          lead="Linea is waitlist-only for now. While you wait, you can read how it works and look through the open-source SDKs."
-        />
-        <div className={HEADING_GAP}>
-          <LinkCards items={NEXT} />
-        </div>
-      </Section>
-      <Story />
-    </SiteChrome>
+
+        <section id="next" data-cta-placement="pricing_next" data-ga-location="pricing_next" className="part part-in aside">
+          <div data-arrive="">
+            <p className="top-eyebrow">Where to go next</p>
+            <h2 className={HEADING}>See what you would be running.</h2>
+            <p className={SENTENCE}>
+              Linea is waitlist-only for now. While you wait, you can read how it works and look through the open-source SDKs.
+            </p>
+          </div>
+          <LinkRows items={NEXT} />
+        </section>
+      </main>
+    </SitePage>
   );
 }

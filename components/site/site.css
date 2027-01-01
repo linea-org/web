@@ -1,0 +1,1638 @@
+/*
+ * What every page shares: the header, the text styles and links, the newsletter and the footer. A page's own scenes have
+ * their own sheets.
+ */
+
+.scene {
+  --scene-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* ---------- The header: nothing at the top of the page, a bar with its own surface once it scrolls. ---------- */
+
+.scene-top {
+  height: 4.5rem;
+  padding: 0.625rem 0.75rem 0;
+}
+
+.scene-bar {
+  --cta: 8.25rem;
+  height: 3.25rem;
+  max-width: 74rem;
+  padding-inline: 0.5rem;
+  transition: transform 220ms var(--ease-out);
+}
+
+/* The surface is a layer that fades in, so the bar itself never changes size. */
+.scene-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 14px;
+  background: rgb(252 248 240 / 0.94);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgb(31 24 19 / 0.09),
+    0 1px 2px rgb(64 38 20 / 0.08),
+    0 12px 28px -14px rgb(64 38 20 / 0.34);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.scene-bar[data-scrolled="true"] {
+  transform: translateY(-2px);
+}
+
+.scene-bar[data-scrolled="true"]::before {
+  opacity: 1;
+}
+
+/* Quiet controls: no box until they are pointed at. */
+.scene-quiet,
+.scene-tools > button {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.scene-bar .scene-tools > button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: transparent;
+  background: none;
+  color: var(--scene-sentence);
+}
+
+.scene-tools > button::before {
+  display: none;
+}
+
+.scene-tools > button > svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene-quiet:hover,
+  .scene-bar .scene-tools > button:hover {
+    background-color: rgb(31 24 19 / 0.065);
+    color: var(--foreground);
+  }
+}
+
+.scene-quiet:active,
+.scene-quiet[aria-expanded="true"],
+.scene-bar .scene-tools > button:active {
+  background-color: rgb(31 24 19 / 0.065);
+  color: var(--foreground);
+}
+
+.scene-bar :focus-visible:not(input) {
+  outline: 2px solid #a8401b;
+  outline-offset: 2px;
+}
+
+/* The button's place is always kept. Until it is needed the icons stand in it, and move over by transform. */
+.scene-cta {
+  display: flex;
+  width: var(--cta);
+  justify-content: flex-end;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms var(--ease-out),
+    visibility 0s 160ms;
+}
+
+.scene-tools {
+  transform: translateX(var(--cta));
+  transition: transform 260ms var(--ease-out);
+}
+
+.scene-bar[data-cta="true"] .scene-cta {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.scene-bar[data-cta="true"] .scene-tools {
+  transform: none;
+}
+
+/* The narrowest phones have no room for it. The button is in the menu there. */
+@media (max-width: 22rem) {
+  .scene-bar {
+    --cta: 0rem;
+  }
+
+  .scene-cta {
+    display: none;
+  }
+}
+
+.scene-chevron {
+  transition: transform 180ms var(--ease-out);
+}
+
+.scene-sheet {
+  border: 1px solid rgb(31 24 19 / 0.1);
+  background: #fdfaf3;
+  box-shadow:
+    0 2px 4px rgb(64 38 20 / 0.06),
+    0 24px 48px -16px rgb(64 38 20 / 0.34);
+}
+
+.scene-chip {
+  border: 1px solid rgb(31 24 19 / 0.1);
+  background: #f6efe2;
+  color: #7a3a1f;
+}
+
+.scene-drop {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 110ms ease,
+    transform 110ms ease,
+    visibility 0s 110ms;
+}
+
+.scene-drop[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-out);
+}
+
+.scene-drop-phone {
+  transform: translateY(-6px);
+}
+
+.scene-drop-phone[data-open="true"] {
+  transform: none;
+}
+
+.scene-veil {
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  background: rgb(60 36 22 / 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.scene-veil[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scene-burger path {
+  transform-origin: 50% 50%;
+  transition: transform 200ms var(--ease-out);
+}
+
+.scene-burger[data-open="true"] path:first-child {
+  transform: translateY(3px) rotate(45deg);
+}
+
+.scene-burger[data-open="true"] path:last-child {
+  transform: translateY(-3px) rotate(-45deg);
+}
+
+@media (min-width: 64rem) {
+  .scene-top {
+    height: 5rem;
+    padding-top: 0.875rem;
+  }
+
+  .scene-bar {
+    padding-inline: 0.875rem;
+  }
+
+  .scene-bar[data-scrolled="true"] {
+    transform: translateY(-6px);
+  }
+
+  .scene-bar .scene-tools > button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scene-bar::before {
+    background: #fcf8f0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The paintings and the cat are scenery: no pointer, finger or selection finds them, only the page they are part of. */
+.scenery {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- The sections below the first screen ---------- */
+
+.part {
+  position: relative;
+  isolation: isolate;
+}
+
+.part-in {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.part h2 {
+  font-size: clamp(1.875rem, 7.8vw, 2.875rem);
+}
+
+.part-sentence {
+  max-width: 38rem;
+  margin-top: 1rem;
+  color: var(--scene-sentence);
+}
+
+.part-link,
+.foot-link {
+  border-radius: 4px;
+}
+
+.part-link > svg {
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .part-link:hover > svg {
+    transform: translateX(3px);
+  }
+
+  .foot-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.part-link:focus-visible,
+.foot-link:focus-visible,
+.part .lp-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.part .lp-btn:focus-visible {
+  outline-color: #fbeedd;
+}
+
+/*
+ * 4. The newsletter. The live pages show it on a card that goes from sky to canyon floor; here those colours are the
+ * evening itself: the paper cools into sky, warms to rust at the horizon, and darkens into the scene below.
+ */
+.part-news {
+  padding: 10.5rem 0 15.5rem;
+  color: #1c1917;
+}
+
+.news-sky,
+.news-sky > i {
+  position: absolute;
+  inset: 0;
+}
+
+.news-sky {
+  z-index: -1;
+  background: linear-gradient(
+    in oklab,
+    #f4e1d0,
+    #e6dcd6 3.5rem,
+    #c3d0e1 7.5rem,
+    #a8c1e1 11rem,
+    #c9b9b4 calc(100% - 21.5rem),
+    #d19a80 calc(100% - 16rem),
+    #c66d4b calc(100% - 12rem),
+    #b05546 calc(100% - 9rem),
+    #7d4460 calc(100% - 5.5rem),
+    #493a69 calc(100% - 2.25rem),
+    #2c315f
+  );
+}
+
+/* The same grain as the live card, gone where it meets its neighbours. */
+.news-sky > i {
+  opacity: 0.24;
+  mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent);
+}
+
+.news-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+}
+
+.news-pill > i {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.part-news h2 {
+  margin-top: 1.25rem;
+}
+
+.news-line {
+  margin-top: 1rem;
+  color: #2f2a27;
+}
+
+.post-form {
+  position: relative;
+  width: min(30rem, 100%);
+  margin: 2rem auto 0;
+}
+
+.post-field {
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  padding: 0.375rem;
+  border-radius: 14px;
+  background: rgb(255 248 242 / 0.72);
+  box-shadow:
+    0 0 0 1px rgb(60 20 10 / 0.16),
+    0 16px 36px -18px rgb(70 25 10 / 0.5);
+}
+
+.post-field:focus-within {
+  background: rgb(255 250 246 / 0.9);
+}
+
+.post-field:has(> input:focus-visible) {
+  outline: 2px solid #1c1917;
+  outline-offset: 2px;
+}
+
+.post-field > input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.875rem;
+  background: none;
+  outline: none;
+  font-size: 1rem;
+}
+
+.post-field > input::placeholder {
+  color: #5f504a;
+  opacity: 1;
+}
+
+.post-field > button {
+  height: 100%;
+  padding: 0 1.25rem;
+  border-radius: 10px;
+  background: #0c0a09;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out);
+}
+
+.post-field > button:active {
+  transform: scale(0.97);
+}
+
+.post-field > button[aria-disabled="true"] {
+  background: #3f3835;
+}
+
+.post-field > button:focus-visible,
+.post-small > a:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 3px;
+}
+
+.post-done {
+  flex: 1;
+  font-weight: 500;
+}
+
+.post-says,
+.post-small {
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+/* Two lines on a phone, whatever it says, so nothing below moves. */
+@media (max-width: 39.99rem) {
+  .post-says,
+  .post-small {
+    min-height: 3rem;
+  }
+}
+
+.post-says {
+  outline: none;
+  font-weight: 500;
+}
+
+.post-says:not(:empty),
+.post-small {
+  margin-top: 0.75rem;
+}
+
+.post-says:empty {
+  display: none;
+}
+
+.post-small > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/*
+ * 5. The last light. All of it, from the first stars to the ledge, is in one window. --u is one pixel of the ledge as
+ * it was painted: it follows the height of the window, and a wide window only shows more of the picture to each side.
+ */
+.scene {
+  --u: 1px;
+}
+
+@media (min-width: 48rem) {
+  .scene {
+    --u: max(clamp(0.82px, 100svh / 900, 1.5px), 100vw / 2880);
+  }
+}
+
+/* ---------- The footer: the ledge, and the dark its front goes down into. ---------- */
+
+.foot {
+  --scene-sentence: #e3d5dc;
+  position: relative;
+  isolation: isolate;
+  background: #1b1426;
+  color: var(--scene-sentence);
+}
+
+/* The edge of the ledge is 350 down the picture, and that edge is where the footer starts. */
+.foot-ledge {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--u) * -350);
+  left: calc(50% - var(--u) * 384);
+  width: calc(var(--u) * 768);
+  aspect-ratio: 768 / 700;
+}
+
+/* It ends in the same dark as the footer, and fades into it. */
+.foot-rock > picture > img {
+  mask-image: linear-gradient(#000 60%, transparent 90%);
+  width: 100%;
+  height: auto;
+}
+
+.foot-cat {
+  position: absolute;
+  top: calc(var(--u) * 33);
+  left: calc(50% - var(--u) * 20);
+  width: calc(var(--u) * 140);
+  aspect-ratio: 549 / 719;
+}
+
+.foot-cat > img {
+  height: 100%;
+}
+
+.foot-in {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: calc(var(--u) * 92) 1.25rem 0;
+  overflow-x: clip;
+  overflow-clip-margin: 2rem;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 1.5rem;
+}
+
+.foot-brand {
+  grid-column: 1 / -1;
+  color: #fff3e6;
+}
+
+.foot-link {
+  color: inherit;
+}
+
+.foot-base {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  margin-top: 2.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 236 226 / 0.16);
+}
+
+/* The name, sunk in the ground. */
+.foot-name {
+  height: 0.56em;
+  margin: 1.5rem -0.08em 0 -0.044em;
+  padding-top: 0.05em;
+  overflow: hidden;
+  color: transparent;
+  background: linear-gradient(#4a3558, #2a1e38 78%, #1b1426);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: calc((100vw - 2.5rem) / 2.08);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (min-width: 40rem) {
+  .part-in,
+  .foot-in {
+    padding-inline: 2rem;
+  }
+
+  .foot-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .foot-name {
+    font-size: min((100vw - 4rem) / 2.08, 33.65rem);
+  }
+
+  .foot-base {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 48rem) {
+
+  .foot-ledge {
+    left: calc(50% - var(--u) * 1440);
+    width: calc(var(--u) * 2880);
+    aspect-ratio: 2880 / 700;
+  }
+
+  .foot-cat {
+    top: calc(var(--u) * -14);
+    left: calc(50% + var(--u) * 12);
+    width: calc(var(--u) * 176);
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+
+  .part-sentence {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 64rem) {
+
+  .foot-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 0.8fr;
+    gap: 3rem;
+  }
+
+  .foot-brand {
+    grid-column: auto;
+    margin-top: -0.625rem;
+  }
+
+  .foot-base {
+    margin-top: 3rem;
+  }
+}
+
+/* The cat's eyes, over the painted ones. */
+.cat-eye {
+  position: absolute;
+  top: 27.6%;
+  left: 14.2%;
+  width: 21.8%;
+  height: 16%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 44%, #fff 52%, #d9d4d2);
+  box-shadow: 0 0 0 0.02em #1c191c;
+}
+
+.cat-eye[data-side="right"] {
+  left: 64.5%;
+}
+
+.cat-eye[data-late="true"] {
+  background: radial-gradient(circle at 40% 44%, #fff6ee 50%, #d5bfc8);
+}
+
+.cat-iris {
+  position: absolute;
+  top: 8%;
+  left: 27%;
+  width: 74%;
+  height: 84%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 60% 24%, #fff 0 9%, transparent 10.5%),
+    radial-gradient(circle at 54% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
+}
+
+.cat-eye[data-side="right"] > .cat-iris {
+  left: -1%;
+  background:
+    radial-gradient(circle at 48% 24%, #fff 0 9%, transparent 10.5%),
+    radial-gradient(circle at 46% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
+}
+
+.cat-lid {
+  position: absolute;
+  --lid: #353236;
+  inset: -4%;
+  background: radial-gradient(ellipse 62% 74% at 50% 8%, transparent 84%, #141115 88% 97%, transparent 100%), var(--lid);
+  transform: translateY(-104%);
+}
+
+.cat-eye[data-late="true"] > .cat-lid {
+  --lid: #43324c;
+}
+
+/* Clouds cross the sky, far too slowly to follow. They stay above the rocks. */
+.scene-clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26%;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent);
+  opacity: 0.75;
+}
+
+.scene-clouds::before {
+  content: "";
+  position: absolute;
+  top: 4%;
+  left: -12%;
+  width: max(124%, 1200px);
+  aspect-ratio: 4;
+  background: url("/linea/scene/clouds-day.avif") 0 0 / 100% 100% no-repeat;
+}
+
+.scene-clouds[data-dusk="true"] {
+  height: 45%;
+  opacity: 0.35;
+}
+
+.scene-clouds[data-dusk="true"]::before {
+  background-image: url("/linea/scene/clouds-dusk.avif");
+}
+
+/* ---------- Sections arrive once. ---------- */
+
+[data-arrive="wait"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+[data-arrive="done"] {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+}
+
+/* A blink, and now and then two. */
+@keyframes cat-blink {
+  0%,
+  46.6%,
+  49%,
+  93%,
+  94.6%,
+  95.4%,
+  97%,
+  100% {
+    transform: translateY(-104%);
+  }
+  47.6%,
+  48%,
+  93.7%,
+  93.9%,
+  96.1%,
+  96.3% {
+    transform: none;
+  }
+}
+
+/* It looks left, back, and up to the right. Eyes jump and then rest. */
+@keyframes cat-look {
+  0%,
+  22%,
+  41%,
+  60%,
+  81%,
+  100% {
+    transform: none;
+  }
+  23.2%,
+  40% {
+    transform: translate(-15%, 2%);
+  }
+  61.2%,
+  80% {
+    transform: translate(9%, -7%);
+  }
+}
+
+/* On the ledge it looks down at the links, back, and up at the button. */
+@keyframes cat-look-on {
+  0%,
+  18%,
+  41%,
+  58%,
+  81%,
+  100% {
+    transform: none;
+  }
+  19.2%,
+  40% {
+    transform: translate(-16%, 11%);
+  }
+  59.2%,
+  80% {
+    transform: translate(-13%, -9%);
+  }
+}
+
+@keyframes scene-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+  .cat-lid {
+    animation: cat-blink 11s linear 2s infinite;
+  }
+
+  .cat-iris {
+    animation: cat-look 13s var(--ease-out) 1s infinite;
+  }
+
+  .cat-eye[data-late="true"] > .cat-iris {
+    animation-name: cat-look-on;
+  }
+
+  .scene-clouds::before {
+    animation: scene-drift 70s ease-in-out infinite alternate;
+  }
+}
+
+/* ---------- Pages: the top, sections beside their words, lists of links and questions. ---------- */
+
+.page {
+  display: flow-root;
+  padding-bottom: 5rem;
+}
+
+.top {
+  width: 100%;
+  padding-top: clamp(2rem, 6svh, 4.5rem);
+}
+
+.top-eyebrow {
+  margin-bottom: 0.75rem;
+  color: var(--accent);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.top h1 {
+  font-size: clamp(2.375rem, 9.4vw, 3.25rem);
+}
+
+.top-side {
+  margin-top: 1rem;
+}
+
+.page .part {
+  margin-top: 6rem;
+}
+
+.page .part-in {
+  width: 100%;
+}
+
+/* These pages read down one left edge at every width. */
+.page .part-words {
+  text-align: left;
+}
+
+.page .part-sentence {
+  margin-inline: 0;
+}
+
+.page .lp-btn:focus-visible,
+.page a:focus-visible,
+.page summary:focus-visible,
+.page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.rows {
+  border-top: 1px solid var(--border);
+}
+
+.rows > * {
+  border-bottom: 1px solid var(--border);
+}
+
+.row,
+.question > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 4rem;
+  padding: 1rem 0;
+}
+
+.row > svg,
+.question > summary > svg {
+  color: var(--accent);
+  transition: transform 180ms var(--ease-out);
+}
+
+.row-title,
+.question :is(h2, h3) {
+  display: block;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.row-copy {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.question > summary {
+  list-style: none;
+}
+
+.question > summary::-webkit-details-marker {
+  display: none;
+}
+
+.question[open] > summary > svg {
+  transform: rotate(45deg);
+}
+
+.question > p {
+  max-width: 40rem;
+  padding: 0 2.5rem 1.5rem 0;
+  color: var(--scene-sentence);
+  line-height: 1.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover > svg {
+    transform: translateX(4px);
+  }
+
+  .row:hover .row-title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+}
+
+/* What you would build against what Linea does. A phone reads it row by row. */
+.versus {
+  display: block;
+  width: 100%;
+  margin-top: 2.5rem;
+}
+
+.versus thead {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.versus tbody,
+.versus tr,
+.versus tbody th,
+.versus tbody td {
+  display: block;
+  text-align: left;
+}
+
+.versus tbody tr {
+  padding: 1.125rem 0 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.versus tbody th {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.versus tbody td {
+  display: grid;
+  grid-template-columns: 6.75rem 1fr;
+  margin-top: 0.5rem;
+  line-height: 1.5;
+}
+
+.versus td::before {
+  content: attr(data-side);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.versus td:nth-child(2) {
+  color: var(--muted);
+}
+
+.versus td:nth-child(3) {
+  font-weight: 500;
+}
+
+/* A page's last word, under the canyon's sky. */
+.next-step {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 26rem;
+  padding: 3.25rem 1.5rem 0;
+  border-radius: 20px;
+  background: #e6dccb;
+  text-align: center;
+}
+
+.next-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.next-sky img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/* The evening at the end of a page: the same sky as the home page's, with the ledge in front of its last light. */
+.part-news.eve {
+  padding: 8.5rem 0 calc(var(--u) * 350 + 4.5rem);
+}
+
+.eve .news-sky {
+  background: linear-gradient(
+    in oklab,
+    #f6efe2,
+    #e6dfd8 3rem,
+    #c3d0e1 7rem,
+    #a8c1e1 11rem,
+    #c9b9b4 50%,
+    #d19a80 72%,
+    #c66d4b 86%,
+    #a04d50
+  );
+}
+
+.eve .news-sky > i {
+  opacity: 0.13;
+  mask-image: linear-gradient(transparent, #000 7rem);
+}
+
+.eve-in {
+  text-align: center;
+}
+
+@media (min-width: 64rem) {
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 25rem;
+    align-items: end;
+    column-gap: 4rem;
+  }
+
+  .top h1 {
+    font-size: clamp(3rem, 4.5vw, 4.25rem);
+  }
+
+  .top-side {
+    margin: 0 0 0.375rem;
+  }
+
+  .page {
+    padding-bottom: 7rem;
+  }
+
+  .page .part {
+    margin-top: 9rem;
+  }
+
+  .aside {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  .aside .rows {
+    margin-top: 0.25rem;
+  }
+
+  .graph {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 4rem;
+    align-items: center;
+  }
+
+  .versus {
+    display: table;
+    margin-top: 3rem;
+    border-collapse: collapse;
+  }
+
+  .versus thead {
+    position: static;
+    clip-path: none;
+    display: table-header-group;
+  }
+
+  .versus tbody {
+    display: table-row-group;
+  }
+
+  .versus tr {
+    display: table-row;
+  }
+
+  .versus thead th {
+    padding: 0 0 0.875rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .versus tbody th,
+  .versus tbody td {
+    display: table-cell;
+    padding: 1.25rem 2rem 1.25rem 0;
+    vertical-align: baseline;
+  }
+
+  .versus tbody th {
+    width: 31%;
+    font-size: 1.5rem;
+  }
+
+  .versus tbody td:nth-child(2) {
+    width: 29%;
+  }
+
+  .versus td::before {
+    content: none;
+  }
+
+  .eve-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    align-items: end;
+    column-gap: 4rem;
+    text-align: left;
+  }
+
+  .eve .post-form {
+    margin-top: 0;
+  }
+
+  .next-step {
+    height: 30rem;
+    padding-top: 4.5rem;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .aside .rows,
+  .graph > :last-child {
+    margin-top: 2rem;
+  }
+}
+
+/* ---------- Pricing: what it costs now and what is planned, side by side under one sky. ---------- */
+
+.plans {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  margin-top: 2.25rem;
+  padding-top: 8rem;
+  border-radius: 20px;
+}
+
+.plans-sky {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 12rem;
+}
+
+.plans-sky img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem 2rem;
+  background: var(--card);
+}
+
+.plan:first-of-type {
+  border-radius: 20px 20px 0 0;
+}
+
+.plan + .plan {
+  border-top: 1px solid var(--border);
+}
+
+.plan-when {
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.plan-price {
+  margin-top: 0.375rem;
+  font-size: clamp(2.75rem, 12vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.plan-says {
+  margin-top: 1.75rem;
+}
+
+.plan-says h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.plan-says h2 + p {
+  max-width: 26rem;
+  margin-top: 0.25rem;
+  color: var(--scene-sentence);
+  line-height: 1.6;
+}
+
+/* ---------- The blog ---------- */
+
+.cover {
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px rgb(64 38 20 / 0.12);
+}
+
+/* Most cover files end in a black strip at their right edge, some at the bottom too. The frame lets it run out of sight. */
+.cover .lp-shot > div {
+  justify-content: flex-start;
+}
+
+.cover img {
+  flex: none;
+  width: 101.3%;
+  max-width: none;
+  margin-bottom: -1.7%;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.post-meta > b {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.newest {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2.25rem;
+  border-radius: 14px;
+}
+
+.newest h2 {
+  margin-top: 0.625rem;
+  font-size: clamp(1.75rem, 7vw, 2.75rem);
+}
+
+.newest h2 + p {
+  margin-top: 0.875rem;
+  color: var(--scene-sentence);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.catalog-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-bottom: 1.75rem;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.topics button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--scene-sentence);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms var(--ease-out);
+}
+
+.topics button:active {
+  transform: scale(0.97);
+}
+
+.topics button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.topics small {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-row {
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+}
+
+.post-row-words {
+  min-width: 0;
+}
+
+.post-row .row-title {
+  margin-top: 0.5rem;
+  text-wrap: balance;
+}
+
+.post-row .post-row-copy {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 40rem;
+  margin-top: 0.5rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.post-row-cover {
+  flex: none;
+  width: 6.5rem;
+  margin-top: 1.875rem;
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topics button[aria-pressed="false"]:hover {
+    background: rgb(64 38 20 / 0.06);
+    color: var(--foreground);
+  }
+
+  .newest:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* One post */
+.article-top {
+  padding-top: clamp(2rem, 6svh, 4.5rem);
+}
+
+.article-top h1 {
+  font-size: clamp(2.375rem, 9.4vw, 3.75rem);
+}
+
+.article-lead {
+  margin-top: 1.25rem;
+  color: var(--scene-sentence);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.article-by {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.5rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.article-by > a {
+  min-height: 2.5rem;
+}
+
+.article-cover {
+  margin-bottom: 2.25rem;
+}
+
+.toc a {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.toc-wide {
+  display: none;
+}
+
+.toc-phone {
+  margin: 1.25rem 0 2rem;
+  border-block: 1px solid var(--border);
+}
+
+.toc-phone > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  font-weight: 500;
+  list-style: none;
+}
+
+.toc-phone > summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-phone[open] > summary > svg {
+  transform: rotate(45deg);
+}
+
+.toc-phone > ol {
+  padding-bottom: 0.75rem;
+}
+
+.toc-phone a {
+  padding: 0.5625rem 0;
+  color: var(--scene-sentence);
+}
+
+/* The quiet way on to the product: a piece of the canyon beside the pages the post is about. */
+.bend {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--card);
+}
+
+.bend > :last-child {
+  padding: 1.75rem 1.5rem 0.75rem;
+}
+
+.bend .rows {
+  margin-top: 1.25rem;
+}
+
+.bend .rows > :last-child {
+  border-bottom: 0;
+}
+
+.bend-sky {
+  height: 9rem;
+}
+
+.bend-sky img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 48rem) {
+  .plans {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 13rem;
+  }
+
+  .plans-sky {
+    height: 17rem;
+  }
+
+  .plan {
+    padding: 2.5rem 2.5rem 2.75rem;
+  }
+
+  .plan:first-of-type {
+    border-radius: 20px 0 0;
+  }
+
+  .plan + .plan {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0 20px 0 0;
+  }
+
+  .plan-says {
+    margin-top: 2.5rem;
+  }
+
+  .post-row {
+    align-items: center;
+    gap: 3rem;
+    padding: 1.75rem 0;
+  }
+
+  .post-row .row-title {
+    font-size: 1.625rem;
+  }
+
+  .post-row-cover {
+    width: 13rem;
+    margin-top: 0;
+    border-radius: 8px;
+  }
+
+  .bend {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+  }
+
+  .bend-sky {
+    height: auto;
+    min-height: 100%;
+    position: relative;
+  }
+
+  .bend-sky img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .bend > :last-child {
+    padding: 2.5rem 3rem 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .newest {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+
+  .catalog-top {
+    margin-bottom: 2.25rem;
+  }
+
+  .topics {
+    max-width: 44rem;
+    justify-content: flex-end;
+  }
+
+  .article {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 44rem);
+    justify-content: center;
+    column-gap: 4.5rem;
+  }
+
+  .article-top,
+  .article-body {
+    grid-column: 2;
+  }
+
+  .article-body {
+    margin-top: 2.25rem;
+  }
+
+  .toc-phone {
+    display: none;
+  }
+
+  .toc-wide {
+    display: block;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100svh - 8rem);
+    margin-top: 2.25rem;
+    overflow-y: auto;
+  }
+
+  .toc-wide > p {
+    margin-bottom: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .toc-wide a {
+    padding: 0.4375rem 0 0.4375rem 0.875rem;
+    border-left: 1px solid var(--border);
+    transition: color 140ms ease;
+  }
+
+  .toc-wide a[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--foreground);
+  }
+
+  .toc-wide a:hover {
+    color: var(--foreground);
+  }
+}

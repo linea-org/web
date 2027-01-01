@@ -350,8 +350,8 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
-export function getProduct(slug: ProductSlug): Product {
-  const product = PRODUCTS.find((item) => item.slug === slug);
+export function getProduct<S extends ProductSlug>(slug: S): Product & { slug: S } {
+  const product = PRODUCTS.find((item): item is Product & { slug: S } => item.slug === slug);
   if (!product) {
     throw new Error(`Unknown product: ${slug}`);
   }

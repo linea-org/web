@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
 import { AppIcon } from "@/components/scene/apps";
-import { Cat } from "@/components/scene/cat";
+import { Cat } from "@/components/site/cat";
 import { Console } from "@/components/scene/console";
 import { Icon } from "@/components/scene/icon";
 import { IPhone, Runs, StatusIcons } from "@/components/scene/iphone";
+import { Cursor } from "@/components/scene/cursor";
 import { Demo } from "@/components/scene/demo";
 import { BrowserBar, Lights } from "@/components/scene/window";
 import { Player } from "@/components/scene/player";
@@ -181,22 +182,6 @@ function Notice({ shown }: { shown: boolean }) {
         <span className="block text-[#5c5c63]">Review agent: {WRONG_REVIEW}</span>
         <span className="block">Priya: {ANSWER}</span>
       </span>
-    </div>
-  );
-}
-
-export function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
-  return (
-    <div ref={ref} className="scene-cursor">
-      <div style={{ transformOrigin: "0 0" }}>
-        <svg viewBox="0 0 17 24" className="desk-only h-[25px] w-[18px] drop-shadow-[0_1.5px_1.5px_rgb(0_0_0/0.35)]">
-          <path d="M1 1v17.2l4.1-3.9 2.7 6.5 3-1.3-2.7-6.3h5.7L1 1Z" fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
-        </svg>
-        <span className="desk-only absolute top-[22px] left-[13px] rounded-md bg-[#b04e27] px-1.5 text-[12px] leading-[18px] font-medium whitespace-nowrap text-white">
-          Maya
-        </span>
-        <span className="phone-only absolute! size-9 -translate-1/2 rounded-full border-2 border-white/80 bg-[#3a3a44]/35 shadow-[0_1px_6px_rgb(0_0_0/0.3)]" />
-      </div>
     </div>
   );
 }

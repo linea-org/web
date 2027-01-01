@@ -22,16 +22,18 @@ import {
 } from "@/components/landing/blocks";
 import { Faq } from "@/components/landing/faq";
 import { ReplayDemo } from "@/components/landing/replay-demo";
-import { ReadMoreRow } from "@/components/landing/read-more";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { Button, HEADING_GAP } from "@/components/landing/ui";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { faqsFor } from "@/lib/faq";
 import type { NavIconName } from "@/lib/nav";
-import type { Product } from "@/lib/product";
+import type { Product as AnyProduct, ProductSlug } from "@/lib/product";
 import { breadcrumbGraph } from "@/lib/schema";
 import { SHOTS } from "@/lib/shots";
+
+/** The runtime has a page of its own. */
+type Product = AnyProduct & { slug: Exclude<ProductSlug, "runtime"> };
 
 function ProductShot({ product, eager = false }: { product: Product; eager?: boolean }) {
   return (
@@ -102,7 +104,7 @@ async function Example({ product }: { product: Product }) {
           lead={product.example.copy}
         />
         <div className={`lp-reveal ${GLASS_FRAME}`}>
-          <div className={`${GLASS_INNER} bg-[#0a0a0a]`}>
+          <div className={`${GLASS_INNER} bg-card`}>
             <CodeBlock
               code={product.example.code}
               lang={product.example.lang}
@@ -201,15 +203,6 @@ function Precision({ product }: { product: Product }) {
 
 function Body({ product }: { product: Product }) {
   switch (product.slug) {
-    case "runtime":
-      return (
-        <>
-          <How product={product} />
-          <Example product={product} />
-          <Compare product={product} />
-          <Split product={product} />
-        </>
-      );
     case "replay":
       return (
         <>
@@ -240,12 +233,6 @@ function Body({ product }: { product: Product }) {
  * excerpts, steps and FAQ above, the architecture page); nothing here is a new claim.
  */
 const FACTS: Record<Product["slug"], { value: string; label: string }[]> = {
-  runtime: [
-    { value: "Every node", label: "writes a checkpoint, so a crashed run resumes from the last successful step" },
-    { value: "30 s", label: "worker lease: if a worker dies, another picks the run up" },
-    { value: "4 ways", label: "to start a run: by hand, from your app, a webhook, or a schedule" },
-    { value: "1 version", label: "frozen at publish: the host runs exactly that graph" },
-  ],
   replay: [
     { value: "1 node", label: "replayed on its own, with the steps before it left alone" },
     { value: "0 deploys", label: "needed to replay a step against its original input" },
@@ -261,11 +248,6 @@ const FACTS: Record<Product["slug"], { value: string; label: string }[]> = {
 };
 
 const QUESTIONS: Record<Product["slug"], string[]> = {
-  runtime: [
-    "What is Linea?",
-    "Is this a workflow-automation tool?",
-    "How is this different from LangGraph?",
-  ],
   replay: [
     "What is step-level replay?",
     "How is this different from LangGraph?",
@@ -279,7 +261,6 @@ const QUESTIONS: Record<Product["slug"], string[]> = {
 };
 
 const TAGS: Record<Product["slug"], string[]> = {
-  runtime: ["Runtime"],
   replay: ["Replay", "Runtime"],
   memory: ["Memory"],
 };
@@ -288,11 +269,6 @@ const NEXT: Record<
   Product["slug"],
   { href: string; title: string; copy: string; icon: NavIconName }[]
 > = {
-  runtime: [
-    { href: "/replay", title: "Replay", copy: "One step, original input.", icon: "replay" },
-    { href: "/memory", title: "Memory", copy: "Facts that survive the run.", icon: "memory" },
-    { href: "/architecture", title: "Architecture", copy: "API, workers, checkpoints.", icon: "architecture" },
-  ],
   replay: [
     { href: "/runtime", title: "Runtime", copy: "The host that runs the graph.", icon: "runtime" },
     { href: "/memory", title: "Memory", copy: "Facts that survive the run.", icon: "memory" },
@@ -325,7 +301,7 @@ function Next({ product }: { product: Product }) {
   );
 }
 
-export async function ProductPage({ product }: { product: Product }) {
+export function ProductPage({ product }: { product: Product }) {
   return (
     <SiteChrome>
       <JsonLd
@@ -338,8 +314,6 @@ export async function ProductPage({ product }: { product: Product }) {
         <Header product={product} />
         <Facts product={product} />
         <Body product={product} />
-        {/* The explainers sit on the runtime page, where the "what is a runtime" question starts. */}
-        {product.slug === "runtime" ? <ReadMoreRow /> : null}
         <RelatedPosts tags={TAGS[product.slug]} />
         <Faq
           items={faqsFor(...QUESTIONS[product.slug])}

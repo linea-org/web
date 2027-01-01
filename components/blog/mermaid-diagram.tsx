@@ -11,17 +11,17 @@ type RenderState =
 const THEME_CSS = `
   .node, .node *, .cluster, .cluster * { filter: none !important; }
   .node .label-container { rx: 8px; ry: 8px; stroke-width: 1px; }
-  .node.ai .label-container { stroke: #fafafa; }
-  .node.integration .label-container { stroke: #38bdf8; fill: rgba(56,189,248,0.08); }
-  .node.logic .label-container { stroke: #fb923c; fill: rgba(251,146,60,0.08); }
-  .node.data .label-container { stroke: #4ade80; fill: rgba(74,222,128,0.08); }
-  .node.sky .label-container { stroke: #9dbde4; fill: rgba(157,189,228,0.1); }
-  .node.fail .label-container { stroke: #f87171; fill: #1d1414; }
+  .node.ai .label-container { stroke: #1f1813; }
+  .node.integration .label-container { stroke: #2f5668; fill: #e6edee; }
+  .node.logic .label-container { stroke: #8a3c1a; fill: #f6e6d8; }
+  .node.data .label-container { stroke: #3a6a3c; fill: #e8eedd; }
+  .node.sky .label-container { stroke: #3f4f9a; fill: #e7e8f2; }
+  .node.fail .label-container { stroke: #a3281c; fill: #f8e2da; }
   .node.muted .label-container { stroke-dasharray: 5 4; fill: transparent; }
-  .node.muted .nodeLabel { color: #a1a1aa; }
-  .cluster rect { rx: 12px; ry: 12px; stroke: rgba(255,255,255,0.14) !important; stroke-width: 1px !important; stroke-dasharray: 4 4; fill: rgba(255,255,255,0.015) !important; }
-  .cluster-label .nodeLabel { color: #a1a1aa; font-size: 12px; font-weight: 600; }
-  .edgeLabel, .edgeLabel p { color: #a1a1aa; font-size: 12px; }
+  .node.muted .nodeLabel { color: #5f5347; }
+  .cluster rect { rx: 12px; ry: 12px; stroke: rgba(31,24,19,0.25) !important; stroke-width: 1px !important; stroke-dasharray: 4 4; fill: rgba(31,24,19,0.02) !important; }
+  .cluster-label .nodeLabel { color: #5f5347; font-size: 12px; font-weight: 600; }
+  .edgeLabel, .edgeLabel p { color: #5f5347; font-size: 12px; }
 `;
 
 /** Keep Mermaid's own pixel size. Stretching a tall chart to the column width scales its height with it. */
@@ -52,31 +52,30 @@ async function loadMermaid() {
       theme: "base",
       fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
       themeVariables: {
-        darkMode: true,
+        darkMode: false,
         background: "transparent",
-        // The default shadow is light grey, which reads as a blurry halo on dark.
         dropShadow: "none",
         fontSize: "14px",
-        primaryColor: "#18181b",
-        primaryTextColor: "#fafafa",
-        primaryBorderColor: "#3f3f46",
-        secondaryColor: "#1f1f23",
-        tertiaryColor: "#09090b",
-        mainBkg: "#18181b",
-        nodeBorder: "#3f3f46",
-        lineColor: "#71717a",
-        textColor: "#d4d4d8",
-        clusterBkg: "rgba(255,255,255,0.02)",
-        clusterBorder: "#3f3f46",
-        edgeLabelBackground: "#09090b",
-        actorBkg: "#18181b",
-        actorBorder: "#3f3f46",
-        actorTextColor: "#fafafa",
-        signalColor: "#a1a1aa",
-        signalTextColor: "#d4d4d8",
-        noteBkgColor: "#1f1f23",
-        noteBorderColor: "#3f3f46",
-        noteTextColor: "#d4d4d8",
+        primaryColor: "#fffaf1",
+        primaryTextColor: "#1f1813",
+        primaryBorderColor: "#a8988a",
+        secondaryColor: "#f3e9da",
+        tertiaryColor: "#fcf8f0",
+        mainBkg: "#fffaf1",
+        nodeBorder: "#a8988a",
+        lineColor: "#7a6c60",
+        textColor: "#40362e",
+        clusterBkg: "rgba(31,24,19,0.02)",
+        clusterBorder: "#a8988a",
+        edgeLabelBackground: "#fcf8f0",
+        actorBkg: "#fffaf1",
+        actorBorder: "#a8988a",
+        actorTextColor: "#1f1813",
+        signalColor: "#5f5347",
+        signalTextColor: "#40362e",
+        noteBkgColor: "#f3e9da",
+        noteBorderColor: "#a8988a",
+        noteTextColor: "#40362e",
       },
       themeCSS: THEME_CSS,
       flowchart: { curve: "basis", padding: 12, nodeSpacing: 28, rankSpacing: 36 },
@@ -116,11 +115,11 @@ export function MermaidDiagram({
   }, [id, code]);
 
   return (
-    <figure className="relative left-1/2 my-8 w-max max-w-[calc(100vw-2.5rem)] -translate-x-1/2 sm:max-w-[min(calc(100vw-4rem),calc(72rem-4rem))] min-[80rem]:max-w-[min(calc(100vw-4rem),calc(80rem-4rem))]">
+    <figure className="my-8">
       <div
         role="img"
         aria-label={caption ?? "Diagram"}
-        className="rounded-[10px] bg-[#09090b] px-4 py-8 ring-1 ring-white/10 sm:px-8"
+        className="rounded-[10px] bg-card px-4 py-8 ring-1 ring-white/10 sm:px-8"
       >
         {state.status === "ready" ? (
           <div
@@ -143,8 +142,7 @@ export function MermaidDiagram({
         )}
       </div>
       {caption ? (
-        // w-0 + min-w-full: the caption wraps to the diagram's width instead of stretching the frame.
-        <figcaption className="mt-3 w-0 min-w-full text-center text-sm text-muted">
+        <figcaption className="mt-3 text-center text-sm text-muted">
           {caption}
         </figcaption>
       ) : null}

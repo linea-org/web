@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { accentTitle } from "@/components/landing/accent-title";
 import { Band } from "@/components/landing/frame";
-import { HeroGlow } from "@/components/landing/hero-glow";
 import {
   Container,
   HEADING_GAP,
@@ -21,16 +20,6 @@ export const PANEL_PAD = "px-6 py-10 sm:px-10 sm:py-12";
 const TITLE_GAP = "mt-3";
 const LEAD_GAP = "mt-5";
 const ACTIONS_GAP = "mt-8";
-
-/**
- * The home page's type scale: one serif for every heading, like the page titles, and one size
- * of body text bright enough to read next to it.
- */
-export const HOME_H1 =
-  "font-serif text-[2.25rem] leading-[1.05] font-normal tracking-[-0.03em] text-balance sm:text-5xl min-[80rem]:text-[3.75rem]";
-export const HOME_H2 =
-  "font-serif text-[1.75rem] leading-[1.1] font-normal tracking-[-0.025em] text-balance sm:text-4xl min-[80rem]:text-[2.5rem]";
-export const HOME_TEXT = "text-lg leading-7 text-balance text-[#d4d4d8]";
 
 /** Sky / mist / floor, in order, for rows of three surface cards. */
 export const SURFACES = [
@@ -52,7 +41,7 @@ export function PageLabel({
 }) {
   return (
     <p
-      className={`inline-flex items-center rounded-full border border-[#9dbde4]/25 bg-[#9dbde4]/10 px-2.5 py-1 text-xs leading-none font-medium tracking-tight text-[#9dbde4] ${className}`}
+      className={`inline-flex items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs leading-none font-medium tracking-tight text-accent ${className}`}
     >
       {children}
     </p>
@@ -68,7 +57,7 @@ export function Eyebrow({
 }) {
   return (
     <p
-      className={`text-sm font-medium tracking-tight text-[#9dbde4] ${className}`}
+      className={`text-sm font-medium tracking-tight text-accent ${className}`}
     >
       {children}
     </p>
@@ -91,7 +80,6 @@ export function PageHero({
 }) {
   return (
     <Band rule={false} className="relative">
-      <HeroGlow />
       <Container gaLocation="hero" className={`relative z-10 ${SECTION_Y}`}>
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
           <PageLabel>{eyebrow}</PageLabel>
@@ -197,7 +185,7 @@ export function CheckIcon() {
       aria-hidden
       className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white/[0.06] ring-1 ring-white/15"
     >
-      <svg viewBox="0 0 12 12" className="size-3 text-[#9dbde4]">
+      <svg viewBox="0 0 12 12" className="size-3 text-accent">
         <path
           d="M2.5 6.2 4.9 8.5 9.5 3.6"
           fill="none"
@@ -281,7 +269,7 @@ export function StepCards({
     >
       {items.map((item, index) => (
         <div key={item.title} className={`${CARD} ${CARD_PAD}`}>
-          <p className="font-mono text-xs text-[#9dbde4] tabular-nums">
+          <p className="font-mono text-xs text-accent tabular-nums">
             {String(index + 1).padStart(2, "0")}
           </p>
           <h3 className="mt-4 text-base font-medium tracking-tight">

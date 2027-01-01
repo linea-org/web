@@ -22,7 +22,7 @@ const RUN_MS = 700;
 
 type Phase = "idle" | "running" | "done";
 
-const FOCUS_RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#9dbde4]";
+const FOCUS_RING = "outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const NEW_REPLY = "New reply";
 const LABEL = "text-xs font-medium tracking-tight text-muted";
 
@@ -40,8 +40,8 @@ function StepMark({ step, phase, fixed }: { step: DemoStep; phase: Phase; fixed:
 
   if (failing && phase === "running") {
     return (
-      <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full ring-1 ring-[#9dbde4]/50">
-        <span className="size-2 rounded-full bg-[#9dbde4] motion-safe:animate-pulse" />
+      <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full ring-1 ring-accent/50">
+        <span className="size-2 rounded-full bg-accent motion-safe:animate-pulse" />
       </span>
     );
   }
@@ -49,7 +49,7 @@ function StepMark({ step, phase, fixed }: { step: DemoStep; phase: Phase; fixed:
     return (
       <span
         aria-hidden
-        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#c45c32]/20 text-xs font-semibold text-[#f0a27f] ring-1 ring-[#c45c32]"
+        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#c45c32]/20 text-xs font-semibold text-accent ring-1 ring-[#c45c32]"
       >
         !
       </span>
@@ -68,7 +68,7 @@ function Payload({ children }: { children: string }) {
 
 const REPLY_TONES = {
   bad: "border-[#c45c32]/70 bg-[#c45c32]/10",
-  good: "border-[#9dbde4]/60 bg-[#9dbde4]/10",
+  good: "border-accent/60 bg-accent/10",
   empty: "border-dashed border-white/15",
 } as const;
 
@@ -168,7 +168,7 @@ export function ReplayDemo({
       data-ga-location={placement}
       className={`w-full scroll-mt-20 text-left ${GLASS_FRAME} ${FOCUS_RING}`}
     >
-      <div className={`${GLASS_INNER} bg-[#0a0a0a]`}>
+      <div className={`${GLASS_INNER} bg-card`}>
         <div className="flex flex-col gap-1 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
           <h2 id={`${REPLAY_DEMO_ID}-title`} className="text-sm font-medium tracking-tight">
             This support agent sent a useless reply. Fix it.
@@ -246,7 +246,7 @@ export function ReplayDemo({
                     {DEMO_PROMPTS.map((item) => (
                       <label
                         key={item.id}
-                        className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-white/10 px-3 py-2.5 transition-colors hover:bg-white/[0.04] has-checked:border-[#9dbde4]/60 has-checked:bg-[#9dbde4]/10 has-focus-visible:ring-2 has-focus-visible:ring-[#9dbde4] motion-reduce:transition-none"
+                        className="flex cursor-pointer items-start gap-3 rounded-[8px] border border-white/10 px-3 py-2.5 transition-colors hover:bg-white/[0.04] has-checked:border-accent/60 has-checked:bg-accent/10 has-focus-visible:ring-2 has-focus-visible:ring-accent motion-reduce:transition-none"
                       >
                         <input
                           type="radio"
@@ -258,7 +258,7 @@ export function ReplayDemo({
                             setPrompt(item.id);
                             setPhase("idle");
                           }}
-                          className="mt-1 accent-[#9dbde4] outline-none"
+                          className="mt-1 accent-accent outline-none"
                         />
                         <span>
                           <span className="block text-xs text-muted">{item.label}</span>

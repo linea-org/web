@@ -144,7 +144,7 @@ export default function SdkPage() {
                   key={item.title}
                   className={`${CARD} flex flex-1 gap-4 px-5 py-4 sm:px-6`}
                 >
-                  <p className="pt-0.5 font-mono text-xs text-[#9dbde4] tabular-nums">
+                  <p className="pt-0.5 font-mono text-xs text-accent tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </p>
                   <div>

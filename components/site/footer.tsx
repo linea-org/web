@@ -3,8 +3,8 @@ import { ExternalIcon } from "@/components/landing/external-icon";
 import { Logo } from "@/components/landing/logo";
 import { SocialIcon } from "@/components/landing/social-icon";
 import { CookieSettingsButton } from "@/components/seo/cookie-banner";
-import { Cat } from "@/components/scene/cat";
-import { Paint } from "@/components/scene/paint";
+import { Cat } from "@/components/site/cat";
+import { Paint } from "@/components/site/paint";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { SOCIAL_LINKS } from "@/lib/socials";
 

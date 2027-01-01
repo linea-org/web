@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { BlogCatalog } from "@/components/blog/catalog";
-import { PostCards } from "@/components/blog/post-cards";
-import { PageHero, Section, SectionHeading } from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { HEADING_GAP } from "@/components/landing/ui";
+import { Cover } from "@/components/blog/cover";
+import { PostMeta } from "@/components/blog/post-rows";
+import { PageTop } from "@/components/site/page-top";
+import { SitePage } from "@/components/site/site-page";
+import { HEADING } from "@/components/site/words";
 import { listPosts } from "@/lib/blog";
 import { pageMeta } from "@/lib/seo";
 
@@ -16,28 +18,32 @@ export const metadata = pageMeta({
 
 export default async function BlogPage() {
   const posts = await listPosts();
-  const featured = posts.slice(0, 3);
-  const rest = posts.slice(3);
+  const newest = posts[0];
 
   return (
-    <SiteChrome cta={false}>
-      <main>
-        <PageHero
-          eyebrow="Blog"
-          title="From the Linea team."
-          lead="Notes on the host, the checkpoint, and the loop after a failure."
-        >
-          <PostCards posts={featured} eager />
-        </PageHero>
-        {rest.length > 0 ? (
-          <Section id="latest">
-            <SectionHeading title="Read the latest" />
-            <div className={HEADING_GAP}>
-              <BlogCatalog posts={rest} />
-            </div>
-          </Section>
+    <SitePage page="blog">
+      <main className="page">
+        <PageTop eyebrow="Blog" title="From the Linea team.">
+          Notes on the host, the checkpoint, and the loop after a failure.
+        </PageTop>
+        {newest ? (
+          <section data-cta-placement="blog_newest" className="part-in">
+            <Link href={`/blog/${newest.slug}`} className="newest">
+              <Cover src={newest.image} eager sizes="(min-width: 74rem) 42rem, (min-width: 64rem) 58vw, 100vw" />
+              <div>
+                <PostMeta post={newest} />
+                <h2 className={HEADING}>{newest.title}</h2>
+                <p>{newest.excerpt}</p>
+              </div>
+            </Link>
+          </section>
+        ) : null}
+        {posts.length > 1 ? (
+          <section id="latest" data-cta-placement="blog_latest" className="part part-in">
+            <BlogCatalog posts={posts} featured={newest.slug} />
+          </section>
         ) : null}
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

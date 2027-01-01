@@ -1,35 +1,16 @@
 import type { ReactNode } from "react";
-import { Announcement } from "@/components/landing/announcement";
 import { Frame } from "@/components/landing/frame";
 import { PageCta } from "@/components/landing/page-cta";
-import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
-import { Story } from "@/components/landing/story";
+import { SitePage } from "@/components/site/site-page";
 
-/**
- * Every page ends the same way: optional centered CTA, the newsletter card,
- * then the footer card 12px below it, as on the landing page.
- */
-export function SiteChrome({
-  children,
-  cta = true,
-  home = false,
-}: {
-  children: ReactNode;
-  cta?: boolean;
-  /** The home page: no announcement bar, which would repeat the heading, and its own newsletter layout. */
-  home?: boolean;
-}) {
+/** The frame of the pages that still have their first design: the shared header and footer, around the old column. */
+export function SiteChrome({ children, cta = true }: { children: ReactNode; cta?: boolean }) {
   return (
-    <Frame>
-      <div id="top">
-        {home ? null : <Announcement />}
-        <SiteHeader />
+    <SitePage page="page">
+      <Frame>
         {children}
         {cta ? <PageCta /> : null}
-        <Story home={home} />
-        <SiteFooter />
-      </div>
-    </Frame>
+      </Frame>
+    </SitePage>
   );
 }

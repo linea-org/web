@@ -6,8 +6,6 @@ import { subscribeToPosts, type PostsState } from "@/app/actions/newsletter";
 import { trackEvent } from "@/lib/analytics";
 import { isEmail } from "@/lib/email";
 
-const PLACEMENT = { placement: "home_newsletter" };
-
 const SAYS: Record<Exclude<PostsState, "idle">, string> = {
   invalid: "Enter a valid email address.",
   subscribed: "You’re on the list.",
@@ -18,16 +16,16 @@ const SAYS: Record<Exclude<PostsState, "idle">, string> = {
 };
 
 /** The newsletter's one field. It has nothing to do with the waitlist, and never says it worked unless it did. */
-export function Newsletter() {
+export function Newsletter({ placement }: { placement: string }) {
   const id = useId();
   const field = useRef<HTMLInputElement>(null);
   const message = useRef<HTMLParagraphElement>(null);
   const [email, setEmail] = useState("");
   const [state, action, sending] = useActionState(async (_: PostsState, form: FormData): Promise<PostsState> => {
     if (!isEmail(String(form.get("email")))) return "invalid";
-    trackEvent("newsletter_submit", PLACEMENT);
+    trackEvent("newsletter_submit", { placement });
     const result = await subscribeToPosts(form).catch((): PostsState => "failed");
-    if (result === "subscribed") trackEvent("newsletter_success", PLACEMENT);
+    if (result === "subscribed") trackEvent("newsletter_success", { placement });
     return result;
   }, "idle");
   const done = state === "subscribed" || state === "already";

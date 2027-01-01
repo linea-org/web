@@ -1,16 +1,15 @@
+import { DM_Sans } from "next/font/google";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/landing/button";
-import { Search } from "@/components/landing/search";
-import { Arrivals } from "@/components/scene/arrivals";
 import { Desktop } from "@/components/scene/desktop";
-import { Clouds, Paint } from "@/components/scene/paint";
-import { SceneFooter } from "@/components/scene/scene-footer";
-import { SceneHeader } from "@/components/scene/scene-header";
+import { Clouds, Paint } from "@/components/site/paint";
 import { Sections } from "@/components/scene/sections";
+import { SitePage } from "@/components/site/site-page";
 import { PLATFORM_URL } from "@/lib/docs";
-import { listPosts } from "@/lib/blog";
-import { getSearchEntries } from "@/lib/search-entries";
 import "./scene.css";
+
+/** The typeface of the iPhone app in the picture. */
+const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"], weight: ["400", "700"], display: "swap", preload: false });
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -19,12 +18,10 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
  * there on a shelf of rock. The one button is the waitlist, because the console below already plays by itself. The
  * sections under it follow the same landscape through the day.
  */
-export async function ScenePage() {
-  const covers = Object.fromEntries((await listPosts()).map(({ slug, image }) => [`/blog/${slug}`, image]));
+export function ScenePage() {
   return (
-    <div id="top" className="scene scene-light relative isolate flex min-h-dvh flex-col overflow-clip">
-      <SceneHeader search={<Search entries={await getSearchEntries()} />} covers={covers} />
-      <main className="relative">
+    <SitePage page="home" ending={false}>
+      <main className={`relative ${dmSans.variable}`}>
         <div className="scene-words px-5 text-center sm:px-8">
           <p className="scene-rise scene-eyebrow text-sm leading-5 font-medium tracking-tight" style={order(0)}>
             AI agent runtime
@@ -55,8 +52,6 @@ export async function ScenePage() {
         </div>
         <Sections />
       </main>
-      <SceneFooter />
-      <Arrivals />
-    </div>
+    </SitePage>
   );
 }

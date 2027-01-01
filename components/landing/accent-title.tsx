@@ -20,7 +20,7 @@ export function accentTitle(title: ReactNode): ReactNode {
   return (
     <>
       {words.slice(0, split).join(" ")}{" "}
-      <em className="text-[#c9dcf5] italic">{words.slice(split).join(" ")}</em>
+      <em className="italic">{words.slice(split).join(" ")}</em>
     </>
   );
 }

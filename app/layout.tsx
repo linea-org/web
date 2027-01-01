@@ -15,7 +15,7 @@ const inter = Inter({
   preload: true,
 });
 
-/** Display serif for the home hero headline only. */
+/** The serif of every heading. */
 const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
@@ -94,8 +94,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#f6efe2",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

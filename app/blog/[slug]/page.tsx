@@ -1,32 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AuthorLink } from "@/components/blog/author-link";
+import { Contents } from "@/components/blog/contents";
+import { Cover } from "@/components/blog/cover";
 import { PostBodyContent } from "@/components/blog/portable-text";
-import { PostCards } from "@/components/blog/post-cards";
-import { TAG_PILL, tagBadge } from "@/components/blog/tag-style";
-import { Band } from "@/components/landing/frame";
-import { FramedShot } from "@/components/landing/framed-shot";
-import {
-  ArrowLink,
-  Section,
-  SectionHeading,
-} from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import {
-  HEADING_GAP,
-  SECTION_PB,
-  SECTION_PT,
-} from "@/components/landing/ui";
+import { PostRows } from "@/components/blog/post-rows";
 import { JsonLd } from "@/components/seo/json-ld";
-import {
-  formatPostDate,
-  getPost,
-  listPosts,
-  relatedPosts,
-} from "@/lib/blog";
-import { LinkCards } from "@/components/landing/blocks";
-import { getProduct, PRODUCTS, type ProductSlug } from "@/lib/product";
+import { LinkRows } from "@/components/site/link-rows";
+import { Paint } from "@/components/site/paint";
+import { SitePage } from "@/components/site/site-page";
+import { HEADING, More } from "@/components/site/words";
+import { formatPostDate, getPost, listPosts, relatedPosts } from "@/lib/blog";
+import { contentsOf } from "@/lib/blog-contents";
 import { faqFromBody } from "@/lib/blog-faq";
+import { getProduct, PRODUCTS, type ProductSlug } from "@/lib/product";
 import { articleGraph, breadcrumbGraph, faqGraph } from "@/lib/schema";
 import { ogImageUrl, pageMeta } from "@/lib/seo";
 
@@ -47,7 +34,6 @@ function productsFor(tags: readonly string[]) {
         href: product.href,
         title: product.name,
         copy: product.hint,
-        icon: product.slug,
       };
     },
   );
@@ -110,12 +96,12 @@ export default async function PostPage({ params }: PostPageProps) {
   const { meta, body } = post;
   const related = await relatedPosts(slug, meta.tags);
 
-  const date = formatPostDate(meta.date);
+  const contents = contentsOf(body);
   const products = productsFor(meta.tags);
   const faq = faqFromBody(body);
 
   return (
-    <SiteChrome cta={false}>
+    <SitePage page="article">
       <JsonLd
         data={articleGraph({
           title: meta.title,
@@ -135,84 +121,54 @@ export default async function PostPage({ params }: PostPageProps) {
         ])}
       />
       {faq.length > 0 ? <JsonLd data={faqGraph(faq)} /> : null}
-      <main>
-        <Band rule={false}>
-          <article className="px-5 sm:px-8">
-            <header
-              className={`mx-auto flex max-w-3xl flex-col items-center text-center ${SECTION_PT}`}
-            >
-              <h1 className="text-4xl leading-[1.05] font-medium tracking-[-0.045em] text-balance sm:text-5xl lg:text-[3.5rem]">
-                {meta.title}
-              </h1>
-              {meta.excerpt ? (
-                <p className="mt-5 max-w-xl text-base leading-7 text-pretty text-muted sm:text-lg sm:leading-8">
-                  {meta.excerpt}
-                </p>
-              ) : null}
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-sm text-muted">
-                <AuthorLink name={meta.author} showIcon />
-                <span aria-hidden className="h-4 w-px bg-white/15" />
-                <time dateTime={meta.date}>{date}</time>
-                {meta.tags.length > 0 ? (
-                  <>
-                    <span aria-hidden className="h-4 w-px bg-white/15" />
-                    <ul className="flex flex-wrap gap-1.5">
-                      {meta.tags.map((item) => (
-                        <li key={item}>
-                          <span className={`${TAG_PILL} ${tagBadge(item)}`}>
-                            {item}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-              </div>
-            </header>
-
-            <FramedShot
+      <main className="page">
+        <article className="article part-in">
+          <header className="article-top">
+            <p className="top-eyebrow">{meta.tags.join(" · ") || "Blog"}</p>
+            <h1 className="font-serif leading-[1.03] font-normal tracking-[-0.03em] text-balance">{meta.title}</h1>
+            {meta.excerpt ? <p className="article-lead">{meta.excerpt}</p> : null}
+            <div className="article-by">
+              <AuthorLink name={meta.author} showIcon />
+              <time dateTime={meta.date}>{formatPostDate(meta.date)}</time>
+            </div>
+          </header>
+          {contents.length > 2 ? <Contents items={contents} /> : null}
+          <div className="article-body">
+            <Cover
               src={meta.image}
               alt={meta.imageAlt}
               width={meta.imageWidth || undefined}
               height={meta.imageHeight || undefined}
               eager
-              sizes="(min-width: 80rem) 80rem, 100vw"
-              className={HEADING_GAP}
+              sizes="(min-width: 46rem) 44rem, 100vw"
+              className="article-cover"
             />
-
-            <div className={`mx-auto max-w-3xl ${HEADING_GAP} ${SECTION_PB}`}>
-              <PostBodyContent value={body} />
-              <div
-                className={`${HEADING_GAP} flex items-center justify-between gap-4 border-t border-white/10 pt-6`}
-              >
-                <AuthorLink name={meta.author} />
-                <ArrowLink href="/blog" className="-mr-3">
-                  All posts
-                </ArrowLink>
-              </div>
-            </div>
-          </article>
-        </Band>
-
-        <Section id="product">
-          <SectionHeading eyebrow="In the product" title="Where this lives in Linea." />
-          <div className={HEADING_GAP}>
-            <LinkCards items={products} />
+            <PostBodyContent value={body} contents={contents} />
           </div>
-        </Section>
+        </article>
+
+        <section id="product" data-cta-placement="article_product" data-ga-location="article_product" className="part part-in">
+          <div data-arrive="" className="bend">
+            <div aria-hidden className="bend-sky scenery">
+              <Paint name="bend" widths={[480, 960]} phone="0rem" least={480} />
+            </div>
+            <div>
+              <h2 className={HEADING}>Where this lives in Linea.</h2>
+              <LinkRows items={products} />
+            </div>
+          </div>
+        </section>
 
         {related.length > 0 ? (
-          <Section id="more">
-            <SectionHeading
-              title="Keep reading"
-              action={<ArrowLink href="/blog">View all posts</ArrowLink>}
-            />
-            <div className={HEADING_GAP}>
-              <PostCards posts={related.slice(0, 3)} />
+          <section id="more" data-cta-placement="article_more" className="part part-in">
+            <div className="catalog-top">
+              <h2 className={HEADING}>Keep reading</h2>
+              <More href="/blog">All posts</More>
             </div>
-          </Section>
+            <PostRows posts={related.slice(0, 3)} />
+          </section>
         ) : null}
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

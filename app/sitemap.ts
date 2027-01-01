@@ -20,8 +20,7 @@ const STATIC = [
   "/sdk",
 ] as const;
 
-// /faq is left out on purpose: it redirects to /#faq (app/faq/page.tsx), and a sitemap should
-// list only URLs that answer 200.
+// /faq is not listed yet: until the redesign it redirected to the home page. It is a page of its own now, so it can be.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await listPosts();

@@ -40,7 +40,7 @@ export function CodeSwitcher({
 
   return (
     <div
-      className={`lp-code overflow-hidden rounded-[10px] border border-white/10 ${className}`}
+      className={`lp-code overflow-hidden rounded-[10px] border border-white/10 bg-card ${className}`}
     >
       <div className="flex h-11 items-center justify-between gap-3 border-b border-white/10 pr-2 pl-2">
         {options.length > 1 ? (
@@ -73,7 +73,7 @@ export function CodeSwitcher({
         <button
           type="button"
           onClick={onCopy}
-          className="rounded-md border border-white/10 px-2 py-1 text-[11px] font-medium tracking-tight text-muted transition-colors hover:bg-white/[0.06] hover:text-foreground motion-reduce:transition-none"
+          className="min-h-10 rounded-md lg:min-h-8 border border-white/15 px-2.5 text-xs font-medium tracking-tight text-muted transition-colors hover:bg-white/[0.06] hover:text-foreground motion-reduce:transition-none"
         >
           {copied ? "Copied" : "Copy"}
         </button>

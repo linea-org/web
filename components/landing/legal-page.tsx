@@ -18,7 +18,7 @@ export function blockId(heading: string): string {
     .replace(/^-|-$/g, "");
 }
 
-const LINK = "text-foreground underline underline-offset-4 hover:text-white";
+const LINK = "text-foreground underline underline-offset-4 hover:text-accent";
 
 export function Mail({ address }: { address: string }) {
   return (

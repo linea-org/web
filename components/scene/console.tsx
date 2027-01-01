@@ -12,12 +12,12 @@ import { CONFIG_HEAD, CONFIG_TAIL, type RunView } from "@/components/scene/story
  */
 
 const ICON_BUTTON = "grid size-7 shrink-0 place-items-center rounded-md text-(--c-fg)/80";
-const OUTLINE =
+export const OUTLINE =
   "console-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-(--c-input) px-3 font-medium whitespace-nowrap text-(--c-fg)/85 shadow-(--c-shadow-xs)";
-const PRIMARY =
+export const PRIMARY =
   "console-press inline-flex h-8 items-center rounded-lg border border-(--c-primary) bg-(--c-primary) px-[11.5px] font-medium whitespace-nowrap text-white shadow-(--c-shadow-xs)";
 
-function Kbd({ children, bright = false }: { children: ReactNode; bright?: boolean }) {
+export function Kbd({ children, bright = false }: { children: ReactNode; bright?: boolean }) {
   return (
     <kbd
       className={`hidden h-[18px] min-w-[18px] place-items-center rounded px-1 font-sans text-xs leading-4 @5xl:grid ${bright ? "bg-white/20 text-white" : "bg-(--c-key) text-(--c-fg)/85"}`}
@@ -139,7 +139,7 @@ function Sidebar() {
 
 /* ---------- The trace ---------- */
 
-const TONE = {
+export const TONE = {
   trigger: { ink: "#9f9fa9", wash: "#f1f1f3" },
   data: { ink: "#00c950", wash: "#e5f8e7" },
   ai: { ink: "#4f39f6", wash: "#4e3bf51a" },
@@ -234,7 +234,8 @@ function Ticks({ ticks, className }: { ticks: RunView["axis"]["few"]; className:
   );
 }
 
-function Trace({ view }: { view: RunView }) {
+/** `panel` is the trace as the builder shows it, under the canvas: without the overview. */
+export function Trace({ view, panel = false }: { view: RunView; panel?: boolean }) {
   const { bars, fold, axis, open } = view;
   if (!bars.length) return <p className="flex-1 py-8 text-center text-base leading-6 font-medium tracking-tight">No steps recorded yet</p>;
 
@@ -243,6 +244,15 @@ function Trace({ view }: { view: RunView }) {
 
   return (
     <div className="min-w-0 flex-1">
+      {panel ? (
+        <div className="relative h-6 border-b border-(--c-border) text-xs leading-4 text-(--c-muted-fg)">
+          <span className="absolute top-1 left-2 hidden @5xl:block">Step</span>
+          <div className="absolute right-2 bottom-0.5 left-2 @5xl:right-3 @5xl:left-[340px]">
+            <Ticks ticks={axis.few} className="@5xl:hidden" />
+            <Ticks ticks={axis.many} className="hidden @5xl:block" />
+          </div>
+        </div>
+      ) : (
       <div className="border-b border-(--c-border) px-2 pt-2.5 text-xs leading-4 text-(--c-muted-fg) @5xl:h-[89px] @5xl:pt-2 @5xl:pr-3">
         <div className="@5xl:flex">
           <div className={`flex justify-between @5xl:block @5xl:shrink-0 @5xl:pt-[7px] ${split ? "@5xl:w-[258.4px]" : "@5xl:w-[336px]"}`}>
@@ -268,6 +278,7 @@ function Trace({ view }: { view: RunView }) {
           </div>
         </div>
       </div>
+      )}
       <div className="relative @5xl:py-1">
         <div className={`absolute inset-y-0 right-3 hidden @5xl:block ${split ? "left-[262.4px]" : "left-[340px]"}`}>
           {(split ? axis.few : axis.many).map(([label, at]) => (
@@ -370,7 +381,8 @@ function Editor({ words, selected, sending, pressed }: NonNullable<RunView["edit
   );
 }
 
-function Details({ step, view }: { step: Step; view: RunView }) {
+/** `bare` leaves out the buttons that step through the trace, which the builder's sheet does not have. */
+export function Details({ step, view, bare = false }: { step: Step; view: RunView; bare?: boolean }) {
   const at = view.bars.findIndex((bar) => bar.step.id === step.id);
   const replay = step.id === "replay";
   // On the first screen the replay button belongs to the one step the story replays.
@@ -385,7 +397,7 @@ function Details({ step, view }: { step: Step; view: RunView }) {
           <p className="truncate text-(--c-muted-fg)">{step.detail}</p>
         </div>
         <span className="rounded-full bg-(--c-muted) px-[9px] py-0.5 text-xs leading-4 font-medium">Succeeded</span>
-        <div className="ml-auto flex items-center">
+        <div className={bare ? "hidden" : "ml-auto flex items-center"}>
           <span className="mr-1 text-xs leading-4 whitespace-nowrap text-(--c-muted-fg)">
             {at + 1} of {view.bars.length}
           </span>
@@ -429,14 +441,14 @@ function Details({ step, view }: { step: Step; view: RunView }) {
         <DataCard title="Output" value={step.output} view={view} />
       </div>
       {/* Wide: room to scroll the data to the top of the panel, which is as tall as the window. */}
-      <div className="hidden h-(--panel) @5xl:block" />
+      {bare ? null : <div className="hidden h-(--panel) @5xl:block" />}
     </div>
   );
 }
 
 /* ---------- The page ---------- */
 
-const BADGE = {
+export const BADGE = {
   Queued: "text-(--c-fg) shadow-[inset_0_0_0_1px_var(--c-border)]",
   Running: "bg-[#006ba826] text-[#0069a8]",
   Paused: "bg-[#bb4d0026] text-[#973c00]",

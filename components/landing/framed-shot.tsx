@@ -6,7 +6,7 @@ import { PlatformShot } from "@/components/media/platform-shot";
  * screenshots, the run graph and the memory notes so the three feature rows match.
  */
 export const GLASS_FRAME =
-  "relative rounded-[18px] border border-white/15 bg-white/[0.06] p-1.5 shadow-[0_32px_64px_-24px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.18)] sm:p-2.5";
+  "relative rounded-[18px] border border-white/15 bg-white/[0.06] p-1.5 shadow-[0_32px_64px_-28px_rgb(64_38_20/0.45)] sm:p-2.5";
 
 /** The dark pane inside the glass. Add a background colour where it is used. */
 export const GLASS_INNER =

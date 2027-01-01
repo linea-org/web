@@ -42,6 +42,29 @@ function contentOf(html: string): string {
   return body?.[1] ?? html;
 }
 
+/**
+ * Drops each element, with all it holds, that carries `inert` (a demo nobody can use, which has words of its own next to
+ * it) or `data-twice` (a second copy for another screen size).
+ */
+function withoutCopies(html: string): string {
+  const open = /<(\w+)\b[^>]*?\s(?:inert|data-twice)(?:=""|="true")?(?=[\s>])[^>]*>/i;
+  for (let found = open.exec(html); found; found = open.exec(html)) {
+    const tags = new RegExp(`<(/?)${found[1]}\\b[^>]*>`, "gi");
+    tags.lastIndex = found.index;
+    let depth = 0;
+    let end = html.length;
+    for (let tag = tags.exec(html); tag; tag = tags.exec(html)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = tags.lastIndex;
+        break;
+      }
+    }
+    html = html.slice(0, found.index) + html.slice(end);
+  }
+  return html;
+}
+
 /** Links on the page are root-relative; an agent reading Markdown has no base URL to resolve them against. */
 function absolutizeLinks(markdown: string, origin: string): string {
   return markdown.replace(/\]\((\/(?!\/)[^)\s]*)\)/g, (_, path: string) => `](${origin}${path})`);
@@ -69,7 +92,7 @@ function tidy(content: string): string {
 export function htmlToMarkdown(html: string, origin: string): string {
   let content = contentOf(html);
   for (const pattern of NOISE) content = content.replace(pattern, "");
-  content = tidy(content);
+  content = tidy(withoutCopies(content));
   const title = titleOf(html);
   const body = absolutizeLinks(converter.translate(content), origin).trim();
   const heading = title && !/^#\s/.test(body) ? `# ${title}\n\n` : "";

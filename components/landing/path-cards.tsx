@@ -38,7 +38,7 @@ export function PathCards({ items }: { items: readonly PathCard[] }) {
           </div>
           <div className="px-5 py-4">
             {item.label ? (
-              <p className="mb-1 text-xs font-medium tracking-tight text-[#9dbde4]">
+              <p className="mb-1 text-xs font-medium tracking-tight text-accent">
                 {item.label}
               </p>
             ) : null}

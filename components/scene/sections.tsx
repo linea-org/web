@@ -1,39 +1,12 @@
-import Link from "next/link";
-import type { ReactNode } from "react";
 import { Button } from "@/components/landing/button";
 import Approval from "@/components/scene/approval";
 import Crash from "@/components/scene/crash";
-import { Icon } from "@/components/scene/icon";
 import Memory from "@/components/scene/memory";
-import { Newsletter } from "@/components/scene/newsletter";
-import { Clouds, Paint } from "@/components/scene/paint";
+import { Demo } from "@/components/scene/room";
+import { NewsletterWords } from "@/components/site/evening";
+import { Clouds, Paint } from "@/components/site/paint";
+import { HEADING, Words } from "@/components/site/words";
 import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
-
-/** What a section says: a heading, a sentence and one link onward. */
-function Words({ title, children, href, link }: { title: string; children: string; href: string; link: string }) {
-  return (
-    <div data-arrive="" className="part-words">
-      <h2 className="font-serif leading-[1.06] font-normal tracking-[-0.025em] text-balance">{title}</h2>
-      <div>
-        <p className="part-sentence text-base leading-6 text-pretty sm:text-lg sm:leading-7">{children}</p>
-        <Link href={href} className="part-link mt-3 inline-flex min-h-11 items-center gap-1.5 text-base font-medium">
-          <span className="underline decoration-1 underline-offset-[5px]">{link}</span>
-          <Icon name="forward" className="size-4" />
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-/** A demo in a box of its own size. It is part of the page from the start, on its first picture, before any script runs. People who cannot see it get `says`. */
-function Demo({ name, says, children }: { name: string; says: string; children: ReactNode }) {
-  return (
-    <div data-arrive="" className={`later ${name}-later`}>
-      <p className="sr-only">{says}</p>
-      {children}
-    </div>
-  );
-}
 
 /** The first stars: across and down in percent, then size in pixels. Every third one twinkles. */
 const STARS = [
@@ -94,13 +67,7 @@ export function Sections() {
           <i className="lp-noise" />
         </div>
         <div data-arrive="" className="part-in text-center">
-          <p className="news-pill">
-            <i aria-hidden />
-            The Linea newsletter
-          </p>
-          <h2 className="font-serif leading-[1.06] font-normal tracking-[-0.025em] text-balance">What we learn from every run.</h2>
-          <p className="news-line text-base leading-6 text-pretty sm:text-lg sm:leading-7">New releases and field notes on running agents in production.</p>
-          <Newsletter />
+          <NewsletterWords placement="home_newsletter" />
         </div>
       </section>
 
@@ -111,7 +78,7 @@ export function Sections() {
           <Stars />
         </div>
         <div data-arrive="" className="part-in text-center">
-          <h2 className="font-serif leading-[1.06] font-normal tracking-[-0.025em] text-balance">Run your agent on Linea.</h2>
+          <h2 className={HEADING}>Run your agent on Linea.</h2>
           <div className="mt-7 flex items-center justify-center gap-3">
             <Button href={PLATFORM_URL} externalIcon={false} className="h-11! px-5!">
               Join the waitlist

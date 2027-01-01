@@ -75,6 +75,15 @@ describe("htmlToMarkdown", () => {
     expect(diagram).toContain("How it flows");
   });
 
+  it("leaves out demos and second copies, and keeps what follows them", () => {
+    const page = htmlToMarkdown(
+      '<main><p>What the demo shows.</p><div><div inert="" aria-hidden="true"><div>Fake <div>screen</div></div></div><p>After it</p></div><details class="x" data-twice="true"><p>Again</p></details><p>The end</p></main>',
+      ORIGIN,
+    );
+    expect(page).toMatch(/What the demo shows\.\s+After it\s+The end/);
+    expect(page).not.toMatch(/Fake|screen|Again/);
+  });
+
   it("is never empty, even for a page without <main>", () => {
     const bare = htmlToMarkdown("<html><body><p>Only a body</p></body></html>", ORIGIN);
     expect(bare).toContain("Only a body");
