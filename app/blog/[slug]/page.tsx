@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorLink } from "@/components/blog/author-link";
 import { Contents } from "@/components/blog/contents";
 import { Cover } from "@/components/blog/cover";
+import { Card, PostCard } from "@/components/blog/post-card";
 import { PostBodyContent } from "@/components/blog/portable-text";
-import { PostRows } from "@/components/blog/post-rows";
 import { JsonLd } from "@/components/seo/json-ld";
-import { LinkRows } from "@/components/site/link-rows";
 import { SitePage } from "@/components/site/site-page";
 import { More } from "@/components/site/words";
 import { formatPostDate, getPost, listPosts, relatedPosts } from "@/lib/blog";
 import { contentsOf } from "@/lib/blog-contents";
 import { faqFromBody } from "@/lib/blog-faq";
+import { drawingsFor } from "@/lib/drawings";
 import { getProduct, PRODUCTS, type ProductSlug } from "@/lib/product";
 import { articleGraph, breadcrumbGraph, faqGraph } from "@/lib/schema";
 import { ogImageUrl, pageMeta } from "@/lib/seo";
@@ -19,11 +20,23 @@ import { ogImageUrl, pageMeta } from "@/lib/seo";
 /** Posts are about the runtime, so an untagged one still points at that page. */
 const FALLBACK_PRODUCT: ProductSlug = "runtime";
 
-/** Where a post leads on to, in words that follow from what it was about. */
-const ONWARD: Record<ProductSlug, { title: string; copy: string }> = {
-  runtime: { title: "See how Linea runs an agent", copy: "Each step is saved, so a run picks up again if a worker stops." },
-  replay: { title: "See how Linea replays a step", copy: "Run one step again with the input it had the first time." },
-  memory: { title: "See how agents remember in Linea", copy: "Save a fact in one run and read it in the next." },
+/** What a product page's card says at the end of a post. */
+const ONWARD: Record<ProductSlug, { title: string; copy: string; label: string }> = {
+  runtime: {
+    title: "Linea runs your agent and saves every step",
+    copy: "If a worker stops, another one takes over, and finished steps stay finished.",
+    label: "See how the runtime works",
+  },
+  replay: {
+    title: "Linea replays the step that failed",
+    copy: "Run one step again with the exact input it saw, without running the rest.",
+    label: "See how replay works",
+  },
+  memory: {
+    title: "Linea remembers between runs",
+    copy: "One run saves a fact, and a later run reads it back.",
+    label: "See how memory works",
+  },
 };
 
 /** The product pages a post's tags name, in the order the tags are given. */
@@ -32,7 +45,7 @@ function productsFor(tags: readonly string[]) {
     .map((tag) => PRODUCTS.find((product) => product.name.toLowerCase() === tag.toLowerCase())?.slug)
     .filter((slug): slug is ProductSlug => slug !== undefined);
 
-  return [...new Set(slugs.length > 0 ? slugs : [FALLBACK_PRODUCT])].map((slug) => ({ href: getProduct(slug).href, ...ONWARD[slug] }));
+  return [...new Set(slugs.length > 0 ? slugs : [FALLBACK_PRODUCT])].map(getProduct);
 }
 
 type PostPageProps = {
@@ -90,10 +103,11 @@ export default async function PostPage({ params }: PostPageProps) {
   }
 
   const { meta, body } = post;
-  const related = await relatedPosts(slug, meta.tags);
+  const related = (await relatedPosts(slug, meta.tags)).slice(0, 2);
 
   const contents = contentsOf(body);
-  const products = productsFor(meta.tags);
+  const [product, ...others] = productsFor(meta.tags);
+  const drawings = drawingsFor(related, [product.slug]);
   const faq = faqFromBody(body);
 
   return (
@@ -141,21 +155,33 @@ export default async function PostPage({ params }: PostPageProps) {
           </div>
         </article>
 
-        <div className="article-end part-in column">
-          <section id="product" aria-label="In Linea" data-cta-placement="article_product" data-ga-location="article_product">
-            <LinkRows items={products} />
-          </section>
-
-          {related.length > 0 ? (
-            <section id="more" data-cta-placement="article_more">
-              <h2 className="font-serif">Keep reading</h2>
-              <PostRows posts={related.slice(0, 3)} />
-              <More href="/blog" className="mt-4">
-                All posts
-              </More>
-            </section>
-          ) : null}
-        </div>
+        <section aria-labelledby="onward" className="onward part-in">
+          <h2 id="onward" className="font-serif">
+            Keep going
+          </h2>
+          <div className="cards">
+            <div id="product" data-cta-placement="article_product" data-ga-location="article_product" className="contents">
+              <Card href={product.href} kind="Product" drawing={product.slug} size={related.length === 2 ? "wide" : "full"} {...ONWARD[product.slug]}>
+                {others.length > 0 ? (
+                  <p className="card-also">
+                    Also:{" "}
+                    {others.map(({ href, name }) => (
+                      <Link key={href} href={href} className="text-link">
+                        {name}
+                      </Link>
+                    ))}
+                  </p>
+                ) : null}
+              </Card>
+            </div>
+            <div id="more" data-cta-placement="article_more" className="contents">
+              {related.length === 2 ? related.map((post, i) => <PostCard key={post.slug} post={post} drawing={drawings[i]} size="narrow" />) : null}
+            </div>
+          </div>
+          <More href="/blog" className="mt-6">
+            All posts
+          </More>
+        </section>
       </main>
     </SitePage>
   );

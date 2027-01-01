@@ -1,14 +1,15 @@
+import { PostCards } from "@/components/blog/post-card";
 import { CodeBlock } from "@/components/product/code-block";
 import { Demo } from "@/components/scene/room";
 import { RuntimeScene } from "@/components/scene/runtime-scene";
 import { JsonLd } from "@/components/seo/json-ld";
-import { LinkRows } from "@/components/site/link-rows";
 import { NextStep } from "@/components/site/next-step";
 import { PageTop } from "@/components/site/page-top";
 import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
-import { HEADING, SENTENCE, Words } from "@/components/site/words";
+import { HEADING, Words } from "@/components/site/words";
+import { listPosts } from "@/lib/blog";
 import { faqsFor } from "@/lib/faq";
 import { getProduct } from "@/lib/product";
 import { READING, RUNTIME_GRAPH, WHO_DOES_WHAT } from "@/lib/runtime-page";
@@ -24,7 +25,10 @@ export const metadata = pageMeta({
 });
 
 /** What a runtime is, one run of it from graph to record, who does what, and the graph itself. */
-export default function RuntimePage() {
+export default async function RuntimePage() {
+  const posts = await listPosts();
+  const reading = READING.map((slug) => posts.find((post) => post.slug === slug)).filter((post) => post !== undefined);
+
   return (
     <SitePage page="runtime">
       <JsonLd
@@ -81,13 +85,14 @@ export default function RuntimePage() {
           <Questions items={faqsFor("What is Linea?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
         </section>
 
-        <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in column">
-          <div data-arrive="" className="part-head">
-            <h2 className={HEADING}>Read more</h2>
-            <p className={SENTENCE}>How a runtime compares, and the rest of Linea.</p>
-          </div>
-          <LinkRows items={READING} />
-        </section>
+        {reading.length > 0 ? (
+          <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in">
+            <div data-arrive="" className="part-head">
+              <h2 className={HEADING}>Read more</h2>
+            </div>
+            <PostCards posts={reading} />
+          </section>
+        ) : null}
 
         <NextStep placement="runtime_next" title="Bring the agent you already have.">
           <Waitlist />

@@ -132,7 +132,7 @@ export const mdxComponents = {
     ),
   a: ({ href = "", children, ...props }: ComponentPropsWithoutRef<"a">) => {
     const className =
-      "text-foreground underline decoration-accent/50 underline-offset-4 hover:decoration-foreground";
+      "text-link";
 
     if (href.startsWith("/")) {
       return (

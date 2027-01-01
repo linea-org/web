@@ -74,7 +74,7 @@ export function Newsletter({ placement }: { placement: string }) {
       </p>
       {state === "idle" || sending || done ? (
         <p className="post-small">
-          {done ? null : "One email when something ships. "}Unsubscribe anytime. <Link href="/privacy">Privacy policy</Link>
+          {done ? null : "One email when something ships. "}Unsubscribe anytime. <Link href="/privacy" className="text-link">Privacy policy</Link>
         </p>
       ) : null}
     </form>

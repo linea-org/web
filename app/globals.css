@@ -180,27 +180,67 @@ a[aria-disabled="true"] {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  /* Leaving settles a touch slower than entering. */
-  transition: opacity 220ms ease;
+  transition: opacity 150ms ease;
 }
 
 .lp-btn-primary::before {
   background: rgb(255 255 255 / 0.14);
 }
 
-.lp-btn-secondary::before {
+/* The quiet button: ink, thinly laid over whatever is behind it. */
+.lp-btn-secondary {
+  border-color: transparent;
   background: rgb(31 24 19 / 0.07);
+}
+
+.lp-btn-secondary::before {
+  background: rgb(31 24 19 / 0.06);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .lp-btn:hover::before {
     opacity: 1;
-    transition-duration: 150ms;
   }
 }
 
 .lp-btn:not(:disabled):active {
   transform: scale(0.97);
+}
+
+/* A press shows on a touch screen too, and where nothing may move. */
+.lp-btn:not(:disabled):active::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
+.lp-btn-primary:not(:disabled):active::before {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.lp-btn-secondary:not(:disabled):active::before {
+  background: rgb(31 24 19 / 0.12);
+}
+
+/* A link in a sentence. Its line is always there, and only the colours answer the pointer. */
+.text-link {
+  color: var(--foreground);
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
+}
+
+.text-link:active {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: var(--link-hover, var(--accent));
+    text-decoration-color: currentColor;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

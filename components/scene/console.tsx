@@ -362,7 +362,7 @@ function DataCard({ title, value = {}, view, folded = false }: { title: "Input" 
 function Editor({ words, selected, sending, pressed }: NonNullable<RunView["editor"]> & { pressed: boolean }) {
   return (
     <div className="w-full">
-      <p className="mb-2 font-medium text-(--c-muted-fg)">Config override — edit and re-run this step against the same input</p>
+      <p className="mb-2 font-medium text-(--c-muted-fg)">Config override. Edit and re-run this step against the same input</p>
       <div className="rounded-lg border border-(--c-input) bg-(--c-muted) px-3 py-[8px] font-mono leading-5 whitespace-pre-wrap">
         {CONFIG_HEAD}
         <i data-cursor="prompt-start" className="-mr-px inline-block h-5 w-px align-top" />
@@ -490,7 +490,7 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
     "Triggered by webhook",
     `${run.version} · Production`,
     ...(done ? [run.ran, run.cost, run.tokens] : status === "Paused" ? [view.total, "<$0.01", run.tokens] : ["Running…", bars.length > 3 ? "<$0.01" : "$0.00"]),
-    ...(status === "Queued" ? ["—"] : [run.started, run.queued]),
+    ...(status === "Queued" ? [] : [run.started, run.queued]),
   ];
 
   return (

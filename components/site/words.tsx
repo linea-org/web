@@ -1,15 +1,14 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/landing/button";
 import { Icon } from "@/components/scene/icon";
 
-/** One link onward: underlined words and an arrow. */
+/** One way onward, as the quiet button. */
 export function More({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
-  const outside = /^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {};
   return (
-    <Link href={href} {...outside} className={`part-link inline-flex min-h-11 items-center gap-1.5 text-base font-medium ${className}`}>
-      <span className="underline decoration-1 underline-offset-[5px]">{children}</span>
+    <Button href={href} variant="secondary" externalIcon={false} className={`h-11! px-4.5! ${className}`}>
+      {children}
       <Icon name="forward" className="size-4" />
-    </Link>
+    </Button>
   );
 }
 
@@ -24,7 +23,7 @@ export function Words({ title, children, href, link }: { title: string; children
       <div>
         <p className={SENTENCE}>{children}</p>
         {href ? (
-          <More href={href} className="mt-3">
+          <More href={href} className="mt-5">
             {link}
           </More>
         ) : null}

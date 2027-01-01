@@ -54,8 +54,8 @@
 .scene-quiet,
 .scene-tools > button {
   transition:
-    background-color 140ms ease,
-    color 140ms ease;
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .scene-bar .scene-tools > button {
@@ -268,34 +268,33 @@
   color: var(--scene-sentence);
 }
 
-.part-link,
 .foot-link {
   border-radius: 4px;
+  transition: color 150ms ease;
 }
 
-.part-link > svg {
-  transition: transform 160ms var(--ease-out);
+.foot-link:active {
+  color: #fff;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .part-link:hover > svg {
-    transform: translateX(3px);
-  }
-
   .foot-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    color: #fff;
   }
 }
 
-.part-link:focus-visible,
 .foot-link:focus-visible,
-.part .lp-btn:focus-visible {
+.parts .lp-btn:focus-visible,
+.part-closing .lp-btn:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
-.part .lp-btn:focus-visible {
+.parts .lp-btn:focus-visible {
+  outline-color: var(--accent);
+}
+
+.part-closing .lp-btn:focus-visible {
   outline-color: #fbeedd;
 }
 
@@ -470,9 +469,8 @@
   display: none;
 }
 
-.post-small > a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.post-small {
+  --link-hover: #000;
 }
 
 .post-trap {
@@ -916,12 +914,21 @@
   justify-content: space-between;
   gap: 1.5rem;
   min-height: 4rem;
-  padding: 1rem 0;
+  padding: 1rem 0.75rem;
+  transition: background-color 150ms ease;
+}
+
+.row:active,
+.question > summary:active {
+  background: rgb(31 24 19 / 0.07);
 }
 
 .row > svg,
 .question > summary > svg {
   color: var(--accent);
+}
+
+.question > summary > svg {
   transition: transform 180ms var(--ease-out);
 }
 
@@ -955,20 +962,15 @@
 
 .question > p {
   max-width: 40rem;
-  padding: 0 2.5rem 1.5rem 0;
+  padding: 0.25rem 2.5rem 1.5rem 0.75rem;
   color: var(--scene-sentence);
   line-height: 1.7;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .row:hover > svg {
-    transform: translateX(4px);
-  }
-
-  .row:hover .row-title {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
+  .row:not(:active):hover,
+  .question > summary:not(:active):hover {
+    background: rgb(31 24 19 / 0.04);
   }
 }
 
@@ -1194,49 +1196,294 @@
   object-position: 56% 50%;
 }
 
-.post-meta {
+/*
+ * A card for a post or a page: a thin row that says what it is, its title, a sentence, and a drawing. The grid is four
+ * parts wide, or two on a tablet; `cardSizes` sees to it that every row is full.
+ */
+.cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: background-color 150ms ease;
+}
+
+.card:active {
+  background: color-mix(in srgb, var(--card), #8a3c1a 9%);
+}
+
+.card-top {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6875rem 1.25rem;
+  border-bottom: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
 
-.post-meta > b {
+.card-top > span {
   color: var(--accent);
   font-weight: 500;
 }
 
-.post-row {
-  align-items: flex-start;
-  gap: 1.25rem;
-  padding: 1.5rem 0;
+.card-in {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 1.25rem;
 }
 
-.post-row-words {
+.card-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-self: stretch;
   min-width: 0;
 }
 
-.post-row .row-title {
-  margin-top: 0.5rem;
+.card :is(h2, h3) {
+  font-size: 1.375rem;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
-.post-row .post-row-copy {
+/* The title's link covers the card. */
+.card :is(h2, h3) > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.page .card :is(h2, h3) > a:focus-visible {
+  outline: 0;
+}
+
+.card:has(:is(h2, h3) > a:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.card-copy {
   display: -webkit-box;
   overflow: hidden;
-  max-width: 40rem;
   margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4375rem;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.post-row-cover {
+.card-drawing {
   flex: none;
-  width: 6.5rem;
-  margin-top: 1.875rem;
-  border-radius: 6px;
+  width: 4.75rem;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 500;
+}
+
+.card-label > svg {
+  color: var(--accent);
+}
+
+.card-also {
+  color: var(--muted);
+}
+
+/* Links of their own, above the one that covers the card. */
+.card-also > a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  margin-left: 0.375rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:not(:active):hover {
+    background: color-mix(in srgb, var(--card), #8a3c1a 5%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .card:is([data-size="wide"], [data-size="full"]) {
+    grid-column: span 2;
+  }
+
+  .card-in {
+    padding: 1.5rem;
+  }
+
+  .card-top {
+    padding-inline: 1.5rem;
+  }
+
+  .card:is([data-size="wide"], [data-size="full"]) .card-in {
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem;
+  }
+
+  .card:is([data-size="wide"], [data-size="full"]) :is(h2, h3) {
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .card:is([data-size="wide"], [data-size="full"]) .card-copy {
+    max-width: 32rem;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    -webkit-line-clamp: 3;
+  }
+
+  .card:is([data-size="wide"], [data-size="full"]) .card-drawing {
+    width: 10rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .card {
+    min-height: 21.5rem;
+  }
+
+  .card[data-size="full"] {
+    grid-column: 1 / -1;
+    min-height: 17rem;
+  }
+
+  .card[data-size="narrow"] .card-in {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .card[data-size="narrow"] .card-words {
+    flex: none;
+  }
+
+  .card[data-size="narrow"] .card-copy {
+    -webkit-line-clamp: 3;
+  }
+
+  .card[data-size="narrow"] .card-drawing {
+    width: 5.5rem;
+    margin-top: auto;
+  }
+}
+
+/* The blog's topics, in one quiet row. A phone scrolls it sideways. */
+.topics {
+  display: flex;
+  gap: 0.25rem;
+  margin: 2rem -1.25rem 1.25rem;
+  padding: 0.25rem 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topics > button {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.375rem;
+  height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  color: var(--scene-sentence);
+  font-size: 0.9375rem;
+  line-height: 2.5rem;
+  transition: background-color 150ms ease;
+}
+
+.topics small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.topics > [aria-pressed="true"] {
+  background: rgb(31 24 19 / 0.08);
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .topics > button:not([aria-pressed="true"]):hover {
+    background: rgb(31 24 19 / 0.04);
+  }
+}
+
+@media (min-width: 64rem) {
+  .topics {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 2.5rem 0 1.5rem;
+    padding-inline: 0;
+  }
+}
+
+/* The end of a post: what it is about in Linea, and two more posts. */
+.onward {
+  margin-top: 5rem;
+  text-align: center;
+}
+
+.onward > h2 {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.onward > .cards {
+  text-align: left;
+}
+
+.part-head + .cards {
+  margin-top: 2.5rem;
 }
 
 /* One post */
@@ -1328,24 +1575,6 @@
   color: var(--scene-sentence);
 }
 
-/* After the last line: where it leads in Linea, then more to read, down the same column as the text. */
-.article-end.column {
-  width: calc(100% - 2.5rem);
-  max-width: 42rem;
-  padding-inline: 0;
-}
-
-.article-end > section {
-  margin-top: 4rem;
-}
-
-.article-end h2 {
-  margin-bottom: 1.5rem;
-  font-size: 1.75rem;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-}
-
 /*
  * A wide page has the cover as a band between the page's edges, low enough to leave the post's first lines in view. The
  * pictures have words in them, so the band is not filled by cropping one: a drawing stands in the middle and its paper
@@ -1414,22 +1643,6 @@
   .plan-says {
     margin-top: 2.5rem;
   }
-
-  .post-row {
-    align-items: center;
-    gap: 2rem;
-    padding: 1.75rem 0;
-  }
-
-  .post-row .row-title {
-    font-size: 1.625rem;
-  }
-
-  .post-row-cover {
-    width: 11rem;
-    margin-top: 0;
-    border-radius: 8px;
-  }
 }
 
 /* The text stays in the middle; what is in the post stands in the margin, where there is one. */
@@ -1478,12 +1691,17 @@
   .toc-wide a {
     padding: 0.4375rem 0 0.4375rem 0.875rem;
     border-left: 1px solid var(--border);
-    transition: color 140ms ease;
+    transition: color 150ms ease;
   }
 
   .toc-wide a[aria-current] {
     border-left-color: var(--accent);
     color: var(--foreground);
+  }
+
+  /* The list scrolls, so a ring around a link would be cut at its sides. */
+  .page .toc-wide a:focus-visible {
+    outline-offset: -2px;
   }
 
   .toc-wide a:hover {

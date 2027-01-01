@@ -444,17 +444,11 @@
   background: rgb(255 243 230 / 0.13);
 }
 
-/* A press shows on a touch screen too, and where nothing may move. */
-.part-closing .lp-btn:active::before {
-  opacity: 1;
-  transition-duration: 0ms;
-}
-
-.part-closing .lp-btn-primary:active::before {
+.part-closing .lp-btn-primary:not(:disabled):active::before {
   background: rgb(64 30 20 / 0.24);
 }
 
-.part-closing .lp-btn-secondary:active::before {
+.part-closing .lp-btn-secondary:not(:disabled):active::before {
   background: rgb(255 243 230 / 0.22);
 }
 

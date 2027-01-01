@@ -62,7 +62,7 @@ export const PRODUCTS: Product[] = [
         },
         {
           title: "Start an execution",
-          copy: "A conversation is one user thread. An execution is one run of the graph — from a schedule, a webhook, or your own code.",
+          copy: "A conversation is one user thread. An execution is one run of the graph, from a schedule, a webhook, or your own code.",
         },
         {
           title: "Recover from the checkpoint",
@@ -150,7 +150,7 @@ export const PRODUCTS: Product[] = [
     hint: "One step, original input",
     title: "Replay the step that failed.",
     description:
-      "Because Linea executed the graph, it holds the checkpoint. Replay one node against the exact input it saw — no deploy, no full re-run.",
+      "Because Linea executed the graph, it holds the checkpoint. Replay one node against the exact input it saw, with no deploy and no full re-run.",
     excerpt:
       "Tools that record beside your agent can replay the calls they captured. Linea replays from the checkpoint the runtime already writes at each step, the record that also resumes a run after its worker dies.",
     image: "/linea/linea-failed-step.png",

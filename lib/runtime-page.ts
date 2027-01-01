@@ -48,13 +48,4 @@ export const RUNTIME_GRAPH = `{
   ]
 }`;
 
-export const READING = [
-  { href: "/blog/what-is-an-ai-agent-runtime", title: "What is an AI agent runtime?" },
-  { href: "/blog/agent-harness-vs-agent-runtime", title: "Agent harness vs agent runtime" },
-  { href: "/blog/linea-labs-vs-langgraph-agent-runtime", title: "Linea Labs vs LangGraph" },
-  { href: "/blog/linea-labs-vs-n8n-zapier-agent-runtime", title: "Linea Labs vs n8n and Zapier" },
-  { href: "/blog/approvals-pause-the-run-not-a-worker", title: "Approvals pause the run, not a worker" },
-  { href: "/replay", title: "Replay", copy: "One step, original input." },
-  { href: "/memory", title: "Memory", copy: "Facts that survive the run." },
-  { href: "/architecture", title: "Architecture", copy: "API, workers, checkpoints." },
-] as const;
+export const READING = ["what-is-an-ai-agent-runtime", "linea-labs-vs-langgraph-agent-runtime", "approvals-pause-the-run-not-a-worker"] as const;

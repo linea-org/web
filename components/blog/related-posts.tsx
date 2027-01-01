@@ -1,4 +1,4 @@
-import { PostCards } from "@/components/blog/post-cards";
+import { PostCards } from "@/components/blog/post-card";
 import { Section, SectionHeading } from "@/components/landing/section";
 import { HEADING_GAP } from "@/components/landing/ui";
 import { relatedPosts } from "@/lib/blog";

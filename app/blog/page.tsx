@@ -1,8 +1,6 @@
 import { BlogCatalog } from "@/components/blog/catalog";
-import { PostCards } from "@/components/blog/post-cards";
-import { PageHero, Section, SectionHeading } from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { HEADING_GAP } from "@/components/landing/ui";
+import { PageTop } from "@/components/site/page-top";
+import { SitePage } from "@/components/site/site-page";
 import { listPosts } from "@/lib/blog";
 import { pageMeta } from "@/lib/seo";
 
@@ -15,29 +13,23 @@ export const metadata = pageMeta({
 });
 
 export default async function BlogPage() {
-  const posts = await listPosts();
-  const featured = posts.slice(0, 3);
-  const rest = posts.slice(3);
-
   return (
-    <SiteChrome cta={false}>
-      <main>
-        <PageHero
+    <SitePage page="blog">
+      <main className="page">
+        <PageTop
           eyebrow="Blog"
-          title="From the Linea team."
-          lead="Notes on the host, the checkpoint, and the loop after a failure."
+          title={
+            <>
+              From the <em>Linea team.</em>
+            </>
+          }
         >
-          <PostCards posts={featured} heading="h2" eager />
-        </PageHero>
-        {rest.length > 0 ? (
-          <Section id="latest">
-            <SectionHeading title="Read the latest" />
-            <div className={HEADING_GAP}>
-              <BlogCatalog posts={rest} />
-            </div>
-          </Section>
-        ) : null}
+          Notes on the host, the checkpoint, and the loop after a failure.
+        </PageTop>
+        <div data-cta-placement="blog_posts" data-ga-location="blog_posts" className="part-in">
+          <BlogCatalog posts={await listPosts()} />
+        </div>
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

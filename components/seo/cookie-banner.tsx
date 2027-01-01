@@ -49,7 +49,7 @@ export function CookieBanner() {
       <p className="mt-1 leading-6 text-muted">
         They tell us which pages are read. We set no advertising cookies. The site works the same
         either way. See the{" "}
-        <Link href="/privacy#analytics-and-cookies" className="text-foreground underline underline-offset-4">
+        <Link href="/privacy#analytics-and-cookies" className="text-link">
           privacy policy
         </Link>
         .
@@ -66,7 +66,7 @@ export function CookieBanner() {
         <button
           type="button"
           onClick={closeConsentSettings}
-          className="mt-2 text-xs text-muted underline underline-offset-4 hover:text-foreground"
+          className="lp-press mt-2 h-10 w-full rounded-md text-sm text-muted hover:bg-white/[0.06] hover:text-foreground"
         >
           Close without changing
         </button>

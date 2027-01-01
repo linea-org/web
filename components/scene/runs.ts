@@ -51,7 +51,7 @@ const diff = ({ lines }: PullRequest) => lines.map((line) => `+ ${line}`).join("
 const request = (pull: PullRequest) => ({ team: TEAM, title: pull.title, diff: diff(pull) });
 const references = (pull: PullRequest) => ({ "steps.start.data.diff": diff(pull) });
 const posted = { status: 201, headers: { "content-type": "application/json" }, body: { id: 5108 } };
-const facts = (duration: string, at: string, tokens = "0 in / 0 out tokens") => `${duration} · started at ${at} · — · ${tokens} · attempt 1`;
+const facts = (duration: string, at: string, tokens = "0 in / 0 out tokens") => `${duration} · started at ${at} · ${tokens} · attempt 1`;
 
 const FIRST_TOKENS = "214 in / 10 out tokens";
 const TOKENS = "216 in / 14 out tokens";

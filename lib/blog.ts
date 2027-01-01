@@ -69,14 +69,10 @@ export async function relatedPosts(
   limit = 4,
 ): Promise<BlogMeta[]> {
   const others = (await listPosts()).filter((post) => post.slug !== slug);
-  const tagSet = new Set(tags);
-  const matching = others.filter((post) =>
-    post.tags.some((tag) => tagSet.has(tag)),
-  );
-  const used = new Set(matching.map((post) => post.slug));
-  const rest = others.filter((post) => !used.has(post.slug));
+  // A post's first tag is its subject, so that counts for most. Posts that are equally near stay newest first.
+  const near = ({ tags: theirs }: BlogMeta) => theirs.filter((tag) => tags.includes(tag)).length + (theirs[0] === tags[0] ? 2 : 0);
 
-  return [...matching, ...rest].slice(0, limit);
+  return others.toSorted((a, b) => near(b) - near(a)).slice(0, limit);
 }
 
 /** Returns null when the slug does not exist (callers should 404). */

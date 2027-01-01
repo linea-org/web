@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/landing/button";
 import { accentTitle } from "@/components/landing/accent-title";
 import { Band } from "@/components/landing/frame";
 import {
@@ -223,7 +223,7 @@ export function ArrowIcon({ className = "size-3.5" }: { className?: string }) {
     <svg
       aria-hidden
       viewBox="0 0 12 12"
-      className={`${className} shrink-0 transition-transform group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none`}
+      className={`${className} shrink-0`}
     >
       <path
         d="M1.5 6h9M7 2.5 10.5 6 7 9.5"
@@ -236,24 +236,13 @@ export function ArrowIcon({ className = "size-3.5" }: { className?: string }) {
   );
 }
 
-/** Quiet text link with a nudging arrow, as under each landing feature row. */
-export function ArrowLink({
-  href,
-  children,
-  className = "",
-}: {
-  href: string;
-  children: ReactNode;
-  className?: string;
-}) {
+/** One way onward, as the quiet button. */
+export function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
-      href={href}
-      className={`lp-press group inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-sm leading-none font-medium tracking-tight text-foreground outline-none hover:bg-white/[0.06] focus-visible:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-white/40 ${className}`}
-    >
+    <Button href={href} variant="secondary" externalIcon={false} className="h-10!">
       {children}
       <ArrowIcon />
-    </Link>
+    </Button>
   );
 }
 

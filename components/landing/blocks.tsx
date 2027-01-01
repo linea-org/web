@@ -245,7 +245,7 @@ export function LinkCards({
                   <ArrowIcon className="size-4" />
                 )}
               </span>
-              <ArrowIcon className="size-4 opacity-70 transition-opacity group-hover:opacity-100" />
+              <ArrowIcon className="size-4" />
             </span>
             <span className="mt-5 text-xl font-medium tracking-tight">
               {item.title}

@@ -1,7 +1,7 @@
 export const FAQS = [
   {
     q: "What is Linea?",
-    a: "Linea is an agentic runtime and control plane. You ship an agent to your users. Linea executes the workflow graph behind it — model calls, tools, waits, approvals, and memory — and keeps the records around the run: checkpoints, signals, approvals, and regressions.",
+    a: "Linea is an agentic runtime and control plane. You ship an agent to your users. Linea executes the workflow graph behind it (model calls, tools, waits, approvals, and memory) and keeps the records around the run: checkpoints, signals, approvals, and regressions.",
   },
   {
     q: "Is this a workflow-automation tool?",

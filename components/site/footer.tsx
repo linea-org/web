@@ -94,7 +94,7 @@ export function SceneFooter() {
         <div className="foot-base">
           <p className="flex flex-wrap items-center gap-x-5 text-sm">
             <span>© {new Date().getFullYear()} Linea Labs. All rights reserved.</span>
-            <CookieSettingsButton className="foot-link inline-flex min-h-10 items-center text-sm underline decoration-1 underline-offset-4" />
+            <CookieSettingsButton className="foot-link inline-flex min-h-10 items-center text-sm" />
           </p>
           <ul className="-mx-3 flex">
             {SOCIAL_LINKS.map(({ href, label }) => (

@@ -25,8 +25,7 @@ export function PathCards({ items }: { items: readonly PathCard[] }) {
             className={`relative overflow-hidden px-5 pt-5 ${item.surface}`}
           >
             <div aria-hidden className="lp-noise absolute inset-0" />
-            {/* -mb-2 tucks 8px under the surface's bottom edge, so the hover lift never reveals a gap. */}
-            <div className="relative -mb-2 aspect-[1627/967] overflow-hidden rounded-t-[8px] shadow-[0_16px_32px_-12px_rgba(0,0,0,0.5)] ring-1 ring-black/10 transition-transform duration-250 group-hover:-translate-y-1 motion-reduce:transition-none">
+            <div className="relative -mb-2 aspect-[1627/967] overflow-hidden rounded-t-[8px] shadow-[0_16px_32px_-12px_rgba(0,0,0,0.5)] ring-1 ring-black/10">
               <PlatformShot
                 src={item.image}
                 alt=""
