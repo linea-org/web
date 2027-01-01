@@ -37,7 +37,7 @@ export function Sections() {
         </div>
         <div className="part-in">
           <Words title="A crash doesn’t lose the run." href="/runtime" link="How the runtime recovers">
-            When a worker stops, another takes over once its 30-second claim runs out, and restarts only the interrupted step.
+            When a worker stops, another takes over once its 30‑second claim runs out, and restarts only the interrupted step.
           </Words>
           <Later
             scene="crash"

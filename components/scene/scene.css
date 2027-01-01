@@ -592,7 +592,7 @@ body:has(.scene-light) {
 
 /* 1. The front of the shelf goes on down. */
 .part-crash {
-  --scene-sentence: #fbe7d6;
+  --scene-sentence: #fff3e6;
   padding: 3.75rem 0 7rem;
   color: #fff6ea;
 }
@@ -781,6 +781,18 @@ body:has(.scene-light) {
   }
 }
 
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .part-words {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .part-sentence {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+}
+
 @media (min-width: 64rem) {
   .later {
     margin-top: 2.75rem;
@@ -811,7 +823,7 @@ body:has(.scene-light) {
   .crash-later {
     --w: 1280;
     --h: 720;
-    --room: min(100vw - 4rem, 70rem, (100svh - 7rem) * 1.777);
+    --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.777);
   }
 
   .part-approval {
@@ -828,7 +840,7 @@ body:has(.scene-light) {
   .approval-later {
     --w: 912;
     --h: 816;
-    --room: min(100vw - 24rem, 51rem, (100svh - 7rem) * 1.117);
+    --room: min(100vw - 24rem, 51rem, (100svh - 9.5rem) * 1.117);
     margin-top: 0;
   }
 
@@ -864,7 +876,7 @@ body:has(.scene-light) {
   .memory-later {
     --w: 1160;
     --h: 756;
-    --room: min(100vw - 4rem, 70rem, (100svh - 7rem) * 1.534);
+    --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.534);
   }
 
   .memory-window {
