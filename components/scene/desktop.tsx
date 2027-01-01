@@ -1,14 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type CSSProperties, type ReactNode } from "react";
-import { Console, PromptHint } from "@/components/scene/console";
+import { useRef, type CSSProperties } from "react";
+import { Console } from "@/components/scene/console";
 import { Icon, type IconName } from "@/components/scene/icon";
-import { IPhone, StatusIcons } from "@/components/scene/iphone";
-import { CHAPTERS, FOLLOW_UP, RUN, type Story } from "@/components/scene/story";
-import { Transport } from "@/components/scene/transport";
-import { useStory } from "@/components/scene/use-story";
-import { MESSAGE, ORIGINAL_REPLY } from "@/lib/replay-demo";
+import { IPhone, Runs, StatusIcons } from "@/components/scene/iphone";
+import { Demo } from "@/components/scene/demo";
+import { Player } from "@/components/scene/player";
+import { PULL_REQUEST, RUNS, WRONG_REVIEW, type Run } from "@/components/scene/runs";
+import { ANSWER, PARTS, STORY_MS, sceneAt } from "@/components/scene/story";
+import { useCursor } from "@/components/scene/use-cursor";
+import { useScene } from "@/components/scene/use-scene";
 import linea from "@/public/linea.svg";
 import cat from "@/public/linea/scene/cat.webp";
 import dusk from "@/public/linea/scene/dusk.webp";
@@ -20,7 +22,7 @@ const MENUS = ["File", "Edit", "View", "History", "Window", "Help"];
 
 function MenuBar() {
   return (
-    <div aria-hidden className="desk-only relative z-10 flex h-8 items-center bg-[#201d3a]/35 px-4 text-[13.5px] text-white backdrop-blur-xl">
+    <div className="desk-only relative z-10 flex h-8 items-center bg-[#201d3a]/35 px-4 text-[13.5px] text-white backdrop-blur-xl">
       <Image src={linea} alt="" className="mr-5 h-[17px] w-auto brightness-0 invert" />
       <span className="mr-5 font-semibold">Browser</span>
       {MENUS.map((menu) => (
@@ -43,40 +45,31 @@ function MenuBar() {
   );
 }
 
-const LIGHTS = [
-  { fill: "#ff5f57", ink: "#7d0f0a", mark: <path d="M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2" /> },
-  { fill: "#febc2e", ink: "#855000", mark: <path d="M3.1 6h5.8" /> },
-  { fill: "#28c840", ink: "#05560f", mark: <path d="M3.5 7.3V3.5h3.8zM8.5 4.7v3.8H4.7z" fill="currentColor" stroke="none" /> },
-];
-
-/** The window buttons. Dots until the pointer is over the group, then all three show their mark. They do nothing. */
-function Lights() {
+/** The window buttons. */
+export function Lights() {
   return (
-    <span aria-hidden className="group/lights flex cursor-default gap-2">
-      {LIGHTS.map(({ fill, ink, mark }) => (
-        <svg key={fill} viewBox="0 0 12 12" className="size-3" style={{ color: ink }}>
-          <circle cx="6" cy="6" r="5.75" fill={fill} stroke="#000" strokeOpacity=".14" strokeWidth=".5" />
-          <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="opacity-0 group-hover/lights:opacity-100">
-            {mark}
-          </g>
-        </svg>
+    <span className="flex gap-2">
+      {["#ff5f57", "#febc2e", "#28c840"].map((fill) => (
+        <i key={fill} className="size-3 rounded-full shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.14)]" style={{ background: fill }} />
       ))}
     </span>
   );
 }
 
-function BrowserBar() {
+/** Browser tabs and address, so a console window reads as a web app. */
+export function BrowserBar({ run }: { run: Run }) {
+  const address = `platform.getlinea.app/w/acme/executions/${run.id}`;
   return (
-    <div aria-hidden className="desk-only text-[13px] text-[#3a3a3e]">
+    <div className="desk-only text-[13px] text-[#3a3a3e]">
       <div className="flex h-[42px] items-end bg-[#e3e3e6] pl-[18px]">
         <span className="mr-5 mb-[15px]">
           <Lights />
         </span>
-        <span className="desk-tab relative flex h-[34px] w-60 items-center gap-2 rounded-t-[10px] bg-[#f7f7f8] px-3">
+        <span className="desk-tab relative flex h-[34px] w-64 items-center gap-2 rounded-t-[10px] bg-[#f7f7f8] px-3">
           <span className="grid size-4 place-items-center rounded-[4px] bg-[#4f39f6]">
             <Image src={linea} alt="" className="size-[11px] brightness-0 invert" />
           </span>
-          {RUN.name} · Linea
+          <span className="truncate">{run.workflow} · Linea</span>
           <Icon name="x" className="ml-auto size-3.5 opacity-60" />
         </span>
         <Icon name="plus" className="mb-[9px] ml-3 size-4 opacity-60" />
@@ -88,8 +81,8 @@ function BrowserBar() {
         <span className="flex h-[30px] flex-1 items-center gap-2 rounded-full bg-[#e9e9ec] px-3.5 text-[#1f1f23]">
           <Icon name="lock" className="size-3 opacity-60" />
           <span>
-            {RUN.address.split("/")[0]}
-            <span className="opacity-55">{RUN.address.slice(RUN.address.indexOf("/"))}</span>
+            {address.split("/")[0]}
+            <span className="opacity-55">{address.slice(address.indexOf("/"))}</span>
           </span>
         </span>
         <Icon name="more" className="size-4 opacity-70" />
@@ -101,7 +94,7 @@ function BrowserBar() {
 const DOCK: readonly { icon: IconName; from: string; to: string; open?: boolean }[] = [
   { icon: "folder", from: "#8fc9f7", to: "#3f8fe0" },
   { icon: "globe", from: "#ffffff", to: "#dfe7f2", open: true },
-  { icon: "chat", from: "#7fe0a0", to: "#26a957", open: true },
+  { icon: "pull", from: "#5b6f8f", to: "#2c3b57", open: true },
   { icon: "terminal", from: "#4b4b52", to: "#1c1c21" },
 ];
 
@@ -114,7 +107,7 @@ const RAISED = "shadow-[0_2px_5px_rgb(60_30_10/0.28),inset_0_0.5px_0_rgb(255_255
  */
 function Dock() {
   return (
-    <div aria-hidden className="desk-only absolute bottom-2 left-1/2 flex h-[68px] -translate-x-1/2 items-center gap-2.5 rounded-[22px] border border-white/40 bg-[#fff6e8]/35 px-2.5 backdrop-blur-xl">
+    <div className="desk-only absolute bottom-2 left-1/2 flex h-[68px] -translate-x-1/2 items-center gap-2.5 rounded-[22px] border border-white/40 bg-[#fff6e8]/35 px-2.5 backdrop-blur-xl">
       {DOCK.map(({ icon, from, to, open }) => (
         <span key={icon} className={`${TILE} ${RAISED}`} style={{ background: `linear-gradient(${from}, ${to})`, color: icon === "globe" ? "#31507c" : "#fff" }}>
           <Icon name={icon} className="size-6" />
@@ -138,7 +131,7 @@ function Dock() {
 /** What the screen is part of. Drawn from the outside in; the light comes from behind and to the left. */
 function Computer() {
   return (
-    <span aria-hidden className="desk-only">
+    <span className="desk-only">
       <i className="desk-shade" />
       <svg viewBox="0 0 1766 170" className="desk-stand">
         <defs>
@@ -178,81 +171,76 @@ function Computer() {
   );
 }
 
-/* ---------- What the customer sees ---------- */
+/* ---------- The pull request ---------- */
 
-function Typing() {
+/** Our own plain picture of a code review page. A replay does not post again, so the corrected review never shows here. */
+function PullRequestWindow({ comment, answer }: { comment: "none" | "writing" | "posted"; answer: boolean }) {
   return (
-    <span className="inline-flex h-5 items-center gap-1" role="img" aria-label="Writing a reply">
-      {[0, 1, 2].map((i) => (
-        <i key={i} className="console-dot size-1.5 rounded-full bg-[#8a8a91]" style={{ animationDelay: `${i * 140}ms` }} />
-      ))}
-    </span>
-  );
-}
-
-/** They only ever get the first reply: a replay does not send again. */
-function CustomerChat({ story }: { story: Story }) {
-  const theirs = "ml-auto w-fit max-w-full rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
-  const ours = "w-fit max-w-[88%] rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5";
-
-  return (
-    <div
-      role="group"
-      aria-label="What the customer sees"
-      className="desk-only desk-window-back absolute! top-[478px] left-[12px] flex h-[484px] w-[288px] flex-col overflow-hidden rounded-[12px] bg-white text-left text-[13px] leading-5 text-[#19191c]"
-    >
-      <div aria-hidden className="relative flex h-9 items-center justify-center border-b border-[#e3e3e6] bg-[#f4f4f5] text-[13px] font-semibold">
+    <div className="desk-only desk-window-back absolute! top-[400px] left-[12px] flex h-[484px] w-[281px] flex-col overflow-hidden rounded-[12px] bg-white text-left text-[13px] leading-5 text-[#19191c]">
+      <div className="relative flex h-9 shrink-0 items-center justify-center border-b border-[#e3e3e6] bg-[#f4f4f5] font-semibold">
         <span className="absolute left-3">
           <Lights />
         </span>
-        Acme support
+        Pull request
       </div>
-      <div className="desk-talk flex-1 space-y-2.5 p-3 pt-4">
-        <p className={`console-in ${theirs}`} data-in={story.asked}>
-          {MESSAGE}
-        </p>
+      <div className="p-3.5">
+        <p className="text-[17px] leading-6 font-semibold">{PULL_REQUEST.title}</p>
+        <p className="text-[#6d6d75]">Leo wants to merge 1 file</p>
+        <div className="mt-3 overflow-hidden rounded-lg border border-[#dfdfe4] font-mono text-[11.5px] leading-[22px]">
+          <p className="border-b border-[#dfdfe4] bg-[#f7f7f8] px-2.5 text-[#55555d]">{PULL_REQUEST.file}</p>
+          {PULL_REQUEST.lines.map((line, i) => (
+            <p key={line} className={`flex bg-[#e9f7ee] whitespace-nowrap ${i ? "font-bold text-[#b3261e]" : "text-[#55555d]"}`}>
+              <span className="w-6 shrink-0 text-center font-normal text-[#7d8a82]">{i + 1}</span>
+              <span className="truncate">+ {line}</span>
+            </p>
+          ))}
+        </div>
+      </div>
+      <div className="desk-talk flex-1 space-y-3 border-t border-[#e9e9ec] p-3.5">
         <div className="relative">
-          <p className={`console-in ${ours}`} data-in={story.reply === "sent"}>
-            {ORIGINAL_REPLY}
-          </p>
-          {story.reply === "typing" ? (
-            <span className="console-pop absolute top-0 left-0 rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5">
-              <Typing />
+          <div className="console-in flex gap-2.5" data-in={comment === "posted"}>
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#1f8a4c] text-white">
+              <Icon name="check" className="size-4" />
+            </span>
+            <span>
+              <span className="block font-semibold">Review agent</span>
+              {WRONG_REVIEW}
+            </span>
+          </div>
+          {comment === "writing" ? (
+            <span className="console-pop absolute top-0 left-0 flex h-7 items-center gap-2.5 text-[#6d6d75]">
+              <i className="console-dot size-2 rounded-full bg-[#8a8a91]" />
+              Review agent is reading…
             </span>
           ) : null}
         </div>
-        <p className={`console-in ${theirs}`} data-in={story.followUp}>
-          {FOLLOW_UP}
-        </p>
+        <div className="console-in flex gap-2.5" data-in={answer}>
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#a8401b] text-[12px] font-semibold text-white">P</span>
+          <span>
+            <span className="block font-semibold">Priya</span>
+            {ANSWER}
+          </span>
+        </div>
       </div>
-      {/* A picture of a message field: there is nobody to write to. */}
-      <div aria-hidden className="m-3 mt-0 flex h-9 items-center rounded-full border border-[#d9d9de] pr-1 pl-3.5 text-[#6d6d75]">
-        Message
-        <span className="ml-auto grid size-7 place-items-center rounded-full bg-[#1f7a5c] text-white">
-          <Icon name="up" className="size-4" />
-        </span>
-      </div>
+      <p className="m-3.5 mt-0 flex h-9 shrink-0 items-center rounded-lg border border-[#d9d9de] px-3 text-[#6d6d75]">Add a comment</p>
     </div>
   );
 }
 
-/** The customer's answer as the support app announces it: the moment that sends Maya to the run. A picture, not a control. */
+/** The teammate's answer as the code review app announces it: what sends Maya to the run. */
 function Notice({ shown }: { shown: boolean }) {
   return (
-    <div
-      aria-hidden
-      data-in={shown}
-      className="desk-notice desk-only absolute top-[42px] right-3.5 z-20 flex w-[344px] items-center gap-3 rounded-[20px] p-3 text-left text-[13px] leading-[18px] text-[#19191c]"
-    >
-      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: "linear-gradient(#7fe0a0, #26a957)" }}>
-        <Icon name="chat" className="size-5" />
+    <div data-in={shown} className="desk-notice absolute z-20 flex items-center gap-3 rounded-[20px] p-3 text-left text-[13px] leading-[18px] text-[#19191c]">
+      <span className="grid size-10 shrink-0 place-items-center rounded-[10px] text-white" style={{ background: "linear-gradient(#5b6f8f, #2c3b57)" }}>
+        <Icon name="pull" className="size-5" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex font-semibold">
-          Acme support
+          {PULL_REQUEST.title}
           <span className="ml-auto text-xs font-normal text-[#5c5c63]">now</span>
         </span>
-        <span className="block">{FOLLOW_UP}</span>
+        <span className="block text-[#5c5c63]">Review agent: {WRONG_REVIEW}</span>
+        <span className="block">Priya: {ANSWER}</span>
       </span>
     </div>
   );
@@ -260,10 +248,10 @@ function Notice({ shown }: { shown: boolean }) {
 
 function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
   return (
-    <div ref={ref} aria-hidden className="scene-cursor">
+    <div ref={ref} className="scene-cursor">
       <div style={{ transformOrigin: "0 0" }}>
         <svg viewBox="0 0 17 24" className="desk-only h-[25px] w-[18px] drop-shadow-[0_1.5px_1.5px_rgb(0_0_0/0.35)]">
-          <path d="M1 1v17.2l4.1-3.9 2.7 6.5 3-1.3-2.7-6.3h5.700L1 1Z" fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M1 1v17.2l4.1-3.9 2.7 6.5 3-1.3-2.7-6.3h5.7L1 1Z" fill="#000" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
         <span className="desk-only absolute top-[22px] left-[13px] rounded-md bg-[#b04e27] px-1.5 text-[12px] leading-[18px] font-medium whitespace-nowrap text-white">
           Maya
@@ -274,88 +262,54 @@ function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
   );
 }
 
-/** Reaching for a control in a window, or focusing one, pauses the story. Using it hands the desktop to the visitor. */
-function Window({ player, className, children }: { player: ReturnType<typeof useStory>; className: string; children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  return (
-    <div
-      ref={box}
-      onPointerMove={(event) => {
-        if (!event.movementX && !event.movementY) return;
-        if ((event.target as Element).closest("button, textarea")) player.hold();
-        else if (!box.current?.contains(document.activeElement)) player.release();
-      }}
-      onPointerDown={player.hold}
-      onPointerLeave={() => {
-        if (!box.current?.contains(document.activeElement)) player.release();
-      }}
-      onFocus={player.hold}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) player.release();
-      }}
-      className={className}
-    >
-      {children}
-    </div>
-  );
-}
+const SAYS =
+  "An agent reviewed a pull request that deletes the customers table and answered: looks good. In Linea, Maya opens the run, changes that step’s prompt to flag anything that deletes data, and replays only that step. It now answers: do not merge.";
 
 /**
  * A computer screen and an iPhone, drawn at their real sizes and scaled to fit the page. On a small page the computer
  * goes away and the same console shows its own narrow layout in a phone.
  */
 export function Desktop() {
-  const root = useRef<HTMLDivElement>(null);
+  const desk = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLDivElement>(null);
-  const player = useStory(root, cursor, progress);
+  const drawCursor = useCursor(desk, cursor);
+  const { scene, root, paused, player } = useScene({ placement: "home_demo", length: STORY_MS, parts: PARTS, at: sceneAt, onFrame: drawCursor });
 
   return (
-    <div role="group" aria-label="Simulated example of a Linea run" className="flex flex-1 flex-col">
-      <div className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
-        <div ref={root} className="desk" data-ending={player.story.ending}>
+    <div ref={root} className="flex flex-1 flex-col">
+      <Demo says={SAYS} className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
+        <div ref={desk} className="desk" data-ending={scene.ending} data-paused={paused}>
           <Computer />
-          <span aria-hidden className="desk-cat">
+          <span className="desk-cat">
             <Image src={cat} alt="" fill sizes="160px" loading="eager" />
             <i className="scene-lid" style={{ left: "13.6%", top: "27.5%" }} />
             <i className="scene-lid" style={{ left: "66%", top: "27.5%" }} />
           </span>
           <div className="desk-screen">
-            <div className="desk-lens" data-on={player.story.lens}>
-              <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
-              <MenuBar />
-              <Window player={player} className="desk-window">
-                <BrowserBar />
-                <PhoneStatus />
-                <div className="desk-page">
-                  <Console player={player} />
-                </div>
-              </Window>
-              <CustomerChat story={player.story} />
-              <Dock />
+            <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
+            <MenuBar />
+            <div className="desk-window">
+              <BrowserBar run={RUNS.first} />
+              <PhoneStatus />
+              <div className="desk-page">
+                <Console view={scene.view} paused={paused} />
+              </div>
             </div>
-            <Notice shown={player.story.notice} />
+            <PullRequestWindow comment={scene.comment} answer={scene.answer} />
+            <Dock />
+            <Notice shown={scene.notice} />
           </div>
-          <Window player={player} className="desk-iphone desk-only">
-            <i aria-hidden className="desk-shade" />
-            <IPhone key={player.run} story={player.story} still={player.still} />
-          </Window>
+          <div className="desk-iphone desk-only">
+            <i className="desk-shade" />
+            <IPhone>
+              <Runs open={scene.phone === "run"} listed={scene.listed} tap={scene.tap} />
+            </IPhone>
+          </div>
           <Cursor ref={cursor} />
         </div>
-      </div>
+      </Demo>
       <div className="scene-shelf">
-        <Transport
-          label="the example"
-          parts={CHAPTERS}
-          part={player.yours ? null : player.chapter}
-          line={progress}
-          playing={!player.yours && !player.stopped}
-          still={player.still}
-          onPlay={player.toggle}
-          onPart={player.goTo}
-        >
-          <PromptHint player={player} />
-        </Transport>
+        <Player name="replay" {...player} />
       </div>
     </div>
   );
@@ -364,7 +318,7 @@ export function Desktop() {
 /** The top of a phone's screen, for the small layout. */
 function PhoneStatus() {
   return (
-    <div aria-hidden className="phone-only h-[50px] items-center justify-between bg-(--c-page,#fafafa) pr-7 pl-10 text-[15px] font-semibold text-black">
+    <div className="phone-only h-[50px] items-center justify-between bg-(--c-page,#fafafa) pr-7 pl-10 text-[15px] font-semibold text-black">
       5:42
       <span className="absolute left-1/2 h-[30px] w-[106px] -translate-x-1/2 rounded-full bg-black" />
       <span className="origin-right scale-[.86]">

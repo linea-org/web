@@ -1,0 +1,59 @@
+import { useCallback, useRef, type RefObject } from "react";
+import { PATHS } from "@/components/scene/story";
+
+type Point = { x: number; y: number };
+
+/** An element's point inside `root`, in the root's own pixels: the whole desktop is drawn scaled to fit the page. */
+function pointIn(root: HTMLElement, target: string, fx: number, fy: number): Point | null {
+  const element = root.querySelector<HTMLElement>(`[data-cursor="${target}"]`);
+  if (!element) return null;
+  const box = element.getBoundingClientRect();
+  const frame = root.getBoundingClientRect();
+  if (!box.width || !frame.width) return null;
+  const scale = frame.width / root.offsetWidth;
+  return { x: (box.left + box.width * fx - frame.left) / scale, y: (box.top + box.height * fy - frame.top) / scale };
+}
+
+/** Minimum-jerk: how a hand speeds up and settles. */
+const reach = (p: number) => p * p * p * (p * (p * 6 - 15) + 10);
+
+/** Draws Maya's pointer for any moment of the story, straight to the page. */
+export function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: RefObject<HTMLElement | null>) {
+  // A target can leave the page before the cursor moves on, so its last place is kept.
+  const places = useRef<(Point | null)[]>([]);
+
+  return useCallback(
+    (t: number, shown: boolean) => {
+      const root = rootRef.current;
+      const cursor = cursorRef.current;
+      if (!root || !cursor) return;
+
+      const path = root.offsetWidth > 1000 ? PATHS.wide : PATHS.narrow;
+      const visible = shown && t >= path.from && t < path.to;
+      cursor.style.opacity = visible ? "1" : "0";
+      if (!visible) return;
+
+      const index = path.moves.findLastIndex((move) => t >= move.from);
+      const place = (i: number) => {
+        const move = path.moves[i];
+        const point = pointIn(root, move.target, move.x, move.y);
+        if (point) places.current[i] = point;
+        return places.current[i] ?? { x: root.offsetWidth * 0.7, y: root.offsetHeight * 0.6 };
+      };
+      const move = path.moves[index];
+      const to = place(index);
+      const from = index > 0 ? place(index - 1) : to;
+      const p = move.to > move.from ? Math.min(1, (t - move.from) / (move.to - move.from)) : 1;
+      const eased = reach(p);
+      const bend = Math.sin(Math.PI * eased) * move.bow;
+      const x = from.x + (to.x - from.x) * eased - (to.y - from.y) * bend;
+      const y = from.y + (to.y - from.y) * eased + (to.x - from.x) * bend;
+      const click = path.clicks.find((at) => Math.abs(t - at) < 130);
+      const press = click === undefined ? 1 : 1 - 0.14 * (1 - Math.abs(t - click) / 130);
+
+      cursor.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      (cursor.firstElementChild as HTMLElement).style.transform = `scale(${press.toFixed(3)})`;
+    },
+    [rootRef, cursorRef],
+  );
+}

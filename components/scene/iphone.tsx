@@ -1,18 +1,13 @@
-"use client";
-
-import { useState, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/scene/icon";
-import { OTHER_RUNS, RUN, SUPPORT_RUN, type PhoneRun, type Story } from "@/components/scene/story";
+import { OTHER_RUNS, THIS_RUN, type PhoneRun } from "@/components/scene/story";
 
 /*
- * Linea's iPhone app at its real point sizes, from captures of the running app. It watches runs and settles approvals;
- * it cannot edit or replay a step, so it does neither here. Only its tab bar is glass, as in the app.
+ * A picture of Linea's iPhone app at its real point sizes, from captures of the running app. It watches runs and settles
+ * approvals; it cannot edit or replay a step, so it does neither here. Only its tab bar is glass, as in the app.
  */
 
 const INK = { Running: "#4f46e5", Paused: "#d97706", Failed: "#dc2626", Succeeded: "#16a34a" } as const;
-const FILTERS = ["All", "Running", "Failed", "Paused"] as const;
-type Filter = (typeof FILTERS)[number];
-
 const TABS = ["Executions", "Signals", "Approvals", "Workspaces"] as const;
 type Tab = (typeof TABS)[number];
 
@@ -47,20 +42,20 @@ export function StatusIcons() {
   );
 }
 
-function StatusBar() {
+export function StatusBar({ time, island = true }: { time: string; island?: boolean }) {
   return (
-    <div aria-hidden className="relative flex h-[62px] shrink-0 items-start justify-between pt-[21px] pr-[41px] pl-[62px] font-(family-name:--ios-system) text-[17px] leading-[22px] font-semibold">
-      5:42
-      <span className="absolute top-[14px] left-1/2 h-[37px] w-[122px] -translate-x-1/2 rounded-full bg-black" />
+    <div className="relative flex h-[62px] shrink-0 items-start justify-between pt-[21px] pr-[41px] pl-[62px] font-(family-name:--ios-system) text-[17px] leading-[22px] font-semibold">
+      {time}
+      {island ? <span className="absolute top-[14px] left-1/2 h-[37px] w-[122px] -translate-x-1/2 rounded-full bg-black" /> : null}
       <StatusIcons />
     </div>
   );
 }
 
-function Head({ title, children }: { title: string; children?: ReactNode }) {
+export function Head({ title }: { title: string }) {
   return (
     <div className="flex h-[52px] shrink-0 items-start gap-2.5 px-5 pt-2">
-      <span aria-hidden className="grid size-[34px] shrink-0 place-items-center rounded-[9.5px] bg-linear-135 from-[#818cf8] via-[#4f46e5] to-[#312e81] text-white">
+      <span className="grid size-[34px] shrink-0 place-items-center rounded-[9.5px] bg-linear-135 from-[#818cf8] via-[#4f46e5] to-[#312e81] text-white">
         <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
           <g transform="rotate(-18 14 14) translate(3.2 4) scale(.82)">
             <path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
@@ -68,78 +63,52 @@ function Head({ title, children }: { title: string; children?: ReactNode }) {
           <path d="M7.6 2.4v1.9M3.4 4.4l1.3 1.3M12 4.4l-1.1 1.2M2 8.4h2M2.4 12h3M1.6 15h4.4" />
         </svg>
       </span>
-      <h4 className="pt-[2px] text-[22px] leading-[29px] font-bold tracking-[-0.4px]">{title}</h4>
-      {children}
+      <p className="pt-[2px] text-[22px] leading-[29px] font-bold tracking-[-0.4px]">{title}</p>
     </div>
   );
 }
 
-function RunList({
-  story,
-  filter,
-  onFilter,
-  flow,
-  onFlow,
-  onOpen,
-  hidden,
-}: {
-  story: Story;
-  filter: Filter;
-  onFilter: (filter: Filter) => void;
-  flow: string | null;
-  onFlow: (flow: string | null) => void;
-  onOpen: (run: PhoneRun) => void;
-  hidden: boolean;
-}) {
-  const running: PhoneRun = { ...SUPPORT_RUN, status: "Running", duration: "Running…", cost: "$0.0000" };
-  const all = story.listed ? [running, ...OTHER_RUNS] : OTHER_RUNS;
-  const runs = all.filter((run) => (filter === "All" || run.status === filter) && (!flow || run.name === flow));
-  const names = all.map((run) => run.name).sort();
+/** The round button that goes back to the list. */
+export function Back() {
+  return (
+    <span className="grid size-10 shrink-0 place-items-center rounded-full border border-[#e5e5eb] bg-white">
+      <Icon name="back" className="size-[22px]" />
+    </span>
+  );
+}
+
+function RunList({ listed, tap }: { listed: boolean; tap: boolean }) {
+  const running: PhoneRun = { ...THIS_RUN, status: "Running", duration: "Running…", cost: "$0.0000" };
+  const runs = listed ? [running, ...OTHER_RUNS] : OTHER_RUNS;
+  const names = ["All workflows", ...runs.map((run) => run.name).sort()];
 
   return (
     <>
       <Head title="Executions" />
-      <div role="group" aria-label="Status" className="mx-5 flex h-11 shrink-0 gap-1 rounded-[22px] border border-[#e5e5eb] bg-white p-[3px]">
-        {FILTERS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={item === filter}
-            onClick={() => onFilter(item)}
-            className={`flex-1 rounded-[18px] text-[15px] ${item === filter ? "bg-[#f2f2f6] font-bold" : "text-[#62626c]"}`}
-          >
+      <div className="mx-5 flex h-11 shrink-0 gap-1 rounded-[22px] border border-[#e5e5eb] bg-white p-[3px] text-[15px]">
+        {["All", "Running", "Failed", "Paused"].map((item, i) => (
+          <span key={item} className={`grid flex-1 place-items-center rounded-[18px] ${i ? "text-[#62626c]" : "bg-[#f2f2f6] font-bold"}`}>
             {item}
-          </button>
+          </span>
         ))}
       </div>
       {/* The app clips the last points of these chips, so this does too. */}
-      <div className="mt-3 flex h-[33px] shrink-0 gap-2 overflow-x-auto overflow-y-hidden px-5 [scrollbar-width:none]">
-        {[null, ...names].map((name) => (
-          <button
-            key={name ?? "all"}
-            type="button"
-            aria-pressed={name === flow}
-            onClick={() => onFlow(name)}
-            className={`h-9 shrink-0 rounded-[18px] px-4 text-[13px] font-bold capitalize active:opacity-60 ${name === flow ? "bg-linear-120 from-[#5b52ee] to-[#4338ca] px-[17px]! text-white" : "border border-[#e5e5eb] bg-white"}`}
+      <div className="mt-3 flex h-[33px] shrink-0 gap-2 overflow-hidden px-5">
+        {names.map((name, i) => (
+          <span
+            key={name}
+            className={`flex h-9 shrink-0 items-center rounded-[18px] px-4 text-[13px] font-bold whitespace-nowrap capitalize ${i ? "border border-[#e5e5eb] bg-white" : "bg-linear-120 from-[#5b52ee] to-[#4338ca] px-[17px]! text-white"}`}
           >
-            {name ?? "All workflows"}
-          </button>
+            {name}
+          </span>
         ))}
       </div>
-      <div
-        role="group"
-        aria-label="Active runs"
-        tabIndex={hidden ? undefined : 0}
-        className="iphone-scroll mt-2.5 min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 pt-2.5 pb-[130px] [scrollbar-width:none]"
-      >
+      <div className="mt-2.5 min-h-0 flex-1 space-y-2.5 overflow-hidden px-5 pt-2.5">
         {runs.map((run) => (
-          <button
+          <div
             key={run.id}
-            type="button"
-            data-tapped={story.tap && run.name === RUN.name}
-            aria-label={`Open ${run.name}, ${run.status}`}
-            onClick={() => onOpen(run.name === RUN.name ? SUPPORT_RUN : run)}
-            className="iphone-card flex h-[68px] w-full items-center gap-3 rounded-[18px] border border-[#e5e5eb] bg-white px-[14px] text-left"
+            data-tapped={tap && run.name === THIS_RUN.name}
+            className="iphone-card flex h-[68px] items-center gap-3 rounded-[18px] border border-[#e5e5eb] bg-white px-[14px]"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#f2f2f6] text-base font-bold">{run.name[0]}</span>
             <span className="min-w-0 flex-1">
@@ -149,84 +118,49 @@ function RunList({
               </span>
             </span>
             <Badge status={run.status} />
-          </button>
+          </div>
         ))}
-        {runs.length ? null : <Empty title="No matching executions" text="Try another workflow or status filter." />}
       </div>
     </>
   );
 }
 
-function RunDetail({ run, onBack }: { run: PhoneRun; onBack: () => void }) {
+function RunDetail() {
   const stats = [
-    ["Duration", run.duration ?? "—"],
-    ["Cost", run.cost],
+    ["Duration", THIS_RUN.duration],
+    ["Cost", THIS_RUN.cost],
     ["Environment", "Production"],
   ];
   return (
     <>
       <div className="flex h-[58px] shrink-0 items-center gap-2.5 px-5 pt-2 pb-2.5">
-        <button type="button" aria-label="Back" onClick={onBack} className="grid size-10 shrink-0 place-items-center rounded-full border border-[#e5e5eb] bg-white active:opacity-60">
-          <Icon name="back" className="size-[22px]" />
-        </button>
-        <h4 className="text-[22px] leading-[29px] font-bold tracking-[-0.4px]">Execution</h4>
-        <Badge status={run.status} />
+        <Back />
+        <p className="text-[22px] leading-[29px] font-bold tracking-[-0.4px]">Execution</p>
+        <Badge status={THIS_RUN.status} />
       </div>
-      <p className="-mt-[2px] h-[28px] shrink-0 truncate px-5 font-(family-name:--ios-system) text-[11.2px] leading-[14px] text-[#62626c]">{run.id}</p>
-      <dl className="mx-5 flex h-[67px] shrink-0 rounded-[18px] border border-[#e5e5eb] bg-white">
+      <p className="-mt-[2px] h-[28px] shrink-0 truncate px-5 font-(family-name:--ios-system) text-[11.2px] leading-[14px] text-[#62626c]">{THIS_RUN.id}</p>
+      <div className="mx-5 flex h-[67px] shrink-0 rounded-[18px] border border-[#e5e5eb] bg-white">
         {stats.map(([label, value]) => (
           <div key={label} className="flex-1 p-[13.5px]">
-            <dt className="text-[11px] leading-[15px] text-[#62626c]">{label}</dt>
-            <dd className="mt-1 text-[15px] leading-5 font-bold">{value}</dd>
+            <p className="text-[11px] leading-[15px] text-[#62626c]">{label}</p>
+            <p className="mt-1 text-[15px] leading-5 font-bold">{value}</p>
           </div>
         ))}
-      </dl>
+      </div>
       <p className="mt-[22px] shrink-0 px-5 text-lg leading-6 font-bold">Steps</p>
-      <ol className="mt-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 pb-8 [scrollbar-width:none]">
-        {run.steps.map((step) => (
-          <li key={step.name} className="flex h-[77px] gap-3">
-            <i aria-hidden className="w-[3px] rounded-[2px] bg-[#4f46e5]" />
+      <div className="mt-3 min-h-0 flex-1 space-y-2.5 overflow-hidden px-5">
+        {THIS_RUN.steps.map((step) => (
+          <div key={step.name} className="flex h-[77px] gap-3">
+            <i className="w-[3px] rounded-[2px] bg-[#4f46e5]" />
             <span className="flex-1 rounded-[18px] border border-[#e5e5eb] bg-white p-4">
               <span className="flex items-center text-[15px] leading-5 font-bold">
                 {step.name}
-                <Badge status={step.status} />
+                <Badge status="Succeeded" />
               </span>
               <span className="mt-2 block text-xs leading-4 text-[#62626c]">{step.meta}</span>
             </span>
-          </li>
+          </div>
         ))}
-      </ol>
-    </>
-  );
-}
-
-function Empty({ title, text }: { title: string; text: string }) {
-  return (
-    <div className="flex flex-col items-center px-7 py-14 text-center">
-      <span className="mb-3.5 grid size-16 place-items-center rounded-full bg-[#f2f2f6] text-[#4f46e5]">
-        <Icon name="inbox" className="size-7" />
-      </span>
-      <p className="text-xl leading-[26px] font-bold">{title}</p>
-      <p className="mt-2.5 text-[15px] leading-5 text-[#62626c]">{text}</p>
-    </div>
-  );
-}
-
-function Workspaces() {
-  return (
-    <>
-      <Head title="Workspaces">
-        <span aria-hidden className="ml-auto grid h-10 place-items-center rounded-full border border-[#e5e5eb] px-4 text-[13px] font-bold">
-          Sign out
-        </span>
-      </Head>
-      <div className="mx-5 mt-3 flex h-[68px] items-center gap-3 rounded-[18px] border border-[#4f46e5] px-[14px]">
-        <span className="grid size-10 place-items-center rounded-full bg-[#f2f2f6] font-bold">A</span>
-        <span>
-          <span className="block text-base leading-[21px] font-bold">{RUN.workspace}</span>
-          <span className="mt-0.5 block text-sm leading-[18px] text-[#62626c]">acme</span>
-        </span>
-        <span className="ml-auto text-[13px] font-bold text-[#4f46e5]">Current</span>
       </div>
     </>
   );
@@ -256,102 +190,58 @@ const TAB_ICON: Record<Tab, (on: boolean) => ReactNode> = {
 };
 
 /** The native tab bar. Rows scroll behind it and show through, blurred. */
-function GlassTabs({ tab, onTab, inert }: { tab: Tab; onTab: (tab: Tab) => void; inert: boolean }) {
+export function GlassTabs({ tab }: { tab: Tab }) {
   return (
-    <div role="group" aria-label="App sections" inert={inert} className="iphone-glass absolute inset-x-5 bottom-[21px] h-[62px] rounded-[31px]">
-      <span aria-hidden className="iphone-pill" style={{ "--tab": TABS.indexOf(tab) } as CSSProperties} />
+    <div className="iphone-glass absolute inset-x-5 bottom-[21px] h-[62px] rounded-[31px]">
+      <span className="iphone-pill" style={{ "--tab": TABS.indexOf(tab) } as CSSProperties} />
       <div className="relative flex h-full px-3">
         {TABS.map((item) => (
-          <button
+          <span
             key={item}
-            type="button"
-            aria-pressed={item === tab}
-            onClick={() => onTab(item)}
             className={`flex flex-1 flex-col items-center pt-[11px] font-(family-name:--ios-system) text-[10px] leading-3 font-medium ${item === tab ? "text-[#4f46e5]" : ""}`}
           >
-            <svg aria-hidden viewBox="0 0 24 24" className="mb-[3px] size-[25px] overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <svg viewBox="0 0 24 24" className="mb-[3px] size-[25px] overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
               {TAB_ICON[item](item === tab)}
             </svg>
             {item}
-          </button>
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-/**
- * In the story the phone shows this run among the active ones, then opens it once it has ended. Any touch makes the
- * phone the visitor's, and leaves the desktop's story alone.
- */
-export function IPhone({ story, still }: { story: Story; still: boolean }) {
-  const [own, setOwn] = useState<{ open: PhoneRun | null } | null>(null);
-  const [tab, setTab] = useState<Tab>("Executions");
-  const [filter, setFilter] = useState<Filter>("All");
-  const [flow, setFlow] = useState<string | null>(null);
-  const open = own ? own.open : story.phone === "run" ? SUPPORT_RUN : null;
-  const [last, setLast] = useState<PhoneRun>(SUPPORT_RUN);
-  if (open && open !== last) setLast(open);
-
-  /** Whatever the visitor touches, the phone stays where they left it. */
-  const take = (next: PhoneRun | null = open) => setOwn({ open: next });
-
+/** The phone itself, around whatever its screen shows. */
+export function IPhone({ children }: { children: ReactNode }) {
   return (
-    <div role="group" aria-label="The same run in Linea’s iPhone app" data-still={still} className="iphone">
+    <div className="iphone">
       {[
         [158, 34],
         [226, 66],
         [308, 66],
       ].map(([top, height]) => (
-        <i key={top} aria-hidden className="iphone-key" style={{ top, height }} />
+        <i key={top} className="iphone-key" style={{ top, height }} />
       ))}
-      <i aria-hidden className="iphone-key" data-side="right" style={{ top: 258, height: 104 }} />
-      <i aria-hidden className="iphone-edge" />
-      <div className="iphone-screen">
-        <div className="iphone-view" data-under={open !== null} inert={open !== null}>
-          <StatusBar />
-          {tab === "Executions" ? (
-            <RunList
-              story={story}
-              filter={filter}
-              flow={flow}
-              hidden={open !== null}
-              onFilter={(next) => {
-                take();
-                setFilter(next);
-              }}
-              onFlow={(next) => {
-                take();
-                setFlow(next);
-              }}
-              onOpen={take}
-            />
-          ) : tab === "Workspaces" ? (
-            <Workspaces />
-          ) : (
-            <>
-              <Head title={tab} />
-              {tab === "Signals" ? (
-                <Empty title="No signals yet" text="Tracked problem patterns will appear as they are detected." />
-              ) : (
-                <Empty title="Nothing pending" text="Requests you are eligible to decide will appear here." />
-              )}
-            </>
-          )}
-          <GlassTabs
-            tab={tab}
-            inert={open !== null}
-            onTab={(next) => {
-              take();
-              setTab(next);
-            }}
-          />
-        </div>
-        <div className="iphone-view iphone-push" data-open={open !== null} inert={open === null}>
-          <StatusBar />
-          <RunDetail run={last} onBack={() => take(null)} />
-        </div>
-      </div>
+      <i className="iphone-key" data-side="right" style={{ top: 258, height: 104 }} />
+      <i className="iphone-edge" />
+      <div className="iphone-screen">{children}</div>
     </div>
+  );
+}
+
+/** The first screen's phone: this run among the active ones, then opened once it has ended. */
+export function Runs({ open, listed, tap }: { open: boolean; listed: boolean; tap: boolean }) {
+  return (
+    <>
+      <div className="iphone-view" data-under={open}>
+        <StatusBar time="5:42" />
+        <RunList listed={listed} tap={tap} />
+        <GlassTabs tab="Executions" />
+      </div>
+      <div className="iphone-view iphone-push" data-open={open}>
+        <StatusBar time="5:42" />
+        <RunDetail />
+      </div>
+    </>
   );
 }

@@ -368,9 +368,17 @@ body:has(.scene-light) {
   }
 }
 
+/* A demo is a picture that moves: the pointer, the wheel and a finger all reach the page behind it. */
+.scene-demo {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* ---------- The player under a scene ---------- */
 
-.scene-player-bar {
+.scene-player {
   position: relative;
   gap: 0.75rem;
   padding: 0.3125rem 1.25rem 0.3125rem 0.3125rem;
@@ -379,18 +387,35 @@ body:has(.scene-light) {
   box-shadow: 0 0 0 1px rgb(31 24 19 / 0.13);
 }
 
-/* No play button with reduced motion. */
-.scene-parts:first-child {
-  margin-left: 1rem;
-}
-
 .scene-player-note {
   margin-left: 0.5rem;
   font-size: 0.8125rem;
 }
 
+.scene-part {
+  color: var(--muted);
+}
+
+.scene-part[data-on="true"] {
+  color: var(--foreground);
+}
+
 .scene-part-line {
   border-radius: 1px;
+  background: rgb(31 24 19 / 0.18);
+}
+
+.scene-play {
+  transition: transform 140ms var(--ease-out);
+}
+
+.scene-play:active {
+  transform: scale(0.95);
+}
+
+.scene-play:focus-visible {
+  outline: 2px solid #a8401b;
+  outline-offset: 2px;
 }
 
 .scene-part:first-child > .scene-part-line {
@@ -401,18 +426,8 @@ body:has(.scene-light) {
   border-radius: 1px 3px 3px 1px;
 }
 
-.scene-part:focus-visible {
-  border-radius: 6px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .scene-part:hover > .scene-part-line {
-    background: rgb(31 24 19 / 0.34);
-  }
-}
-
 @media (max-width: 47.99rem) {
-  .scene-player-bar {
+  .scene-player {
     width: min(100vw - 2.5rem, 25rem);
     padding-right: 1.25rem;
   }
@@ -434,7 +449,7 @@ body:has(.scene-light) {
     width: 1px;
   }
 
-  .scene-part[aria-current] > .scene-part-name {
+  .scene-part[data-on="true"] > .scene-part-name {
     top: 0.375rem;
     left: 0;
     width: auto;
@@ -541,13 +556,32 @@ body:has(.scene-light) {
   }
 }
 
+/* A phone shows it at the top of the screen, and it comes down from there. */
+.desk-notice {
+  top: 60px;
+  right: 18px;
+  left: 18px;
+  background: rgb(250 246 240 / 0.97);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.18),
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 12px 32px -6px rgb(30 14 8 / 0.45);
+  transition:
+    transform 480ms var(--scene-ease-drawer),
+    opacity 200ms ease;
+}
+
+.desk-notice[data-in="false"] {
+  opacity: 0;
+  transform: translateY(calc(-100% - 20px));
+  transition:
+    transform 340ms var(--scene-ease-drawer),
+    opacity 200ms ease 140ms;
+}
+
 .desk-page {
   flex: 1;
   min-height: 0;
-}
-
-.desk-lens {
-  height: 100%;
 }
 
 /* The end of a loop: what the apps show fades out, and the next loop starts on clean screens. */
@@ -678,31 +712,6 @@ body:has(.scene-light) {
     box-shadow: none;
   }
 
-  /*
-   * The camera. It moves over what the screen shows, by a few per cent; the computer, the phone and the page stay put.
-   * Each move is one transition of one transform, so the browser draws the text at its final size and it stays sharp.
-   */
-  .desk-lens {
-    --to: 1;
-    position: absolute;
-    inset: 0;
-    transform: translate(calc((1 - var(--to)) * var(--at-x, 50%)), calc((1 - var(--to)) * var(--at-y, 50%))) scale(var(--to));
-    transform-origin: 0 0;
-    transition: transform 1100ms cubic-bezier(0.5, 0, 0.15, 1);
-  }
-
-  .desk-lens[data-on="chat"] {
-    --to: 1.06;
-    --at-x: 6%;
-    --at-y: 72%;
-  }
-
-  .desk-lens[data-on="step"] {
-    --to: 1.06;
-    --at-x: 84.5%;
-    --at-y: 46%;
-  }
-
   .desk-stand {
     position: absolute;
     top: 1122px;
@@ -754,22 +763,14 @@ body:has(.scene-light) {
 
   /* It slides in from the edge of the screen and back out to it. */
   .desk-notice {
-    background: rgb(250 246 240 / 0.93);
-    box-shadow:
-      0 0 0 0.5px rgb(0 0 0 / 0.18),
-      inset 0 0 0 1px rgb(255 255 255 / 0.5),
-      0 12px 32px -6px rgb(30 14 8 / 0.45);
-    transition:
-      transform 480ms var(--scene-ease-drawer),
-      opacity 200ms ease;
+    top: 42px;
+    right: 14px;
+    left: auto;
+    width: 372px;
   }
 
   .desk-notice[data-in="false"] {
-    opacity: 0;
     transform: translateX(calc(100% + 20px));
-    transition:
-      transform 340ms var(--scene-ease-drawer),
-      opacity 200ms ease 140ms;
   }
 
   .desk-iphone {
@@ -893,12 +894,6 @@ body:has(.scene-light) {
     visibility 0s 400ms;
 }
 
-.iphone :focus-visible {
-  outline: 3px solid #4f46e5;
-  outline-offset: 1px;
-}
-
-.iphone-card:active,
 .iphone-card[data-tapped="true"] {
   opacity: 0.6;
 }
@@ -916,13 +911,6 @@ body:has(.scene-light) {
     inset 7px 0 10px -6px rgb(0 0 0 / 0.07),
     inset -7px 0 10px -6px rgb(0 0 0 / 0.07),
     0 8px 26px rgb(0 0 0 / 0.1);
-  transition: transform 320ms var(--ease-out);
-}
-
-/* Pressing the bar makes it swell a little under the finger. */
-.iphone-glass:active {
-  transform: scale(1.025);
-  transition-duration: 140ms;
 }
 
 .iphone-pill {
@@ -934,13 +922,6 @@ body:has(.scene-light) {
   border-radius: 27px;
   background: rgb(20 20 28 / 0.09);
   transform: translateX(calc(var(--tab) * 84.5px));
-  transition:
-    transform 420ms cubic-bezier(0.3, 1.25, 0.45, 1),
-    scale 200ms var(--ease-out);
-}
-
-.iphone-glass:active .iphone-pill {
-  scale: 1.06;
 }
 
 /* Solid wherever glass is not wanted or cannot be drawn. */
@@ -987,40 +968,6 @@ body:has(.scene-light) {
   --color-black: #000;
 }
 
-.console :focus-visible {
-  outline: 2px solid var(--c-primary);
-  outline-offset: 2px;
-}
-
-.console [data-step-title]:focus-visible {
-  outline: none;
-}
-
-.console .console-field:focus {
-  border-color: var(--c-primary);
-  outline: none;
-}
-
-.console-row:focus-visible {
-  outline-offset: -2px;
-}
-
-/* The console's card on a step: it waits for the pointer to rest. */
-.console-card {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .console-line:hover .console-card {
-    visibility: visible;
-    opacity: 1;
-    transition-delay: 500ms;
-  }
-}
-
 .console-press {
   transition:
     transform 140ms var(--ease-out),
@@ -1028,20 +975,8 @@ body:has(.scene-light) {
     opacity 150ms var(--ease-out);
 }
 
-.console-press:not(:disabled):active,
 .console-press[data-pressed="true"] {
   transform: scale(0.96);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .console-row:hover:not([aria-current="true"]),
-  .console-quiet:not(:disabled):hover {
-    background-color: var(--c-muted, #f4f4f5);
-  }
-
-  .console-primary:hover {
-    background-color: color-mix(in oklab, var(--c-primary) 88%, var(--c-fg));
-  }
 }
 
 /* A step's bar: it draws while the step runs, and holds still when the story is paused. */
@@ -1049,13 +984,13 @@ body:has(.scene-light) {
   transform-origin: left;
 }
 
-.console-row[data-state="running"] .console-bar,
-rect.console-bar {
+.console-bar[data-drawing="true"] {
   animation: console-draw var(--draw) linear both;
 }
 
-.console[data-paused="true"] .console-bar,
-.console[data-paused="true"] .console-dot {
+[data-paused="true"] .console-bar,
+[data-paused="true"] .console-dot,
+[data-paused="true"] .console-caret {
   animation-play-state: paused;
 }
 
@@ -1185,7 +1120,6 @@ rect.console-bar {
 @media (prefers-reduced-motion: reduce) {
   .console-sheet,
   .console-sheet[data-open="false"],
-  .console-chat,
   .console-in,
   .console-in[data-in="false"] {
     transition: opacity 160ms ease;
@@ -1198,19 +1132,6 @@ rect.console-bar {
     animation: none !important;
   }
 
-  .console-press:not(:disabled):active,
-  .iphone-glass:active {
-    transform: none;
-  }
-
-  .desk-lens {
-    transition: none;
-  }
-
-  .desk-lens[data-on] {
-    --to: 1;
-  }
-
   .desk-notice,
   .desk-notice[data-in="false"] {
     transform: none;
@@ -1218,8 +1139,7 @@ rect.console-bar {
   }
 
   .iphone-view,
-  .iphone-push[data-open="false"],
-  .iphone-pill {
+  .iphone-push[data-open="false"] {
     transition: none;
   }
 }
