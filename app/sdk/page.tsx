@@ -174,7 +174,6 @@ export default function SdkPage() {
         <Faq
           items={faqsFor("Do I have to use the visual builder?", "What is Linea?")}
           title="Questions about this page."
-          align="center"
         />
       </main>
     </SiteChrome>

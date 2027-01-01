@@ -1,12 +1,7 @@
-import Link from "next/link";
 import { PostCards } from "@/components/blog/post-cards";
 import { Band } from "@/components/landing/frame";
-import {
-  Container,
-  HEADING_GAP,
-  SECTION_PB,
-  SECTION_PT,
-} from "@/components/landing/ui";
+import { HOME_GROUP_Y } from "@/components/landing/home-card";
+import { ArrowLink, HOME_H2 } from "@/components/landing/section";
 import { listPosts } from "@/lib/blog";
 
 export async function Blog() {
@@ -14,34 +9,15 @@ export async function Blog() {
 
   return (
     <Band rule={false} className="lp-defer">
-      <section id="blog">
-        <Container
-          className={`flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between ${SECTION_PT}`}
-        >
-          <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
-            From the Linea team
-          </h2>
-          <Link
-            href="/blog"
-            className="lp-btn lp-btn-secondary inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/20 px-3 text-sm font-medium tracking-tight"
-          >
+      <section id="blog" className={HOME_GROUP_Y}>
+        {/* Heading and link sit on the two outer edges of the cards below. */}
+        <div className="flex items-end justify-between gap-4">
+          <h2 className={HOME_H2}>From the Linea team</h2>
+          <ArrowLink href="/blog" className="-mr-3 -mb-1 shrink-0 text-base!">
             View Blog
-            <svg
-              aria-hidden
-              viewBox="0 0 16 16"
-              className="size-3.5 shrink-0 text-muted"
-            >
-              <path
-                d="M5.7 3.2 10.3 8l-4.6 4.8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.25"
-                strokeLinecap="square"
-              />
-            </svg>
-          </Link>
-        </Container>
-        <div className={`px-5 sm:px-8 ${HEADING_GAP} ${SECTION_PB}`}>
+          </ArrowLink>
+        </div>
+        <div className="mt-5">
           <PostCards posts={posts} compact />
         </div>
       </section>

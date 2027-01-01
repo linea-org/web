@@ -122,7 +122,6 @@ export default function ArchitecturePage() {
         <Faq
           items={faqsFor("How is this different from LangGraph?", "What is Linea?")}
           title="Questions about this page."
-          align="center"
         />
       </main>
     </SiteChrome>

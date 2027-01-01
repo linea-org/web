@@ -1,8 +1,9 @@
 import { Blog } from "@/components/landing/blog";
 import { Close } from "@/components/landing/close";
-import { Faq } from "@/components/landing/faq";
+import { FaqCard } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
+import { HOME_GROUP_Y } from "@/components/landing/home-card";
 import { Proof } from "@/components/landing/proof";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,9 +25,11 @@ export default function Home() {
         <div data-cta-placement="blog">
           <Blog />
         </div>
-        <Faq />
-        <div data-cta-placement="closing">
-          <Close />
+        <div className={`grid gap-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] ${HOME_GROUP_Y}`}>
+          <FaqCard />
+          <div data-cta-placement="closing">
+            <Close />
+          </div>
         </div>
       </main>
     </SiteChrome>

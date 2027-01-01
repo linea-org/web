@@ -155,7 +155,6 @@ export default function AboutPage() {
         <Faq
           items={faqsFor("Is Linea the same as Consensys Linea?", "What is Linea?", "Is this a workflow-automation tool?")}
           title="Questions about this page."
-          align="center"
         />
       </main>
     </SiteChrome>

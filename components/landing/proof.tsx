@@ -1,8 +1,8 @@
-import { FramedShot } from "@/components/landing/framed-shot";
 import { Band } from "@/components/landing/frame";
-import { FullBleed } from "@/components/landing/full-bleed";
-import { ArrowLink } from "@/components/landing/section";
-import { HEADING_GAP, SECTION_Y, SWIPE_ITEM, SWIPE_ROW } from "@/components/landing/ui";
+import { CardText, HOME_CARD, HOME_GROUP_Y } from "@/components/landing/home-card";
+import { ArrowLink, FLUSH_LINK } from "@/components/landing/section";
+import { SWIPE_ITEM, SWIPE_ROW } from "@/components/landing/ui";
+import { PlatformShot } from "@/components/media/platform-shot";
 import { AUDIENCE, type AudienceIcon } from "@/lib/audience";
 import { SHOTS } from "@/lib/shots";
 
@@ -79,33 +79,36 @@ export function AudienceCards() {
 
 export function Proof() {
   return (
-    <Band rule={false}>
-      {/* No hard band: the lift fades in from the black page and back out, instead of a flat
-          fill with a hairline at each end. */}
-      <FullBleed backdrop="bg-[linear-gradient(180deg,transparent_0,#0b0b0b_12rem,#0b0b0b_calc(100%-12rem),transparent_100%)]">
-        <section id="audience" className={`px-5 sm:px-8 ${SECTION_Y}`}>
-          <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-4xl leading-[1.05] font-medium tracking-[-0.04em] sm:text-5xl">
-              Built for the people
-              <br />
-              who operate the run.
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted">
-              You write the agent. We run it and keep the records.
-            </p>
-            <div className="mt-3">
-              <ArrowLink href="/audience">Who it is for</ArrowLink>
+    <Band rule={false} className="lp-defer">
+      <section id="audience" className={`${HOME_GROUP_Y} pt-0! sm:pt-0!`}>
+        {/* Text on the left, the builder running off the right and bottom edges. */}
+        <div className={`lp-reveal overflow-hidden ${HOME_CARD} lg:grid lg:h-[20rem] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10`}>
+          <CardText
+            title="Built for the people who operate the run."
+            lead={
+              <>
+                You write the agent. <span className="block">We run it and keep the records.</span>
+              </>
+            }
+          >
+            <ArrowLink href="/audience" className={`mt-1 ${FLUSH_LINK}`}>
+              Who it is for
+            </ArrowLink>
+          </CardText>
+          {/* Zoomed onto the graph: the whole canvas would be too small to read here. */}
+          <div className="relative mt-5 -mr-5 -mb-5 aspect-[4/3] overflow-hidden rounded-tl-[12px] border-t border-l border-white/15 sm:-mr-8 sm:-mb-8 sm:aspect-[2/1] lg:mt-0 lg:aspect-auto [&_img]:origin-[50%_38%] [&_img]:scale-[1.9] sm:[&_img]:scale-[1.7] lg:[&_img]:origin-[50%_57%]">
+            <div className="absolute inset-0">
+              <PlatformShot
+                src={SHOTS.builder}
+                alt="The Linea builder with a refund workflow: a memory read, an approval, and a branch on the decision"
+                sizes="(min-width: 64rem) 64rem, (min-width: 40rem) 135vw, 200vw"
+                fill
+                fit="cover"
+              />
             </div>
           </div>
-
-          <FramedShot
-            src={SHOTS.builder}
-            alt="The Linea builder with a refund workflow: a memory read, an approval, and a branch on the decision"
-            sizes="(min-width: 80rem) 80rem, 100vw"
-            className={HEADING_GAP}
-          />
-        </section>
-      </FullBleed>
+        </div>
+      </section>
     </Band>
   );
 }

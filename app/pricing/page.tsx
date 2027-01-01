@@ -80,7 +80,7 @@ export default function PricingPage() {
           </Button>
         </div>
       </SparseMain>
-      <Faq items={PRICING_FAQ} title="Pricing, answered." align="center" />
+      <Faq items={PRICING_FAQ} title="Pricing, answered." />
       <Section id="next" gaLocation="pricing_next" className="pt-0!">
         <SectionHeading
           eyebrow="Where to go next"

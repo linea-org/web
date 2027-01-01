@@ -80,7 +80,6 @@ export default function AudiencePage() {
         <Faq
           items={faqsFor("How is this different from n8n or Zapier?", "How is this different from LangGraph?", "Is this a workflow-automation tool?")}
           title="Questions about this page."
-          align="center"
         />
       </main>
     </SiteChrome>

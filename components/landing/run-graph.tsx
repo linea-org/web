@@ -160,11 +160,11 @@ function Graph({
 
 /**
  * A support-agent run mid-flight: checkpointed steps, one retry, and a pending approval.
- * Fills its container: left to right from `md`, top to bottom on phones.
+ * Fills its container: left to right from `md`, top to bottom on phones or with `stack`.
  */
-export function RunGraph({ className = "" }: { className?: string }) {
+export function RunGraph({ stack = false }: { stack?: boolean }) {
   return (
-    <div aria-hidden className={`lp-run-graph ${GLASS_INNER} bg-[#0a0a0a] ${className}`}>
+    <div aria-hidden className={`lp-run-graph ${GLASS_INNER} bg-[#0a0a0a]`}>
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs">
         <span className="flex items-center gap-2 font-medium text-foreground">
           <span className="relative flex size-2">
@@ -181,16 +181,18 @@ export function RunGraph({ className = "" }: { className?: string }) {
         nodes={NODES}
         edges={EDGES}
         pulses={PULSES}
-        className="block md:hidden"
+        className={stack ? "block" : "block md:hidden"}
       />
-      <Graph
-        id="run-graph-pulse-wide"
-        viewBox="0 0 900 200"
-        nodes={WIDE_NODES}
-        edges={WIDE_EDGES}
-        pulses={WIDE_PULSES}
-        className="hidden md:block"
-      />
+      {stack ? null : (
+        <Graph
+          id="run-graph-pulse-wide"
+          viewBox="0 0 900 200"
+          nodes={WIDE_NODES}
+          edges={WIDE_EDGES}
+          pulses={WIDE_PULSES}
+          className="hidden md:block"
+        />
+      )}
     </div>
   );
 }

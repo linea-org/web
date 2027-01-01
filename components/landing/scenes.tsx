@@ -26,7 +26,7 @@ export function MemoryNotes({ stack = false }: { stack?: boolean }) {
       className={`${GLASS_INNER} grid gap-3 bg-[#0a0a0a] p-3 sm:p-4 ${stack ? "" : "md:grid-cols-3"}`}
     >
       {NOTES.map((note) => (
-        <div key={note.label} className={`lp-surface rounded-[10px] px-5 py-4 ${stack ? "" : "md:py-6"} ${note.tone}`}>
+        <div key={note.label} className={`lp-surface rounded-[10px] px-5 py-4 ${stack ? "flex flex-col justify-center" : "md:py-6"} ${note.tone}`}>
           <p className="text-sm font-medium tracking-tight text-muted">{note.label}</p>
           <p className={`mt-1 text-lg leading-6 font-medium tracking-tight text-balance ${stack ? "" : "md:mt-10"}`}>
             {note.copy}

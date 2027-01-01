@@ -344,7 +344,6 @@ export async function ProductPage({ product }: { product: Product }) {
         <Faq
           items={faqsFor(...QUESTIONS[product.slug])}
           title="Questions about this page."
-          align="center"
         />
         <Next product={product} />
       </main>

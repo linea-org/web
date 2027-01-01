@@ -35,7 +35,7 @@ export function PostCards({
             </div>
           </div>
           <div className="flex flex-1 flex-col px-4 pt-3 pb-4 sm:px-5">
-            <h3 className="text-base font-medium tracking-tight">{post.title}</h3>
+            <h3 className="text-base font-medium tracking-tight text-balance">{post.title}</h3>
             {compact ? null : (
               <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">{post.excerpt}</p>
             )}

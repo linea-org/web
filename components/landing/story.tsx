@@ -50,11 +50,11 @@ function HomeStory() {
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-x-8">
             <div className="lg:col-span-7">
               <h2 className={HOME_H2}>What we learn from every run.</h2>
-              <p className="mt-4 max-w-md text-lg leading-7 text-pretty text-[#1c1917]/80">
+              <p className="mt-4 max-w-md text-lg leading-7 text-balance text-[#1c1917]/80">
                 New releases and field notes on running agents in production.
               </p>
             </div>
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 [&>div]:mx-0">
               <NewsletterForm />
             </div>
           </div>
