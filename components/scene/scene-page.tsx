@@ -1,9 +1,11 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/landing/button";
-import { SiteHeader } from "@/components/landing/site-header";
+import { Search } from "@/components/landing/search";
 import { Desktop } from "@/components/scene/desktop";
+import { SceneHeader } from "@/components/scene/scene-header";
 import { PLATFORM_URL } from "@/lib/docs";
+import { getSearchEntries } from "@/lib/search-entries";
 import canyon from "@/public/linea/scene/canyon-day.webp";
 import "./scene.css";
 
@@ -11,15 +13,12 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /**
  * The first screen: words on plain paper, which melts into a painted canyon. A computer with Linea running on it stands
- * there on a shelf of rock. The one button is the waitlist,
- * because the console below already plays the demo and has its own Replay button.
+ * there on a shelf of rock. The one button is the waitlist, because the console below already plays the demo and has its own Replay button.
  */
-export function ScenePage() {
+export async function ScenePage() {
   return (
     <div id="top" className="scene scene-light relative isolate flex min-h-dvh flex-col overflow-clip">
-      <div className="sticky top-0 z-40 mx-auto w-full max-w-[80rem]">
-        <SiteHeader />
-      </div>
+      <SceneHeader search={<Search entries={await getSearchEntries()} />} />
       <main className="relative flex flex-1 flex-col">
         <div className="scene-words px-5 text-center sm:px-8">
           <p className="scene-rise scene-eyebrow text-sm leading-5 font-medium tracking-tight" style={order(0)}>
@@ -36,7 +35,7 @@ export function ScenePage() {
           >
             Linea runs your agent, saves every step, and lets you rerun just the one that went wrong.
           </p>
-          <div className="scene-rise scene-button flex justify-center" style={order(3)}>
+          <div data-main-cta className="scene-rise scene-button flex justify-center" style={order(3)}>
             <Button href={PLATFORM_URL} externalIcon={false} className="h-10! px-4!">
               Join the waitlist
             </Button>

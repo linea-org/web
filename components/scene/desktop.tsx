@@ -41,11 +41,23 @@ function MenuBar() {
   );
 }
 
+const LIGHTS = [
+  { fill: "#ff5f57", ink: "#7d0f0a", mark: <path d="M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2" /> },
+  { fill: "#febc2e", ink: "#855000", mark: <path d="M3.1 6h5.8" /> },
+  { fill: "#28c840", ink: "#05560f", mark: <path d="M3.5 7.3V3.5h3.8zM8.5 4.7v3.8H4.7z" fill="currentColor" stroke="none" /> },
+];
+
+/** The window buttons. Dots until the pointer is over the group, then all three show their mark. They do nothing. */
 function Lights() {
   return (
-    <span className="flex gap-2">
-      {["#ff5f57", "#febc2e", "#28c840"].map((colour) => (
-        <i key={colour} className="size-3 rounded-full shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.14)]" style={{ background: colour }} />
+    <span aria-hidden className="group/lights flex cursor-default gap-2">
+      {LIGHTS.map(({ fill, ink, mark }) => (
+        <svg key={fill} viewBox="0 0 12 12" className="size-3" style={{ color: ink }}>
+          <circle cx="6" cy="6" r="5.75" fill={fill} stroke="#000" strokeOpacity=".14" strokeWidth=".5" />
+          <g fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" className="opacity-0 group-hover/lights:opacity-100">
+            {mark}
+          </g>
+        </svg>
       ))}
     </span>
   );
@@ -113,6 +125,49 @@ function Dock() {
         <Icon name="trash" className="size-6" />
       </span>
     </div>
+  );
+}
+
+/** What the screen is part of. Drawn from the outside in; the light comes from behind and to the left. */
+function Computer() {
+  return (
+    <span aria-hidden className="desk-only">
+      <i className="desk-shade" />
+      <svg viewBox="0 0 1766 170" className="desk-stand">
+        <defs>
+          <filter id="stand-blur" x="-10%" y="-200%" width="120%" height="500%">
+            <feGaussianBlur stdDeviation="5" />
+          </filter>
+          <linearGradient id="stand-neck" x1="0" x2="1">
+            <stop offset="0" stopColor="#f4e8d9" />
+            <stop offset=".025" stopColor="#cfc8c3" />
+            <stop offset=".45" stopColor="#bcb6b3" />
+            <stop offset="1" stopColor="#8e888a" />
+          </linearGradient>
+          <linearGradient id="stand-shade" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor="#1f1819" stopOpacity=".78" />
+            <stop offset=".4" stopColor="#2c2223" stopOpacity=".34" />
+            <stop offset="1" stopColor="#2c2223" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="stand-foot" x1="0" x2="1" y1="0" y2=".25">
+            <stop offset="0" stopColor="#fbf0e2" />
+            <stop offset=".5" stopColor="#d9d2cc" />
+            <stop offset="1" stopColor="#aaa3a3" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="898" cy="156" rx="238" ry="8" fill="#3a1d1c" opacity=".7" filter="url(#stand-blur)" />
+        <path d="M688 104h390l26 46H662z" fill="url(#stand-foot)" />
+        <path d="M694 104h378l6 12H688z" fill="#463838" opacity=".3" />
+        <path d="M694 0h378v107H694z" fill="url(#stand-neck)" />
+        <path d="M694 0h378v107H694z" fill="url(#stand-shade)" />
+        <path d="M662 150h442v3a5 5 0 0 1-5 5H667a5 5 0 0 1-5-5z" fill="#77706f" />
+        <path d="M662 150.5h442" stroke="#fffaf0" strokeWidth="1.5" opacity=".85" />
+      </svg>
+      <i className="desk-metal" />
+      <i className="desk-glass" />
+      <i className="desk-shine" />
+      <i className="desk-camera" />
+    </span>
   );
 }
 
@@ -268,7 +323,7 @@ export function Desktop() {
     <div role="group" aria-label="Simulated example of a Linea run" className="flex flex-1 flex-col">
       <div className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
         <div ref={root} className="desk">
-          <i aria-hidden className="desk-shadow desk-only" />
+          <Computer />
           <span aria-hidden className="desk-cat">
             <Image src={cat} alt="" fill sizes="160px" loading="eager" />
             <i className="scene-lid" style={{ left: "13.6%", top: "27.5%" }} />
@@ -288,7 +343,7 @@ export function Desktop() {
             <Dock />
           </div>
           <Window player={player} className="desk-iphone desk-only">
-            <i aria-hidden className="desk-shadow" />
+            <i aria-hidden className="desk-shade" />
             <IPhone key={player.run} story={player.story} still={player.still} />
           </Window>
           <Cursor ref={cursor} />

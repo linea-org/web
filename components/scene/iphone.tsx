@@ -298,6 +298,15 @@ export function IPhone({ story, still }: { story: Story; still: boolean }) {
 
   return (
     <div role="group" aria-label="The same run in Linea’s iPhone app" data-still={still} className="iphone">
+      {[
+        [158, 34],
+        [226, 66],
+        [308, 66],
+      ].map(([top, height]) => (
+        <i key={top} aria-hidden className="iphone-key" style={{ top, height }} />
+      ))}
+      <i aria-hidden className="iphone-key" data-side="right" style={{ top: 258, height: 104 }} />
+      <i aria-hidden className="iphone-edge" />
       <div className="iphone-screen">
         <div className="iphone-view" data-under={open !== null} inert={open !== null}>
           <StatusBar />

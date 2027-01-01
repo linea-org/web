@@ -49,34 +49,253 @@ body:has(.scene-light) {
   box-shadow: 0 32px 64px -16px rgb(64 38 20 / 0.35);
 }
 
-.scene-light .lp-header-band:has(.lp-menu[open])::after {
-  background: #f6efe2;
+/* ---------- The header: nothing at the top of the page, a bar with its own surface once it scrolls. ---------- */
+
+.scene-top {
+  height: 4.5rem;
+  padding: 0.625rem 0.75rem 0;
 }
 
-/* The window already has the page's second action, and the button below the sentence is this one. */
-.scene [data-cta-placement="header"] .lp-btn-primary:not(.lp-menu *) {
+.scene-bar {
+  --cta: 8.25rem;
+  height: 3.25rem;
+  max-width: 74rem;
+  padding-inline: 0.5rem;
+  transition: transform 220ms var(--ease-out);
+}
+
+/* The surface is a layer that fades in, so the bar itself never changes size. */
+.scene-bar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 14px;
+  background: rgb(252 248 240 / 0.94);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgb(31 24 19 / 0.09),
+    0 1px 2px rgb(64 38 20 / 0.08),
+    0 12px 28px -14px rgb(64 38 20 / 0.34);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.scene-bar[data-scrolled="true"] {
+  transform: translateY(-2px);
+}
+
+.scene-bar[data-scrolled="true"]::before {
+  opacity: 1;
+}
+
+/* Quiet controls: no box until they are pointed at. */
+.scene-quiet,
+.scene-tools > button {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.scene-light .scene-tools > button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: transparent;
+  background: none;
+  color: var(--scene-sentence);
+}
+
+.scene-tools > button::before {
   display: none;
 }
 
-/* The header's backdrop fades in with the scroll for everyone: it is a tint, not a movement. */
-@supports (animation-timeline: scroll()) {
-  .scene .lp-header-band::before {
-    /* Clear on a screen tall enough not to scroll, too. */
-    opacity: 0;
-    animation: scene-backdrop both linear;
-    animation-timeline: scroll(root);
-    animation-range: 0 96px;
+.scene-tools > button > svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene-quiet:hover,
+  .scene-light .scene-tools > button:hover {
+    background-color: rgb(31 24 19 / 0.065);
+    color: var(--foreground);
+  }
+}
+
+.scene-quiet:active,
+.scene-quiet[aria-expanded="true"],
+.scene-light .scene-tools > button:active {
+  background-color: rgb(31 24 19 / 0.065);
+  color: var(--foreground);
+}
+
+.scene-bar :focus-visible:not(input) {
+  outline: 2px solid #a8401b;
+  outline-offset: 2px;
+}
+
+/* The button's place is always kept. Until it is needed the icons stand in it, and move over by transform. */
+.scene-cta {
+  display: flex;
+  width: var(--cta);
+  justify-content: flex-end;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms var(--ease-out),
+    visibility 0s 160ms;
+}
+
+.scene-tools {
+  transform: translateX(var(--cta));
+  transition: transform 260ms var(--ease-out);
+}
+
+.scene-bar[data-cta="true"] .scene-cta {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.scene-bar[data-cta="true"] .scene-tools {
+  transform: none;
+}
+
+/* The narrowest phones have no room for it. The button is in the menu there. */
+@media (max-width: 22rem) {
+  .scene-bar {
+    --cta: 0rem;
+  }
+
+  .scene-cta {
+    display: none;
+  }
+}
+
+.scene-chevron {
+  transition: transform 180ms var(--ease-out);
+}
+
+.scene-sheet {
+  border: 1px solid rgb(31 24 19 / 0.1);
+  background: #fdfaf3;
+  box-shadow:
+    0 2px 4px rgb(64 38 20 / 0.06),
+    0 24px 48px -16px rgb(64 38 20 / 0.34);
+}
+
+.scene-chip {
+  border: 1px solid rgb(31 24 19 / 0.1);
+  background: #f6efe2;
+  color: #7a3a1f;
+}
+
+.scene-feature {
+  background: #f3e6d0;
+  transition: background-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene-feature:hover {
+    background: #eedcc0;
+  }
+}
+
+.scene-drop {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 110ms ease,
+    transform 110ms ease,
+    visibility 0s 110ms;
+}
+
+.scene-drop[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 150ms ease,
+    transform 200ms var(--ease-out);
+}
+
+.scene-drop-phone {
+  transform: translateY(-6px);
+}
+
+.scene-drop-phone[data-open="true"] {
+  transform: none;
+}
+
+.scene-veil {
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  background: rgb(60 36 22 / 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.scene-veil[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scene-burger path {
+  transform-origin: 50% 50%;
+  transition: transform 200ms var(--ease-out);
+}
+
+.scene-burger[data-open="true"] path:first-child {
+  transform: translateY(3px) rotate(45deg);
+}
+
+.scene-burger[data-open="true"] path:last-child {
+  transform: translateY(-3px) rotate(-45deg);
+}
+
+@media (min-width: 64rem) {
+  .scene-top {
+    height: 5rem;
+    padding-top: 0.875rem;
+  }
+
+  .scene-bar {
+    padding-inline: 0.875rem;
+  }
+
+  .scene-bar[data-scrolled="true"] {
+    transform: translateY(-6px);
+  }
+
+  .scene-light .scene-tools > button {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .scene-bar::before {
+    background: #fcf8f0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
 /* The words keep a fixed share of the first screen, so the trace below is always in it. */
 .scene-words {
   --gap: clamp(0.75rem, 2svh, 1.25rem);
-  padding-top: clamp(0.25rem, 1.8svh, 1.5rem);
+  padding-top: clamp(1.25rem, 4.2svh, 4rem);
 }
 
 .scene-eyebrow {
-  margin-bottom: clamp(0.25rem, 0.9svh, 0.5rem);
+  margin-bottom: clamp(0.5rem, 1.5svh, 1rem);
 }
 
 .scene-words h1 {
@@ -204,11 +423,15 @@ body:has(.scene-light) {
   inset: 0;
   isolation: isolate;
   border-radius: 58px 58px 0 0;
-  background: #0b0b0d;
-  padding: 12px 12px 0;
+  border: 4px solid transparent;
+  border-bottom: 0;
+  background:
+    linear-gradient(#08080a, #08080a) padding-box,
+    linear-gradient(112deg, #fbeedd, #b9b1ab 12%, #8d8788 45%, #a49d9b 70%, #5c5659) border-box;
+  padding: 8px 8px 0;
   box-shadow:
-    inset 0 0 0 2px #55545a,
-    inset 0 0 0 4px #17171a,
+    inset 0 0 0 1px #2a2a2e,
+    0 0 0 0.75px rgb(52 42 42 / 0.8),
     0 30px 60px -18px rgb(70 38 18 / 0.45),
     0 8px 20px -6px rgb(70 38 18 / 0.25);
 }
@@ -253,50 +476,130 @@ body:has(.scene-light) {
   .desk-fit {
     z-index: 1;
     width: min(100vw - 6rem, 90rem, 90svh + 27.5rem);
-    aspect-ratio: 1752 / 896;
+    aspect-ratio: 1766 / var(--computer);
+    --computer: 1072;
   }
 
   .desk {
-    width: 1752px;
-    height: 896px;
-    transform: scale(tan(atan2(var(--desk-room), 1752px)));
+    width: 1766px;
+    height: calc(var(--computer) * 1px);
+    transform: scale(tan(atan2(var(--desk-room), 1766px)));
   }
 
   .phone-only {
     display: none;
   }
 
-  .desk-screen {
-    overflow: hidden;
-    border: 12px solid #141215;
-    border-radius: 26px;
-    background: #d9a273;
-    padding: 0;
-    box-shadow:
-      0 0 0 1.5px #5d565a,
-      0 2px 4px rgb(70 38 18 / 0.2),
-      inset 2px 2px 0 -1px rgb(255 214 170 / 0.3),
-      18px 8px 40px -12px rgb(70 38 30 / 0.45);
-  }
-
-  /* The sun is behind and to the left, so shadows fall to the front and right on the rock. */
-  .desk-shadow {
+  /*
+   * The computer, lit by the painting's sun: behind and to the left. A strip of the top face shows, then the rim, a
+   * black border under the glass, and the screen.
+   */
+  .desk-metal {
     position: absolute;
-    top: calc(100% - 10px);
-    right: -34px;
-    left: 26px;
-    height: 74px;
-    transform: skewX(38deg);
-    transform-origin: 0 0;
-    background: linear-gradient(rgb(84 42 40 / 0.62), rgb(84 42 40 / 0.2) 55%, transparent);
-    filter: blur(5px);
+    inset: 7px 0 auto;
+    height: 912px;
+    border-radius: 26px;
+    background: linear-gradient(96deg, #e9dccd, #c2bab5 2%, #aea8a6 60%, #878183);
+    box-shadow:
+      inset 0 1px 0 rgb(255 246 232 / 0.75),
+      inset 1px 0 0 rgb(255 240 220 / 0.7),
+      inset -1px 0 0 rgb(70 60 62 / 0.5),
+      inset 0 -2px 1px rgb(66 54 54 / 0.65),
+      26px 22px 60px -18px rgb(70 38 30 / 0.5);
   }
 
-  .desk-iphone > .desk-shadow {
-    right: -22px;
-    left: 34px;
-    top: calc(100% - 22px);
-    height: 62px;
+  /* The top face, seen from a little above: the same outline, one step back. */
+  .desk-metal::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -7px 0 7px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #d8c5b0, #e6d8c8 12%, #d3c8be 55%, #b3aaa6);
+    box-shadow:
+      inset 0 1.25px 0 #fffaf0,
+      0 0 0 0.75px rgb(110 82 62 / 0.45);
+  }
+
+  .desk-glass {
+    position: absolute;
+    top: 11px;
+    left: 4px;
+    width: 1758px;
+    height: 904px;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #1d1c20, #09090b 22%);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.9),
+      inset 0 1.5px 0 1px rgb(255 255 255 / 0.09);
+  }
+
+  /* One soft pane of light across the glass, far too faint to touch the text. */
+  .desk-shine {
+    position: absolute;
+    z-index: 5;
+    top: 11px;
+    left: 4px;
+    width: 1758px;
+    height: 904px;
+    border-radius: 22px;
+    background: linear-gradient(112deg, rgb(255 244 226 / 0.075), rgb(255 244 226 / 0.02) 24%, transparent 24.2% 71%, rgb(255 244 226 / 0.045) 71.2%, rgb(255 244 226 / 0.01) 88%, transparent 88.2%);
+    pointer-events: none;
+  }
+
+  .desk-camera {
+    position: absolute;
+    z-index: 6;
+    top: 16px;
+    left: calc(50% - 3.5px);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 32%, #6f86b8, #1d2740 42%, #07080c 70%);
+    box-shadow: 0 0 0 1.5px #17171b;
+  }
+
+  .desk-screen {
+    inset: auto;
+    top: 27px;
+    left: 19px;
+    width: 1728px;
+    height: 872px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9px;
+    background: #2b2b4a;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .desk-stand {
+    position: absolute;
+    top: 914px;
+    left: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  /* The rock in front of it is in its shade. */
+  .desk-shade {
+    position: absolute;
+    right: -70px;
+    bottom: -64px;
+    left: 60px;
+    height: 118px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(84 42 40 / 0.5), rgb(84 42 40 / 0.22) 62%, transparent);
+    filter: blur(6px);
+  }
+
+  .desk-iphone > .desk-shade {
+    right: -58px;
+    bottom: -17px;
+    left: 26px;
+    height: 46px;
+    background: radial-gradient(closest-side, rgb(50 22 22 / 0.95), rgb(70 34 32 / 0.5) 55%, transparent);
+    filter: blur(4px);
   }
 
   .desk-window {
@@ -322,11 +625,12 @@ body:has(.scene-light) {
   .desk-iphone {
     position: absolute;
     right: -50px;
-    bottom: -20px;
+    bottom: -26px;
   }
 
   .desk-cat {
-    right: 196px;
+    bottom: calc(100% - 5px);
+    right: 210px;
     width: 104px;
   }
 }
@@ -356,7 +660,7 @@ body:has(.scene-light) {
   position: relative;
   width: 426px;
   height: 898px;
-  padding: 12px;
+  padding: 8px;
   border-radius: 66px;
   background: #0b0b0d;
   color: #09090b;
@@ -364,12 +668,45 @@ body:has(.scene-light) {
   text-align: left;
   transform: scale(0.76);
   transform-origin: 0 0;
+  border: 4px solid transparent;
+  background:
+    linear-gradient(#08080a, #08080a) padding-box,
+    linear-gradient(112deg, #fbeedd, #b9b1ab 9%, #8d8788 38%, #a49d9b 62%, #5c5659 92%, #8b8486) border-box;
   box-shadow:
-    inset 0 0 0 2.5px #8d8a90,
-    inset 0 0 0 5px #1b1b1f,
-    0 4px 10px rgb(40 20 8 / 0.25),
-    0 26px 50px -10px rgb(40 20 8 / 0.45),
-    0 60px 90px -30px rgb(40 20 8 / 0.5);
+    inset 0 0 0 1px #2a2a2e,
+    inset 0 0 0 2px #000,
+    0 0 0 0.75px rgb(52 42 42 / 0.8),
+    16px 12px 34px -10px rgb(50 24 20 / 0.55);
+}
+
+/* Side buttons: action and volume on the left, power on the right. */
+.iphone-key {
+  position: absolute;
+  z-index: -1;
+  left: -7.5px;
+  width: 6px;
+  border-radius: 2.5px 0 0 2.5px;
+  background: linear-gradient(90deg, #f6e8d8, #9b9492);
+  box-shadow: inset 0 0 0 0.5px rgb(52 42 42 / 0.7);
+}
+
+.iphone-key[data-side="right"] {
+  right: -7.5px;
+  left: auto;
+  border-radius: 0 2.5px 2.5px 0;
+  background: linear-gradient(90deg, #6d6668, #8f888a);
+}
+
+/* The glass rolls over at its edge and catches the light on the sunny side. */
+.iphone-edge {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  border-radius: 62px;
+  box-shadow:
+    inset 1.5px 1.5px 1.5px -0.5px rgb(255 244 226 / 0.6),
+    inset -1px -1px 1px -0.5px rgb(255 244 226 / 0.18);
+  pointer-events: none;
 }
 
 .iphone-screen {
@@ -630,12 +967,6 @@ rect.console-bar {
   pointer-events: none;
   will-change: transform;
   transition: opacity 260ms var(--ease-out);
-}
-
-@keyframes scene-backdrop {
-  to {
-    opacity: 1;
-  }
 }
 
 @keyframes console-draw {
