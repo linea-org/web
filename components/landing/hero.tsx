@@ -2,7 +2,7 @@ import { Cat } from "@/components/landing/cat";
 import { Band } from "@/components/landing/frame";
 import { HeroGlow } from "@/components/landing/hero-glow";
 import { ReplayDemo } from "@/components/landing/replay-demo";
-import { ArrowLink, HOME_H1, HOME_TEXT, PageLabel } from "@/components/landing/section";
+import { HOME_H1, HOME_TEXT, PageLabel } from "@/components/landing/section";
 import { Button, Container } from "@/components/landing/ui";
 import { PLATFORM_URL } from "@/lib/docs";
 import { REPLAY_DEMO_ID } from "@/lib/replay-demo";
@@ -24,16 +24,13 @@ export function Hero() {
           Linea runs your agent, saves every step, and lets you rerun just the
           one that went wrong.
         </p>
-        <div className="mt-6 lg:mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+        <div className="mt-6 lg:mt-5 flex flex-wrap justify-center gap-3">
           <Button href={`#${REPLAY_DEMO_ID}`} ctaId="replay_demo">
             Replay a failed run
           </Button>
           <Button href={PLATFORM_URL} variant="secondary" externalIcon={false}>
             Join the waitlist
           </Button>
-          <ArrowLink href="/runtime" className="text-base!">
-            How the runtime works
-          </ArrowLink>
         </div>
         <Cat
           priority

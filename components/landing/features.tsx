@@ -16,7 +16,7 @@ const CARDS: {
     id: "product",
     title: "A crash doesn\u2019t lose the run.",
     lead: "The next worker starts from the last finished step.",
-    link: { href: "/architecture", label: "See the architecture" },
+    link: { href: "/runtime", label: "How the runtime works" },
     visual: <RunGraph stack />,
   },
   {
