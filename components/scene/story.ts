@@ -42,6 +42,9 @@ export type Story = {
   listed: boolean;
   /** A thumb is on the run in the phone's list. */
   tap: boolean;
+  lens: (typeof LENS)[number]["on"];
+  /** The last result fades out, so the loop starts on a clean screen. */
+  ending: boolean;
 };
 
 const MODEL_ID = "claude-sonnet-5";
@@ -58,43 +61,51 @@ export const configWith = (prompt: string) => JSON.stringify({ model: MODEL_ID, 
 
 export const FOLLOW_UP = "That doesn’t answer my question.";
 
-/** When each thing happens, in milliseconds. */
+/** When each thing happens, in milliseconds. One take: each action starts while the last one is still landing. */
 const AT = {
-  asked: 300,
-  start: 900,
-  facts: 1050,
-  draft: 1650,
-  send: 3150,
-  finished: 3600,
-  reply: 3750,
-  followUp: 4700,
-  notice: 4850,
-  noticeGone: 7300,
-  openDraft: 6050,
-  lower: 6300,
-  openEditor: 7250,
-  select: 8050,
-  type: 8350,
-  typed: 9600,
-  run: 10250,
-  waiting: 10600,
-  replayed: 11750,
-  fold: 12620,
-  mark: 13550,
-  marked: 14150,
-  leave: 16900,
-  tapRun: 4350,
-  openRun: 4480,
-  backToList: 9700,
+  asked: 120,
+  start: 420,
+  facts: 500,
+  draft: 800,
+  send: 1700,
+  finished: 1950,
+  reply: 2000,
+  followUp: 2850,
+  notice: 2950,
+  noticeGone: 5200,
+  openDraft: 4250,
+  lower: 4300,
+  openEditor: 5100,
+  select: 5750,
+  type: 5930,
+  typed: 6650,
+  run: 7750,
+  waiting: 7950,
+  replayed: 8700,
+  fold: 9100,
+  mark: 9550,
+  marked: 10000,
+  ending: 12900,
+  tapRun: 1900,
+  openRun: 2000,
+  backToList: 8000,
 } as const;
 
-export const STORY_MS = 17300;
+export const STORY_MS = 13250;
 
 export const CHAPTERS = [
-  { label: "Agent runs", at: 0, still: 3650 },
-  { label: "Wrong reply", at: 3600, still: 5000 },
-  { label: "Edit the prompt", at: 5100, still: 9900 },
-  { label: "Replay one step", at: 10100, still: 15000 },
+  { label: "Agent runs", at: 0, still: 1980 },
+  { label: "Wrong reply", at: 1980, still: 3750 },
+  { label: "Edit the prompt", at: 3950, still: 7650 },
+  { label: "Replay one step", at: 7700, still: 12250 },
+] as const;
+
+/** Where the camera looks: small moves over the computer's screen, never over the page or the phone. */
+const LENS = [
+  { at: 0, on: "screen" },
+  { at: 2000, on: "chat" },
+  { at: 4000, on: "step" },
+  { at: 11050, on: "screen" },
 ] as const;
 
 export function chapterAt(t: number) {
@@ -121,19 +132,21 @@ export function sceneAt(t: number): Story {
     reply: t >= AT.reply ? "sent" : t >= AT.draft ? "typing" : "none",
     followUp: t >= AT.followUp,
     notice: t >= AT.notice && t < AT.noticeGone,
-    open: t >= AT.openDraft && t < AT.waiting ? "draft" : t >= AT.replayed && t < AT.leave ? "replay" : null,
+    open: t >= AT.openDraft && t < AT.waiting ? "draft" : t >= AT.replayed ? "replay" : null,
     editing: t >= AT.openEditor && t < AT.waiting,
     selected: t >= AT.select && t < AT.type,
     config: configWith(`${PROMPT_START}${words}.`),
     replay: t < AT.run ? "idle" : t < AT.waiting ? "sending" : t < AT.replayed ? "waiting" : "done",
     replayOutput: FIXED_REPLY,
-    lowered: t >= AT.lower && t < AT.leave,
-    folded: t >= AT.fold && t < AT.leave,
+    lowered: t >= AT.lower,
+    folded: t >= AT.fold,
     marked:
-      t < AT.mark || t >= AT.leave ? 0 : Math.min(FIXED_REPLY.length, Math.ceil(((t - AT.mark) / (AT.marked - AT.mark)) * FIXED_REPLY.length)),
+      t < AT.mark ? 0 : Math.min(FIXED_REPLY.length, Math.ceil(((t - AT.mark) / (AT.marked - AT.mark)) * FIXED_REPLY.length)),
     phone: t >= AT.openRun && t < AT.backToList ? "run" : "list",
     listed: t >= AT.start && t < AT.backToList,
     tap: t >= AT.tapRun && t < AT.openRun + 60,
+    lens: LENS.findLast(({ at }) => t >= at)?.on ?? "screen",
+    ending: t >= AT.ending,
     press: pressed(t, AT.openDraft)
       ? "draft"
       : pressed(t, AT.openEditor)
@@ -162,6 +175,7 @@ export function settle(story: Story): Story {
     marked: 0,
     press: null,
     tap: false,
+    ending: false,
   };
 }
 
@@ -177,20 +191,19 @@ export function simulateReply(config: string) {
 export type Move = { from: number; to: number; target: string; x: number; y: number; bow: number };
 
 export const MOVES: readonly Move[] = [
-  { from: 0, to: 0, target: "app", x: 0.66, y: 0.96, bow: 0 },
-  { from: 5150, to: 5950, target: "draft", x: 0.3, y: 0.55, bow: 0.14 },
-  { from: 6450, to: 7130, target: "replay-button", x: 0.5, y: 0.6, bow: -0.1 },
-  { from: 7480, to: 7860, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
-  { from: 7890, to: 8230, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
-  { from: 8420, to: 8900, target: "run-button", x: 2.2, y: 0.9, bow: 0.1 },
-  { from: 9650, to: 10130, target: "run-button", x: 0.55, y: 0.62, bow: 0.14 },
-  { from: 11850, to: 12480, target: "input-fold", x: 0.55, y: 0.6, bow: -0.1 },
-  { from: 12850, to: 13450, target: "output-start", x: 0, y: 0.6, bow: 0.12 },
-  { from: 13550, to: 14150, target: "output-end", x: 1, y: 0.62, bow: 0.02 },
-  { from: 16500, to: 17200, target: "app", x: 0.66, y: 0.96, bow: 0.1 },
+  { from: 0, to: 0, target: "app", x: 0.62, y: 0.93, bow: 0 },
+  { from: 2850, to: 4150, target: "draft", x: 0.3, y: 0.55, bow: 0.14 },
+  { from: 4370, to: 5010, target: "replay-button", x: 0.5, y: 0.6, bow: -0.1 },
+  { from: 5150, to: 5510, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
+  { from: 5510, to: 5850, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
+  { from: 6010, to: 7650, target: "run-button", x: 0.55, y: 0.62, bow: 0.16 },
+  { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
+  { from: 9180, to: 9550, target: "output-start", x: 0, y: 0.6, bow: 0.12 },
+  { from: 9550, to: 10000, target: "output-end", x: 1, y: 0.62, bow: 0.02 },
+  { from: 11050, to: 12050, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
 ];
 
-export const CURSOR_SHOWN = { from: 5100, to: 17000 } as const;
+export const CURSOR_SHOWN = { from: 2800, to: 11750 } as const;
 export const CLICKS: readonly number[] = [AT.openDraft, AT.openEditor, AT.run, AT.fold];
 
 /** ---------- The run ---------- */
@@ -230,22 +243,22 @@ export const RUN_MS = 1895;
 export const STEPS: readonly Step[] = [
   {
     id: "start", title: "Start", type: null, detail: "Start · start", raw: "start", icon: "play", tone: "trigger",
-    from: 0, to: 12, duration: "12ms", facts: "12ms · started at 0ms · — · attempt 1", draw: 150, cost: "$0.0000",
+    from: 0, to: 12, duration: "12ms", facts: "12ms · started at 0ms · — · attempt 1", draw: 80, cost: "$0.0000",
     input: ASKED, output: ASKED,
   },
   {
     id: "facts", title: "Load customer facts", type: "Memory", detail: "Memory · load_facts", raw: "memory", icon: "brain", tone: "data",
-    from: 14, to: 52, duration: "38ms", facts: "38ms · started at 14ms · — · attempt 1", draw: 600, cost: "$0.0000",
+    from: 14, to: 52, duration: "38ms", facts: "38ms · started at 14ms · — · attempt 1", draw: 300, cost: "$0.0000",
     input: ASKED, output: { found: true, value: FACTS },
   },
   {
     id: "draft", title: "Draft reply", type: "Generate text", detail: DRAFT_DETAIL, raw: "ai", icon: "sparkles", tone: "ai",
-    from: 52, to: 1652, duration: "1.6s", facts: "1.6s · started at 52ms · — · 412 in / 38 out tokens · attempt 1", draw: 1500, cost: "$0.0018",
+    from: 52, to: 1652, duration: "1.6s", facts: "1.6s · started at 52ms · — · 412 in / 38 out tokens · attempt 1", draw: 800, cost: "$0.0018",
     input: DRAFT_INPUT, output: { text: ORIGINAL_REPLY, tokensInput: 412, tokensOutput: 38 },
   },
   {
     id: "send", title: "Send", type: "HTTP request", detail: "HTTP request · send_reply", raw: "http", icon: "globe", tone: "integration",
-    from: 1655, to: 1895, duration: "240ms", facts: "240ms · started at 1.7s · — · attempt 1", draw: 450, cost: "$0.0000",
+    from: 1655, to: 1895, duration: "240ms", facts: "240ms · started at 1.7s · — · attempt 1", draw: 250, cost: "$0.0000",
     input: { text: ORIGINAL_REPLY }, output: { status: 200, body: { sent: true } },
   },
 ];

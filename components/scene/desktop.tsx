@@ -6,6 +6,7 @@ import { Console, PromptHint } from "@/components/scene/console";
 import { Icon, type IconName } from "@/components/scene/icon";
 import { IPhone, StatusIcons } from "@/components/scene/iphone";
 import { CHAPTERS, FOLLOW_UP, RUN, type Story } from "@/components/scene/story";
+import { Transport } from "@/components/scene/transport";
 import { useStory } from "@/components/scene/use-story";
 import { MESSAGE, ORIGINAL_REPLY } from "@/lib/replay-demo";
 import linea from "@/public/linea.svg";
@@ -206,7 +207,7 @@ function CustomerChat({ story }: { story: Story }) {
         </span>
         Acme support
       </div>
-      <div className="flex-1 space-y-2.5 p-3 pt-4">
+      <div className="desk-talk flex-1 space-y-2.5 p-3 pt-4">
         <p className={`console-in ${theirs}`} data-in={story.asked}>
           {MESSAGE}
         </p>
@@ -273,61 +274,16 @@ function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
   );
 }
 
-/* ---------- The story's own controls, which are not part of any app ---------- */
-
-function Transport({ player, progressRef }: { player: ReturnType<typeof useStory>; progressRef: React.Ref<HTMLDivElement> }) {
-  const { chapter, yours, still, stopped, goTo } = player;
-  const round = "console-press grid h-9 min-w-9 place-items-center rounded-full border border-(--foreground)/25 bg-[#fdf3e0]/80 text-(--foreground) hover:bg-[#fffaf0]";
-  return (
-    <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-2 text-sm">
-      <span className="font-medium max-lg:order-last">Simulated example</span>
-      <div ref={progressRef} role="group" aria-label="Parts of the example" className="flex sm:gap-2">
-        {CHAPTERS.map((item, i) => {
-          const on = !yours && i === chapter;
-          return (
-            <button
-              key={item.label}
-              type="button"
-              aria-current={on ? "step" : undefined}
-              onClick={() => goTo(i)}
-              className={`console-press relative h-10 rounded-md px-[7px] text-xs font-medium whitespace-nowrap sm:px-2 sm:text-sm ${on ? "" : "hover:text-black"}`}
-            >
-              {item.label}
-              <span aria-hidden className="absolute inset-x-[7px] bottom-1 h-0.5 overflow-hidden rounded-full bg-(--foreground)/20 sm:inset-x-2">
-                <span
-                  data-fill
-                  className={`block size-full origin-left rounded-full bg-[#a8401b] ${yours ? "opacity-0" : ""}`}
-                  style={{ transform: "scaleX(0)" }}
-                />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex items-center gap-1.5">
-        {still || yours ? null : (
-          <button type="button" aria-label={stopped ? "Play the example" : "Pause the example"} onClick={() => player.setStopped(!stopped)} className={round}>
-            <Icon name={stopped ? "play" : "pause"} className="size-3.5 fill-current" />
-          </button>
-        )}
-        <button type="button" onClick={() => goTo(0)} aria-label="Start again" className={`${round} ${yours ? "inline-flex! items-center gap-1.5 px-3.5" : ""}`}>
-          <Icon name="replay" className="size-3.5" />
-          {yours ? <span className="font-medium">Start again</span> : null}
-        </button>
-        <PromptHint player={player} />
-      </div>
-    </div>
-  );
-}
-
-/** Pointing at a window or focusing it pauses the story. Using a control in it hands the desktop to the visitor. */
+/** Reaching for a control in a window, or focusing one, pauses the story. Using it hands the desktop to the visitor. */
 function Window({ player, className, children }: { player: ReturnType<typeof useStory>; className: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   return (
     <div
       ref={box}
       onPointerMove={(event) => {
-        if (event.movementX || event.movementY) player.hold();
+        if (!event.movementX && !event.movementY) return;
+        if ((event.target as Element).closest("button, textarea")) player.hold();
+        else if (!box.current?.contains(document.activeElement)) player.release();
       }}
       onPointerDown={player.hold}
       onPointerLeave={() => {
@@ -357,7 +313,7 @@ export function Desktop() {
   return (
     <div role="group" aria-label="Simulated example of a Linea run" className="flex flex-1 flex-col">
       <div className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
-        <div ref={root} className="desk">
+        <div ref={root} className="desk" data-ending={player.story.ending}>
           <Computer />
           <span aria-hidden className="desk-cat">
             <Image src={cat} alt="" fill sizes="160px" loading="eager" />
@@ -365,17 +321,19 @@ export function Desktop() {
             <i className="scene-lid" style={{ left: "66%", top: "27.5%" }} />
           </span>
           <div className="desk-screen">
-            <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
-            <MenuBar />
-            <Window player={player} className="desk-window">
-              <BrowserBar />
-              <PhoneStatus />
-              <div className="desk-page">
-                <Console player={player} />
-              </div>
-            </Window>
-            <CustomerChat story={player.story} />
-            <Dock />
+            <div className="desk-lens" data-on={player.story.lens}>
+              <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
+              <MenuBar />
+              <Window player={player} className="desk-window">
+                <BrowserBar />
+                <PhoneStatus />
+                <div className="desk-page">
+                  <Console player={player} />
+                </div>
+              </Window>
+              <CustomerChat story={player.story} />
+              <Dock />
+            </div>
             <Notice shown={player.story.notice} />
           </div>
           <Window player={player} className="desk-iphone desk-only">
@@ -386,7 +344,18 @@ export function Desktop() {
         </div>
       </div>
       <div className="scene-shelf">
-        <Transport player={player} progressRef={progress} />
+        <Transport
+          label="the example"
+          parts={CHAPTERS}
+          part={player.yours ? null : player.chapter}
+          line={progress}
+          playing={!player.yours && !player.stopped}
+          still={player.still}
+          onPlay={player.toggle}
+          onPart={player.goTo}
+        >
+          <PromptHint player={player} />
+        </Transport>
       </div>
     </div>
   );

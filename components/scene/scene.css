@@ -368,6 +368,89 @@ body:has(.scene-light) {
   }
 }
 
+/* ---------- The player under a scene ---------- */
+
+.scene-player-bar {
+  position: relative;
+  gap: 0.75rem;
+  padding: 0.3125rem 1.25rem 0.3125rem 0.3125rem;
+  border-radius: 999px;
+  background: rgb(253 246 232 / 0.78);
+  box-shadow: 0 0 0 1px rgb(31 24 19 / 0.13);
+}
+
+/* No play button with reduced motion. */
+.scene-parts:first-child {
+  margin-left: 1rem;
+}
+
+.scene-player-note {
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.scene-part-line {
+  border-radius: 1px;
+}
+
+.scene-part:first-child > .scene-part-line {
+  border-radius: 3px 1px 1px 3px;
+}
+
+.scene-part:last-child > .scene-part-line {
+  border-radius: 1px 3px 3px 1px;
+}
+
+.scene-part:focus-visible {
+  border-radius: 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene-part:hover > .scene-part-line {
+    background: rgb(31 24 19 / 0.34);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .scene-player-bar {
+    width: min(100vw - 2.5rem, 25rem);
+    padding-right: 1.25rem;
+  }
+
+  .scene-parts {
+    position: relative;
+    flex: 1;
+  }
+
+  .scene-part {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .scene-part-name {
+    position: absolute;
+    clip-path: inset(50%);
+    padding-inline: 0;
+    width: 1px;
+  }
+
+  .scene-part[aria-current] > .scene-part-name {
+    top: 0.375rem;
+    left: 0;
+    width: auto;
+    clip-path: none;
+  }
+
+  .scene-player-note {
+    position: absolute;
+    top: 0.75rem;
+    right: 1.25rem;
+    margin: 0;
+    line-height: 1.25rem;
+    pointer-events: none;
+  }
+}
+
 /* Two lids over the cat's eyes. */
 .scene-lid {
   position: absolute;
@@ -461,6 +544,28 @@ body:has(.scene-light) {
 .desk-page {
   flex: 1;
   min-height: 0;
+}
+
+.desk-lens {
+  height: 100%;
+}
+
+/* The end of a loop: what the apps show fades out, and the next loop starts on clean screens. */
+.desk .console-main,
+.desk .desk-talk,
+.desk .iphone-view {
+  transition: opacity 260ms ease;
+}
+
+.desk .iphone-view {
+  transition:
+    transform 460ms var(--scene-ease-drawer),
+    opacity 260ms ease;
+}
+
+.desk[data-ending="true"] .console-main,
+.desk[data-ending="true"] .desk-talk {
+  opacity: 0;
 }
 
 .desk-cat {
@@ -573,6 +678,31 @@ body:has(.scene-light) {
     box-shadow: none;
   }
 
+  /*
+   * The camera. It moves over what the screen shows, by a few per cent; the computer, the phone and the page stay put.
+   * Each move is one transition of one transform, so the browser draws the text at its final size and it stays sharp.
+   */
+  .desk-lens {
+    --to: 1;
+    position: absolute;
+    inset: 0;
+    transform: translate(calc((1 - var(--to)) * var(--at-x, 50%)), calc((1 - var(--to)) * var(--at-y, 50%))) scale(var(--to));
+    transform-origin: 0 0;
+    transition: transform 1100ms cubic-bezier(0.5, 0, 0.15, 1);
+  }
+
+  .desk-lens[data-on="chat"] {
+    --to: 1.06;
+    --at-x: 6%;
+    --at-y: 72%;
+  }
+
+  .desk-lens[data-on="step"] {
+    --to: 1.06;
+    --at-x: 84.5%;
+    --at-y: 46%;
+  }
+
   .desk-stand {
     position: absolute;
     top: 1122px;
@@ -605,7 +735,7 @@ body:has(.scene-light) {
   .desk-window {
     position: absolute;
     top: 42px;
-    left: 34px;
+    left: 24px;
     width: 1440px;
     height: 916px;
     border-radius: 12px;
@@ -644,7 +774,7 @@ body:has(.scene-light) {
 
   .desk-iphone {
     position: absolute;
-    right: -62px;
+    right: -74px;
     bottom: -26px;
   }
 
@@ -1071,6 +1201,14 @@ rect.console-bar {
   .console-press:not(:disabled):active,
   .iphone-glass:active {
     transform: none;
+  }
+
+  .desk-lens {
+    transition: none;
+  }
+
+  .desk-lens[data-on] {
+    --to: 1;
   }
 
   .desk-notice,

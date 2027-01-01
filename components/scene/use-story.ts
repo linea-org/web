@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { prefersReducedMotion, useTimer } from "@/components/landing/use-demo";
+import { useCallback, useRef, useState, type RefObject } from "react";
+import { useDemoEvents, useTimer } from "@/components/landing/use-demo";
 import {
   CHAPTERS,
   CLICKS,
@@ -13,11 +13,10 @@ import {
   simulateReply,
   type Story,
 } from "@/components/scene/story";
+import { drawProgress, useClock } from "@/components/scene/use-clock";
+import { trackEvent } from "@/lib/analytics";
 
-/** Lets the page's own entrance finish before the story starts. */
-const LEAD_IN_MS = 900;
-/** After the pointer leaves, a beat before the story carries on. */
-const RESUME_MS = 700;
+const PLACEMENT = "home_demo";
 
 type Point = { x: number; y: number };
 
@@ -76,148 +75,91 @@ function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: RefObject<
 
 /**
  * One clock drives the whole desktop. React only re-renders when something in the picture changes; the cursor and the
- * chapter progress are written straight to the page each frame.
+ * progress are written straight to the page each frame.
  */
 export function useStory(
   rootRef: RefObject<HTMLElement | null>,
   cursorRef: RefObject<HTMLElement | null>,
   progressRef: RefObject<HTMLElement | null>,
 ) {
-  const clock = useRef(0);
   const shown = useRef("");
   const [auto, setAuto] = useState<Story>(() => sceneAt(0));
   const [chapter, setChapter] = useState(0);
   /** Set once the visitor uses a control on the desktop. From then on nothing moves by itself. */
   const [own, setOwn] = useState<Story | null>(null);
-  const [stopped, setStopped] = useState(false);
-  const [held, setHeld] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [still, setStill] = useState(false);
   /** Counts the times the story was sent somewhere, so the phone can drop what a visitor did to it. */
   const [run, setRun] = useState(0);
   const { wait, clear } = useTimer();
-  const { wait: waitHold, clear: clearHold } = useTimer();
+  const once = useDemoEvents(PLACEMENT);
   const drawCursor = useCursor(rootRef, cursorRef);
 
   const show = useCallback(
-    (t: number, cursor: boolean) => {
-      clock.current = t;
+    (t: number, moving: boolean) => {
       const next = sceneAt(t);
       const key = JSON.stringify(next);
       if (key !== shown.current) {
         shown.current = key;
         setAuto(next);
       }
-      const now = chapterAt(t);
-      setChapter(now);
-      progressRef.current?.querySelectorAll<HTMLElement>("[data-fill]").forEach((fill, i) => {
-        const end = CHAPTERS[i + 1]?.at ?? STORY_MS;
-        const p = Math.min(1, Math.max(0, (t - CHAPTERS[i].at) / (end - CHAPTERS[i].at)));
-        fill.style.transform = `scaleX(${p.toFixed(4)})`;
-      });
-      drawCursor(t, cursor);
+      setChapter(chapterAt(t));
+      drawProgress(progressRef.current, CHAPTERS, STORY_MS, t);
+      drawCursor(t, moving);
     },
     [drawCursor, progressRef],
   );
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      setStill(query.matches);
-      if (query.matches) show(CHAPTERS[CHAPTERS.length - 1].still, false);
-    };
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, [show]);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    let inView = false;
-    const update = () => setVisible(inView && !document.hidden);
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting;
-        update();
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(root);
-    document.addEventListener("visibilitychange", update);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, [rootRef]);
-
-  const playing = !own && !stopped && !held && visible && !still;
-  const started = useRef(false);
-
-  useEffect(() => {
-    if (!playing) return;
-    let frame = 0;
-    let last = 0;
-    let lead = started.current ? 0 : LEAD_IN_MS;
-    const tick = (now: number) => {
-      // A long gap means the page was busy or asleep: carry on from where it was instead of skipping ahead.
-      const step = last ? Math.min(now - last, 64) : 0;
-      last = now;
-      if (lead > 0) {
-        lead -= step;
-      } else {
-        started.current = true;
-        show((clock.current + step) % STORY_MS, true);
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [playing, show]);
-
-  const hold = useCallback(() => {
-    clearHold();
-    setHeld(true);
-  }, [clearHold]);
-
-  const release = useCallback(() => waitHold(RESUME_MS, () => setHeld(false)), [waitHold]);
+  const { clock, playing, still, stopped, setStopped, hold, release, seek } = useClock(rootRef, {
+    length: STORY_MS,
+    rest: CHAPTERS[CHAPTERS.length - 1].still,
+    over: own !== null,
+    show,
+  });
 
   const goTo = useCallback(
     (index: number) => {
+      once("demo_start");
       clear();
-      clearHold();
       setOwn(null);
       setRun((n) => n + 1);
-      setHeld(false);
-      setStopped(false);
-      started.current = true;
-      show(prefersReducedMotion() ? CHAPTERS[index].still : CHAPTERS[index].at, !prefersReducedMotion());
+      seek(CHAPTERS[index].at, CHAPTERS[index].still);
     },
-    [clear, clearHold, show],
+    [clear, once, seek],
   );
+
+  /** Plays, pauses, or takes the desktop back from a visitor and starts again. */
+  const toggle = useCallback(() => {
+    if (own) goTo(0);
+    else setStopped((now) => !now);
+  }, [own, goTo, setStopped]);
 
   /** The visitor acts: the picture stays as it is, and becomes theirs. */
   const act = useCallback(
     (change: (story: Story) => Partial<Story>) => {
+      once("demo_start");
       if (cursorRef.current) cursorRef.current.style.opacity = "0";
       setOwn((current) => {
         const from = current ?? settle(sceneAt(clock.current));
         return { ...from, ...change(from) };
       });
     },
-    [cursorRef],
+    [clock, cursorRef, once],
   );
 
   const replay = useCallback(() => {
-    act((story) => ({ replay: "sending", folded: false, lowered: true, marked: 0, replayOutput: simulateReply(story.config) }));
+    act((story) => {
+      const replayOutput = simulateReply(story.config);
+      return { replay: "sending", folded: false, lowered: true, marked: 0, replayOutput };
+    });
+    trackEvent("demo_replay", { placement: PLACEMENT, prompt: "own" });
     wait(REPLAY_MS.sending, () => {
       act(() => ({ replay: "waiting", editing: false, open: null }));
       wait(REPLAY_MS.waiting, () => {
         act(() => ({ replay: "done", open: "replay" }));
+        once("demo_complete");
         wait(500, () => act((story) => (story.open === "replay" ? { folded: true } : {})));
       });
     });
-  }, [act, wait]);
+  }, [act, once, wait]);
 
   return {
     story: own ?? auto,
@@ -225,11 +167,10 @@ export function useStory(
     playing,
     paused: !playing && !own,
     yours: own !== null,
-    held: held && !own,
     still,
     run,
     stopped,
-    setStopped,
+    toggle,
     hold,
     release,
     goTo,

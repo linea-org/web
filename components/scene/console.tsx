@@ -700,7 +700,9 @@ export function Console({ player }: { player: Player }) {
     const narrow = box.clientWidth < 1024 * 0.7;
     const down = narrow ? rows.length > 0 : story.lowered;
     const end = narrow ? box.scrollHeight : (trace.current?.offsetTop ?? 0);
-    box.scrollTo({ top: down ? end : 0, behavior: player.still ? "instant" : "smooth" });
+    // A new loop starts at the top, behind the fade.
+    const jump = player.still || rows.length === 0;
+    box.scrollTo({ top: down ? end : 0, behavior: jump ? "instant" : "smooth" });
   }, [story.lowered, story.open, rows.length, finished, player.still]);
 
   useEffect(() => {
@@ -766,7 +768,7 @@ export function Console({ player }: { player: Player }) {
     >
       <div className="flex size-full">
         <Sidebar />
-        <div ref={page} className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-auto px-4 [scrollbar-width:none] @5xl:relative">
+        <div ref={page} className="console-main min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-auto px-4 [scrollbar-width:none] @5xl:relative">
           <div className="flex h-[52px] items-center text-sm leading-[22px]">
             <Icon name="sidebar" className="mr-4 ml-2 size-4 text-(--c-fg)/80 @5xl:hidden" />
             <span className="truncate text-(--c-muted-fg)">Executions</span>

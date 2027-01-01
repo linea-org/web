@@ -31,17 +31,24 @@ describe("the first screen's story", () => {
 
   it("starts each loop where the last one can leave it", () => {
     expect(sceneAt(0)).toMatchObject({ asked: false, open: null, replay: "idle", config: configWith(PROMPT), phone: "list" });
-    expect(sceneAt(STORY_MS - 1).open).toBeNull();
+    expect(sceneAt(STORY_MS - 1)).toMatchObject({ ending: true, lens: "screen" });
   });
 
   it("opens the run on the phone only after it has ended, and drops it from the active list after", () => {
     for (const story of everyMoment.filter((s) => s.phone === "run")) expect(story.steps.send).toBe("done");
-    expect(sceneAt(CHAPTERS[3].at)).toMatchObject({ phone: "list", listed: false });
+    expect(sceneAt(CHAPTERS[3].still)).toMatchObject({ phone: "list", listed: false });
+  });
+
+  it("is as short as a video, shows something at once, and holds its result long enough to read", () => {
+    expect(STORY_MS).toBeLessThanOrEqual(15000);
+    expect(sceneAt(700).steps.start).toBe("done");
+    const held = everyMoment.filter((s) => s.replay === "done" && s.folded && !s.ending).length * 50;
+    expect(held).toBeGreaterThan(3000);
   });
 
   it("hands over a finished run", () => {
     expect(settle(sceneAt(0)).steps.send).toBe("done");
-    expect(settle(sceneAt(11000)).replay).toBe("done");
+    expect(settle(sceneAt(CHAPTERS[3].still)).replay).toBe("done");
   });
 
   it("gives the good reply only to a prompt that points at the facts", () => {
