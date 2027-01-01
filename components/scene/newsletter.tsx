@@ -6,18 +6,18 @@ import { subscribeToPosts, type PostsState } from "@/app/actions/newsletter";
 import { trackEvent } from "@/lib/analytics";
 import { isEmail } from "@/lib/email";
 
-const PLACEMENT = { placement: "home_closing" };
+const PLACEMENT = { placement: "home_newsletter" };
 
 const SAYS: Record<Exclude<PostsState, "idle">, string> = {
   invalid: "Enter a valid email address.",
-  subscribed: "You’re on the list for new posts.",
+  subscribed: "You’re on the list.",
   already: "This address is already on the list.",
   closed: "Sign‑up isn’t connected yet, so this address was not saved.",
   refused: "We can’t add this address here. Please email us.",
   failed: "That didn’t go through. Please try again.",
 };
 
-/** The card under the cat: new posts, by email. It has nothing to do with the waitlist, and never says it worked unless it did. */
+/** The newsletter's one field. It has nothing to do with the waitlist, and never says it worked unless it did. */
 export function Newsletter() {
   const id = useId();
   const field = useRef<HTMLInputElement>(null);
@@ -40,40 +40,43 @@ export function Newsletter() {
 
   return (
     <form action={action} noValidate data-state={sending ? "sending" : state} className="post-form">
-      <label htmlFor={id} className="post-title font-serif">
-        New posts, by email.
-      </label>
-      {done ? null : (
-        <div className="post-line">
-          <input
-            ref={field}
-            id={id}
-            name="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="you@company.com"
-            maxLength={320}
-            required
-            value={email}
-            readOnly={sending}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={state === "invalid" && !sending}
-            aria-describedby={`${id}-says`}
-          />
-          <button type="submit" aria-disabled={sending} onClick={(event) => sending && event.preventDefault()}>
-            {sending ? "Sending…" : state === "failed" ? "Try again" : "Subscribe"}
-          </button>
-        </div>
-      )}
+      <div className="post-field">
+        {done ? null : (
+          <>
+            <label htmlFor={id} className="sr-only">
+              Email address
+            </label>
+            <input
+              ref={field}
+              id={id}
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="you@company.com"
+              maxLength={320}
+              required
+              value={email}
+              readOnly={sending}
+              onChange={(event) => setEmail(event.target.value)}
+              aria-invalid={state === "invalid" && !sending}
+              aria-describedby={`${id}-says`}
+            />
+            <button type="submit" aria-disabled={sending} onClick={(event) => sending && event.preventDefault()}>
+              {sending ? "Sending…" : state === "failed" ? "Try again" : "Subscribe"}
+            </button>
+          </>
+        )}
+        {done ? <p className="post-done" aria-hidden>{SAYS[state]}</p> : null}
+      </div>
       {/* People never see or reach this one. Whoever fills it in is a script. */}
       <input name="reference" type="text" tabIndex={-1} autoComplete="off" aria-hidden className="post-trap" />
-      <p ref={message} id={`${id}-says`} role="status" tabIndex={-1} className="post-says">
+      <p ref={message} id={`${id}-says`} role="status" tabIndex={-1} className={done ? "sr-only" : "post-says"}>
         {sending || state === "idle" ? null : SAYS[state]}
       </p>
       {state === "idle" || sending || done ? (
         <p className="post-small">
-          Unsubscribe any time. <Link href="/privacy">Privacy policy</Link>
+          {done ? null : "One email when something ships. "}Unsubscribe anytime. <Link href="/privacy">Privacy policy</Link>
         </p>
       ) : null}
     </form>

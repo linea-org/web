@@ -25,8 +25,8 @@ describe("subscribeToPosts", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["RESEND_API_KEY", "RESEND_NEWSLETTER_SEGMENT_ID"])("is closed without %s, in development too", async (name) => {
-    vi.stubEnv(name, "");
+  it("is closed without a key, in development too", async () => {
+    vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("NODE_ENV", "development");
     expect(await subscribeToPosts(form("a@b.example"))).toBe("closed");
     expect(fetch).not.toHaveBeenCalled();
@@ -49,6 +49,15 @@ describe("subscribeToPosts", () => {
     expect(await subscribeToPosts(form("a@b.example"))).toBe("already");
   });
 
+  it("works without a segment, as the live form does", async () => {
+    vi.stubEnv("RESEND_NEWSLETTER_SEGMENT_ID", "");
+    fetch.mockResolvedValueOnce(answer({ id: "1" }, 201));
+    expect(await subscribeToPosts(form("a@b.example"))).toBe("subscribed");
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ email: "a@b.example", unsubscribed: false });
+    fetch.mockResolvedValueOnce(EXISTS()).mockResolvedValueOnce(answer({ unsubscribed: false }));
+    expect(await subscribeToPosts(form("a@b.example"))).toBe("already");
+  });
+
   it("adds an address Resend knows from elsewhere", async () => {
     fetch.mockResolvedValueOnce(EXISTS()).mockResolvedValueOnce(answer({ unsubscribed: false })).mockResolvedValueOnce(answer({ data: [] })).mockResolvedValueOnce(answer({ id: "posts" }));
     expect(await subscribeToPosts(form("a@b.example"))).toBe("subscribed");
@@ -56,9 +65,9 @@ describe("subscribeToPosts", () => {
   });
 
   it("never signs up again someone who unsubscribed", async () => {
-    fetch.mockResolvedValueOnce(EXISTS()).mockResolvedValueOnce(answer({ unsubscribed: true })).mockResolvedValueOnce(answer({ data: [] }));
+    fetch.mockResolvedValueOnce(EXISTS()).mockResolvedValueOnce(answer({ unsubscribed: true }));
     expect(await subscribeToPosts(form("a@b.example"))).toBe("refused");
-    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it("fails, and says nothing else, when Resend does", async () => {

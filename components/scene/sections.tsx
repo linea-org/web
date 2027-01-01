@@ -5,6 +5,7 @@ import Approval from "@/components/scene/approval";
 import Crash from "@/components/scene/crash";
 import { Icon } from "@/components/scene/icon";
 import Memory from "@/components/scene/memory";
+import { Newsletter } from "@/components/scene/newsletter";
 import { Clouds, Paint } from "@/components/scene/paint";
 import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 
@@ -46,7 +47,8 @@ function Stars() {
 
 /**
  * The page below the first screen. Three sections on one sheet of warm paper show one thing each, and the paper turns
- * towards evening as it goes down. Then the last light, whose near ledge, with the sign-up for new posts on it, is the footer's.
+ * towards evening as it goes down. The newsletter leads
+ * from there into the last light, whose near ledge, with the cat on it, is the footer's.
  */
 export function Sections() {
   return (
@@ -85,6 +87,22 @@ export function Sections() {
           </div>
         </section>
       </div>
+
+      {/* The newsletter as the live pages have it, and the way from paper into evening. */}
+      <section id="newsletter" data-cta-placement="home_newsletter" data-ga-location="home_newsletter" className="part part-news">
+        <div aria-hidden className="news-sky">
+          <i className="lp-noise" />
+        </div>
+        <div data-arrive="" className="part-in text-center">
+          <p className="news-pill">
+            <i aria-hidden />
+            The Linea newsletter
+          </p>
+          <h2 className="font-serif leading-[1.06] font-normal tracking-[-0.025em] text-balance">What we learn from every run.</h2>
+          <p className="news-line text-base leading-6 text-pretty sm:text-lg sm:leading-7">New releases and field notes on running agents in production.</p>
+          <Newsletter />
+        </div>
+      </section>
 
       <section data-cta-placement="home_closing" data-ga-location="home_closing" className="part part-closing">
         <div aria-hidden className="part-dusk scenery">

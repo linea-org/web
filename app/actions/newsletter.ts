@@ -91,9 +91,9 @@ export async function subscribe(
 export type PostsState = "idle" | "invalid" | "subscribed" | "already" | "closed" | "refused" | "failed";
 
 /**
- * The sign-up in the new home page's closing scene. It is connected when RESEND_API_KEY and
- * RESEND_NEWSLETTER_SEGMENT_ID are both set: the segment is what keeps these people apart from everyone else in the
- * account, so without it nobody is added. Until then it answers "closed", in development too.
+ * The same sign-up for the new home page, telling its form more: RESEND_API_KEY connects both, and the segment is
+ * optional for both. Without the key it answers "closed", in development too, and it never adds again someone who
+ * unsubscribed.
  */
 export async function subscribeToPosts(formData: FormData): Promise<PostsState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
@@ -103,7 +103,7 @@ export async function subscribeToPosts(formData: FormData): Promise<PostsState> 
 
   const apiKey = process.env.RESEND_API_KEY;
   const segment = process.env.RESEND_NEWSLETTER_SEGMENT_ID;
-  if (!apiKey || !segment) return "closed";
+  if (!apiKey) return "closed";
 
   const resend = (path: string, body?: object) =>
     fetch(`${RESEND_CONTACTS_URL}${path}`, {
@@ -115,7 +115,7 @@ export async function subscribeToPosts(formData: FormData): Promise<PostsState> 
     });
 
   try {
-    const created = await resend("", { email, unsubscribed: false, segments: [{ id: segment }] });
+    const created = await resend("", { email, unsubscribed: false, ...(segment ? { segments: [{ id: segment }] } : {}) });
     if (created.ok) return "subscribed";
     if (!/already exists/i.test(await created.text())) {
       console.error(`Newsletter signup failed (${created.status})`);
@@ -124,10 +124,13 @@ export async function subscribeToPosts(formData: FormData): Promise<PostsState> 
 
     // Resend knows the address already, maybe from something else.
     const contact = `/${encodeURIComponent(email)}`;
-    const [known, segments] = await Promise.all([resend(contact), resend(`${contact}/segments`)]);
-    if (!known.ok || !segments.ok) return "failed";
+    const known = await resend(contact);
+    if (!known.ok) return "failed";
     // Someone who once unsubscribed stays so: this form cannot tell who typed the address.
     if ((await known.json()).unsubscribed) return "refused";
+    if (!segment) return "already";
+    const segments = await resend(`${contact}/segments`);
+    if (!segments.ok) return "failed";
     if ((await segments.json()).data?.some(({ id }: { id: string }) => id === segment)) return "already";
     return (await resend(`${contact}/segments/${segment}`, {})).ok ? "subscribed" : "failed";
   } catch {

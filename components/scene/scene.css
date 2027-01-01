@@ -587,7 +587,7 @@ body:has(.scene-light) {
  */
 .parts {
   position: relative;
-  padding: 4.5rem 0 6rem;
+  padding: 4.5rem 0 2.5rem;
   background: linear-gradient(#f6efe2 30%, #f5e9da 70%, #f4e1d0);
 }
 
@@ -703,7 +703,191 @@ body:has(.scene-light) {
 }
 
 /*
- * 4. The last light. All of it, from the first stars to the ledge, is in one window. --u is one pixel of the ledge as
+ * 4. The newsletter. The live pages show it on a card that goes from sky to canyon floor; here those colours are the
+ * evening itself: the paper cools into sky, warms to rust at the horizon, and darkens into the scene below.
+ */
+.part-news {
+  padding: 10.5rem 0 15.5rem;
+  color: #1c1917;
+}
+
+.news-sky,
+.news-sky > i {
+  position: absolute;
+  inset: 0;
+}
+
+.news-sky {
+  z-index: -1;
+  background: linear-gradient(
+    in oklab,
+    #f4e1d0,
+    #e6dcd6 3.5rem,
+    #c3d0e1 7.5rem,
+    #a8c1e1 11rem,
+    #c9b9b4 calc(100% - 21.5rem),
+    #d19a80 calc(100% - 16rem),
+    #c66d4b calc(100% - 12rem),
+    #b05546 calc(100% - 9rem),
+    #7d4460 calc(100% - 5.5rem),
+    #493a69 calc(100% - 2.25rem),
+    #2c315f
+  );
+}
+
+/* The same grain as the live card, gone where it meets its neighbours. */
+.news-sky > i {
+  opacity: 0.24;
+  mask-image: linear-gradient(transparent, #000 7rem calc(100% - 9rem), transparent);
+}
+
+.news-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.875rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 500;
+}
+
+.news-pill > i {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.part-news h2 {
+  margin-top: 1.25rem;
+}
+
+.news-line {
+  margin-top: 1rem;
+  color: #2f2a27;
+}
+
+.post-form {
+  position: relative;
+  width: min(30rem, 100%);
+  margin: 2rem auto 0;
+}
+
+.post-field {
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  padding: 0.375rem;
+  border-radius: 14px;
+  background: rgb(255 248 242 / 0.72);
+  box-shadow:
+    0 0 0 1px rgb(60 20 10 / 0.16),
+    0 16px 36px -18px rgb(70 25 10 / 0.5);
+}
+
+.post-field:focus-within {
+  background: rgb(255 250 246 / 0.9);
+}
+
+.post-field:has(> input:focus-visible) {
+  outline: 2px solid #1c1917;
+  outline-offset: 2px;
+}
+
+.post-field > input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.875rem;
+  background: none;
+  outline: none;
+  font-size: 1rem;
+}
+
+.post-field > input::placeholder {
+  color: #5f504a;
+  opacity: 1;
+}
+
+.post-field > button {
+  height: 100%;
+  padding: 0 1.25rem;
+  border-radius: 10px;
+  background: #0c0a09;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease-out);
+}
+
+.post-field > button:active {
+  transform: scale(0.97);
+}
+
+.post-field > button[aria-disabled="true"] {
+  background: #3f3835;
+}
+
+.post-field > button:focus-visible,
+.post-small > a:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 3px;
+}
+
+.post-done {
+  flex: 1;
+  font-weight: 500;
+}
+
+.post-says,
+.post-small {
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+/* Two lines on a phone, whatever it says, so nothing below moves. */
+@media (max-width: 39.99rem) {
+  .post-says,
+  .post-small {
+    min-height: 3rem;
+  }
+}
+
+.post-says {
+  outline: none;
+  font-weight: 500;
+}
+
+.post-says:not(:empty),
+.post-small {
+  margin-top: 0.75rem;
+}
+
+.post-says:empty {
+  display: none;
+}
+
+.post-small > a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/*
+ * 5. The last light. All of it, from the first stars to the ledge, is in one window. --u is one pixel of the ledge as
  * it was painted: it follows the height of the window, and a wide window only shows more of the picture to each side.
  */
 .scene {
@@ -712,20 +896,20 @@ body:has(.scene-light) {
 
 @media (min-width: 48rem) {
   .scene {
-    --u: max(clamp(0.82px, 100svh / 900, 1.15px), 100vw / 2880);
+    --u: max(clamp(0.82px, 100svh / 900, 1.5px), 100vw / 2880);
   }
 }
 
 /* Its own colour is the ground's, until the ledge has loaded. */
 .part-closing {
-  height: 44rem;
+  height: 35rem;
   background: #4a2a48;
   color: #fff3e6;
 }
 
 .part-closing .part-in {
   position: absolute;
-  inset: 0 0 calc(var(--u) * 455);
+  inset: 0 0 calc(var(--u) * 310);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -744,7 +928,7 @@ body:has(.scene-light) {
 
 .part-dusk img {
   object-position: 50% 100%;
-  mask-image: linear-gradient(transparent, #000 7rem);
+  mask-image: linear-gradient(transparent, #000 10rem);
 }
 
 @media (max-width: 47.99rem) {
@@ -796,133 +980,14 @@ body:has(.scene-light) {
 
 .foot-cat {
   position: absolute;
-  top: calc(var(--u) * -112);
-  left: calc(50% + var(--u) * 28);
-  width: calc(var(--u) * 112);
+  top: calc(var(--u) * 33);
+  left: calc(50% - var(--u) * 20);
+  width: calc(var(--u) * 140);
   aspect-ratio: 549 / 719;
 }
 
 .foot-cat > img {
   height: 100%;
-}
-
-/* A sheet of the page's own paper, standing against the front of the rock. */
-.foot-post {
-  position: absolute;
-  top: calc(var(--u) * 52);
-  left: 50%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  width: min(20.5rem, 100vw - 2.25rem);
-  height: calc(var(--u) * 284);
-  transform: translateX(-50%);
-}
-
-.post-form {
-  display: flex;
-  flex-direction: column;
-  min-height: 15.5rem;
-  padding: 1.5rem 1.375rem 0.75rem;
-  border-radius: 18px;
-  background: linear-gradient(#fdf6e8, #f7e8d4);
-  color: #1f1813;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    0 2px 6px rgb(20 8 24 / 0.25),
-    0 24px 48px -16px rgb(20 8 24 / 0.7);
-}
-
-.post-form:is([data-state="subscribed"], [data-state="already"]) {
-  justify-content: center;
-}
-
-.post-title {
-  display: block;
-  font-size: 1.875rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.post-line {
-  display: grid;
-  gap: 0.625rem;
-  margin-top: 1rem;
-}
-
-.post-line > input {
-  width: 100%;
-  height: 3rem;
-  padding: 0 0.875rem;
-  border: 1px solid #8b7462;
-  border-radius: 10px;
-  background: #fffbf3;
-  font-size: 1rem;
-}
-
-.post-line > input::placeholder {
-  color: #75655a;
-  opacity: 1;
-}
-
-.post-line > input[aria-invalid="true"] {
-  border-color: #a8401b;
-}
-
-.post-line > button {
-  height: 3rem;
-  border-radius: 10px;
-  background: #1f1813;
-  color: #fdf6e8;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: transform 160ms var(--ease-out);
-}
-
-.post-line > button:active {
-  transform: scale(0.98);
-}
-
-.post-line > button[aria-disabled="true"] {
-  opacity: 0.7;
-}
-
-.post-line > :focus-visible,
-.post-small > a:focus-visible {
-  outline: 2px solid #1f1813;
-  outline-offset: 2px;
-}
-
-.post-says {
-  outline: none;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-
-.post-says:not(:empty) {
-  margin-top: 0.5rem;
-}
-
-.post-small {
-  margin-top: 0.375rem;
-  color: #5c4a3e;
-  font-size: 0.875rem;
-  line-height: 1.75rem;
-}
-
-.post-small > a {
-  display: inline-block;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.post-trap {
-  position: absolute;
-  left: -200vw;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 
 .foot-in {
@@ -998,11 +1063,11 @@ body:has(.scene-light) {
 
 @media (min-width: 48rem) {
   .part-closing {
-    height: clamp(41rem, 94svh, 68rem);
+    height: clamp(33rem, 70svh, 66rem);
   }
 
   .part-closing h2 {
-    font-size: clamp(3rem, 6.1svh, 3.75rem);
+    font-size: clamp(3rem, 6.1svh, 5rem);
   }
 
   .foot-ledge {
@@ -1012,19 +1077,13 @@ body:has(.scene-light) {
   }
 
   .foot-cat {
-    top: calc(var(--u) * -160);
-    left: calc(50% + var(--u) * 75);
-    width: calc(var(--u) * 150);
+    top: calc(var(--u) * -14);
+    left: calc(50% + var(--u) * 12);
+    width: calc(var(--u) * 176);
   }
 
-  /* The words keep clear of the page's header above them. */
   .part-closing .part-in {
-    top: 3rem;
-    bottom: calc(var(--u) * 505);
-  }
-
-  .foot-post {
-    width: 23rem;
+    bottom: calc(var(--u) * 355);
   }
 }
 
@@ -1064,7 +1123,7 @@ body:has(.scene-light) {
   }
 
   .parts {
-    padding: 6.5rem 0 7.5rem;
+    padding: 6.5rem 0 3rem;
   }
 
   .parts .part + .part {
