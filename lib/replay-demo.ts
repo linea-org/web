@@ -2,12 +2,15 @@
  * The scripted run behind the "replay a failed step" demo (components/landing/replay-demo.tsx).
  * Nothing here comes from a real customer and no model is called: every output below is fixed text.
  * The failing step's input is the same example the replay page shows (lib/product.ts).
+ *
+ * The story stays inside what replay supports: the run has finished, the replayed step is a plain model call
+ * (agent, approval, wait, connector and writing HTTP steps cannot be replayed), and nothing after it runs again.
  */
 
 /** The demo's anchor. A link to `#replay-demo` scrolls to the demo and starts it. */
 export const REPLAY_DEMO_ID = "replay-demo";
 
-export type DemoStepStatus = "done" | "failed" | "waiting";
+export type DemoStepStatus = "done" | "wrong";
 
 export type DemoStep = {
   id: string;
@@ -15,9 +18,9 @@ export type DemoStep = {
   title: string;
   status: DemoStepStatus;
   note: string;
-  /** What the step received and returned. A step that has not run has neither. */
-  input?: string;
-  output?: string;
+  /** What the step received and returned in the finished run. */
+  input: string;
+  output: string;
 };
 
 const json = (value: unknown) => JSON.stringify(value, null, 2);
@@ -36,10 +39,10 @@ export const DEMO_RUN_ID = "run_4f2a";
 export const DEMO_STEPS: readonly DemoStep[] = [
   {
     id: "ticket_received",
-    kind: "Trigger",
+    kind: "Webhook",
     title: "Ticket received",
     status: "done",
-    note: "A customer message started the run.",
+    note: "A new support ticket started the run.",
     input: json({ customer: "cust_8891", message: MESSAGE }),
     output: json({ thread: "cust_8891" }),
   },
@@ -56,7 +59,7 @@ export const DEMO_STEPS: readonly DemoStep[] = [
     id: FAILED_STEP_ID,
     kind: "Model",
     title: "Draft reply",
-    status: "failed",
+    status: "wrong",
     note: "The reply ignored the failed invoice.",
     // By hand, to keep the facts on one line: on a phone every line pushes the controls further down.
     input: `{
@@ -68,10 +71,12 @@ export const DEMO_STEPS: readonly DemoStep[] = [
   },
   {
     id: "send_reply",
-    kind: "Approval",
+    kind: "HTTP",
     title: "Send",
-    status: "waiting",
-    note: "This step waits for a person to approve the draft, so nothing was sent.",
+    status: "done",
+    note: "The reply went out in this run. Replaying the draft does not send it again.",
+    input: json({ thread: "cust_8891", reply: ORIGINAL_REPLY }),
+    output: json({ sent: true }),
   },
 ];
 

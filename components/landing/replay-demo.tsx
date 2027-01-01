@@ -28,11 +28,10 @@ const LABEL = "text-xs font-medium tracking-tight text-muted";
 function statusText(step: DemoStep, phase: Phase, fixed: boolean): string {
   if (step.id === FAILED_STEP_ID) {
     if (phase === "running") return "Replaying";
-    if (phase === "done") return fixed ? "Fixed by replay" : "Still wrong";
+    if (phase === "done") return fixed ? "Replayed: reply fixed" : "Replayed: still wrong";
     return "Wrong reply";
   }
-  if (step.status === "waiting") return "Waiting for approval";
-  return phase === "idle" ? "Done" : "Kept from the original run";
+  return phase === "idle" ? "Done" : "Not run again";
 }
 
 function StepMark({ step, phase, fixed }: { step: DemoStep; phase: Phase; fixed: boolean }) {
@@ -55,13 +54,6 @@ function StepMark({ step, phase, fixed }: { step: DemoStep; phase: Phase; fixed:
       </span>
     );
   }
-  if (step.status === "waiting") {
-    return (
-      <span aria-hidden className="flex size-5 shrink-0 items-center justify-center rounded-full border border-dashed border-[#c4aea4]/70">
-        <span className="size-1.5 rounded-full bg-[#c4aea4]" />
-      </span>
-    );
-  }
   return <CheckIcon />;
 }
 
@@ -77,8 +69,8 @@ function Payload({ label, children }: { label: string; children: string }) {
 }
 
 /**
- * A scripted agent run the visitor can fix: open any step, pick a prompt, replay only the step that
- * went wrong. Plain HTML with fixed data (lib/replay-demo.ts), so it needs no login, backend or model.
+ * A scripted, finished run the visitor can learn from: open any step, pick a prompt, replay only the step
+ * that went wrong. Plain HTML with fixed data (lib/replay-demo.ts), so it needs no login, backend or model.
  *
  * GA4 events, sent only after consent: `demo_start` once (a link to the demo, or the first touch inside
  * it), `demo_replay` on every replay, `demo_complete` once, when the fixed reply is shown.
@@ -163,7 +155,7 @@ export function ReplayDemo({
       <div className={`${GLASS_INNER} bg-[#0a0a0a]`}>
         <div className="flex flex-col gap-1 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
           <h2 id={`${REPLAY_DEMO_ID}-title`} className="text-sm font-medium tracking-tight">
-            This support agent wrote a useless reply. Fix it.
+            This support agent sent a useless reply. Fix the draft step.
           </h2>
           <p className="text-xs text-muted">Simulated example. No model is called.</p>
         </div>
@@ -171,7 +163,7 @@ export function ReplayDemo({
         <div className="lg:grid lg:grid-cols-[19rem_minmax(0,1fr)]">
           <div className="border-b border-white/10 p-3 lg:border-r lg:border-b-0">
             <p className={`px-2 pb-2 ${LABEL}`}>
-              Run <span className="font-mono">{DEMO_RUN_ID}</span>
+              Finished run <span className="font-mono">{DEMO_RUN_ID}</span>
             </p>
             <ol className="space-y-1">
               {DEMO_STEPS.map((item) => {
@@ -204,16 +196,14 @@ export function ReplayDemo({
           <div id={`${REPLAY_DEMO_ID}-step`} className="p-4 sm:p-5">
             <p className={LABEL}>{step.kind} step</p>
             <h3 className="mt-1 text-lg font-medium tracking-tight">{step.title}</h3>
-            <p className={`mt-1 text-sm leading-6 ${step.status === "failed" ? "text-[#f0a27f]" : "text-muted"}`}>
+            <p className={`mt-1 text-sm leading-6 ${step.status === "wrong" ? "text-[#f0a27f]" : "text-muted"}`}>
               {step.note}
             </p>
 
-            {step.input && step.output ? (
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <Payload label="Saved input">{step.input}</Payload>
-                <Payload label={step.status === "failed" ? "Original output" : "Saved output"}>{step.output}</Payload>
-              </div>
-            ) : null}
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <Payload label="Saved input">{step.input}</Payload>
+              <Payload label={step.status === "wrong" ? "Original output" : "Saved output"}>{step.output}</Payload>
+            </div>
 
             {step.id === FAILED_STEP_ID ? (
               <>
@@ -272,7 +262,7 @@ export function ReplayDemo({
                       </div>
                       <p className="mt-4 text-sm leading-6 text-pretty">
                         {fixed
-                          ? "That is step replay. Only the draft ran again, on the input it first received. The earlier steps were kept."
+                          ? "That is step replay. Only the draft ran again, on its original input. Send did not run again. Publish the new prompt and the next run uses it."
                           : "Same prompt, same useless reply. Choose the fix above and replay the step again."}
                       </p>
                     </div>

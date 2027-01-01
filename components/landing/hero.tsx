@@ -121,9 +121,9 @@ export async function Hero() {
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-balance text-muted">
             Linea is an AI agent runtime: a hosted service that runs your
-            agent&rsquo;s workflow and saves every step. When one step goes
-            wrong, fix it and rerun only that step. For teams that already have
-            an agent and need it to run reliably.
+            agent&rsquo;s workflow and saves every step. After a bad run, change
+            the prompt and rerun just the step that went wrong. For teams that
+            already have an agent and need it to run reliably.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button href={`#${REPLAY_DEMO_ID}`} ctaId="replay_demo">
