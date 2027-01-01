@@ -1,3 +1,4 @@
+import type { CursorPath } from "@/components/scene/use-cursor";
 import { FIRST, REPLAYED, RIGHT_REVIEW, RUNS, WORKFLOW, type Run, type Step, type Axis, type Bar, type Fold } from "@/components/scene/runs";
 
 /**
@@ -155,27 +156,23 @@ export function sceneAt(t: number): Story {
   };
 }
 
-/**
- * The named cursor. Each move ends on an element marked `data-cursor`, at a fraction of its width and height,
- * so the path follows the layout at every size. `bow` bends the path the way a wrist does.
- */
-type Move = { from: number; to: number; target: string; x: number; y: number; bow: number };
-
-export const MOVES: readonly Move[] = [
-  { from: 0, to: 0, target: "app", x: 0.62, y: 0.93, bow: 0 },
-  { from: 3350, to: 4350, target: "review", x: 0.3, y: 0.55, bow: 0.14 },
-  { from: 4570, to: 5010, target: "replay-button", x: 0.5, y: 0.6, bow: -0.1 },
-  { from: 5150, to: 5510, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
-  { from: 5510, to: 5850, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
-  { from: 6010, to: 7650, target: "run-button", x: 0.55, y: 0.62, bow: 0.16 },
-  { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
-  { from: 9180, to: 9550, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
-  { from: 9550, to: 10000, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
-  { from: 10900, to: 11900, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
-];
-
-export const CURSOR_SHOWN = { from: 3100, to: 11600 } as const;
-export const CLICKS: readonly number[] = PRESSES.map(({ at }) => at);
+/** Maya's pointer on the first screen. */
+export const CURSOR: CursorPath = {
+  moves: [
+    { from: 0, to: 0, target: "app", x: 0.62, y: 0.93, bow: 0 },
+    { from: 3350, to: 4350, target: "review", x: 0.3, y: 0.55, bow: 0.14 },
+    { from: 4570, to: 5010, target: "replay-button", x: 0.5, y: 0.6, bow: -0.1 },
+    { from: 5150, to: 5510, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
+    { from: 5510, to: 5850, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
+    { from: 6010, to: 7650, target: "run-button", x: 0.55, y: 0.62, bow: 0.16 },
+    { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
+    { from: 9180, to: 9550, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
+    { from: 9550, to: 10000, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
+    { from: 10900, to: 11900, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
+  ],
+  shown: [{ from: 3100, to: 11600 }],
+  clicks: PRESSES.map(({ at }) => at),
+};
 
 /** ---------- The iPhone app's list: made-up runs around this one ---------- */
 

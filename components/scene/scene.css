@@ -1,4 +1,4 @@
-/* The first screen with the desktop in it (/preview/light). Everything here is scoped to .scene. */
+/* The home page preview with the desktop in it (/preview/light). Everything here is scoped to .scene. */
 
 .scene {
   --scene-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -337,8 +337,7 @@ body:has(.scene-light) {
 .scene-shelf {
   position: relative;
   z-index: 1;
-  flex: 1;
-  min-height: 11.5rem;
+  height: 12.5rem;
   margin-top: -1.1rem;
   padding-top: 1.75rem;
   background: url("/linea/scene/shelf.webp") 30% 0 / 1100px auto no-repeat;
@@ -360,7 +359,7 @@ body:has(.scene-light) {
 
   .scene-shelf {
     z-index: 0;
-    min-height: 16.5rem;
+    height: max(16.5rem, 18.33vw);
     margin-top: -2.5rem;
     padding-top: 4.9rem;
     background-position: 50% 0;
@@ -385,6 +384,7 @@ body:has(.scene-light) {
   border-radius: 999px;
   background: rgb(253 246 232 / 0.78);
   box-shadow: 0 0 0 1px rgb(31 24 19 / 0.13);
+  color: #1f1813;
 }
 
 .scene-player-note {
@@ -397,7 +397,7 @@ body:has(.scene-light) {
 }
 
 .scene-part[data-on="true"] {
-  color: var(--foreground);
+  color: inherit;
 }
 
 .scene-part-line {
@@ -463,6 +463,425 @@ body:has(.scene-light) {
     margin: 0;
     line-height: 1.25rem;
     pointer-events: none;
+  }
+}
+
+/* ---------- The sections below the first screen ---------- */
+
+.part {
+  position: relative;
+  isolation: isolate;
+}
+
+.part-in {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.part h2 {
+  font-size: clamp(2rem, 8.4vw, 3.25rem);
+}
+
+.part-sentence {
+  max-width: 38rem;
+  margin-top: 1rem;
+  color: var(--scene-sentence);
+}
+
+.part-link,
+.foot-link {
+  border-radius: 4px;
+}
+
+.part-link > svg {
+  transition: transform 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .part-link:hover > svg {
+    transform: translateX(3px);
+  }
+
+  .foot-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.part-link:focus-visible,
+.foot-link:focus-visible,
+.part .lp-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.part .lp-btn:focus-visible {
+  outline-color: #fbeedd;
+}
+
+/* A demo's box has its size before the demo is there, so nothing moves when it loads. */
+.later {
+  margin-top: 2.25rem;
+  min-height: calc(var(--room) * var(--h) / var(--w) + 4.625rem);
+}
+
+.later .scene-player {
+  margin-top: 1.5rem;
+  background: rgb(253 246 232 / 0.92);
+}
+
+.fit {
+  position: relative;
+  container-type: inline-size;
+  width: var(--room);
+  aspect-ratio: var(--w) / var(--h);
+  margin-inline: auto;
+}
+
+.fit-in {
+  --desk-room: 100cqw;
+  --color-white: #fff;
+  --color-black: #000;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--h) * 1px);
+  transform: scale(tan(atan2(var(--desk-room), calc(var(--w) * 1px))));
+  transform-origin: 0 0;
+}
+
+.crash-later,
+.memory-later {
+  --w: 414;
+  --h: 600;
+  --room: min(100vw - 2.5rem, 26rem);
+}
+
+.memory-later {
+  --h: 626;
+}
+
+.approval-later {
+  --w: 414;
+  --h: 690;
+  --room: min(100vw - 2.5rem, 24rem);
+}
+
+.app-window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fafafa;
+  color: #09090b;
+  text-align: left;
+  box-shadow:
+    0 0 0 0.75px rgb(0 0 0 / 0.28),
+    0 10px 22px -4px rgb(40 20 8 / 0.24),
+    0 30px 60px -14px rgb(40 20 8 / 0.45);
+}
+
+/* Rock ends in a broken edge, over whatever comes next. */
+.part-wall {
+  mask:
+    url("/linea/scene/edge.svg") 50% 100% / max(100%, 1440px) 44px no-repeat,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 43px) no-repeat;
+}
+
+/* 1. The front of the shelf goes on down. */
+.part-crash {
+  --scene-sentence: #fbe7d6;
+  padding: 3.75rem 0 7rem;
+  color: #fff6ea;
+}
+
+.part-wall {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #7d332b;
+}
+
+.part-wall img {
+  position: absolute;
+  top: 0;
+  left: 30%;
+  width: 1100px;
+  max-width: none;
+  height: auto;
+  transform: translateX(-30%);
+}
+
+/* 2. Paper. */
+.part-approval {
+  padding: 3.5rem 0 4rem;
+}
+
+.approval-phone {
+  position: absolute;
+  top: 0;
+  left: 54px;
+  width: 307px;
+  height: 647px;
+}
+
+.approval-phone .iphone {
+  transform: scale(0.72);
+}
+
+.approval-window {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 322px;
+  transition:
+    transform 480ms var(--scene-ease-drawer),
+    opacity 240ms ease;
+}
+
+@media (max-width: 63.99rem) {
+  .approval-window[data-in="false"] {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+.iphone-notice {
+  background: rgb(247 243 240 / 0.93);
+  box-shadow: 0 8px 26px rgb(20 12 30 / 0.24);
+  transition:
+    transform 560ms var(--scene-ease-drawer),
+    opacity 240ms ease;
+}
+
+.iphone-notice[data-in="false"] {
+  opacity: 0;
+  transform: translateY(48px);
+}
+
+.iphone-notice[data-tapped="true"] {
+  background: rgb(232 228 226 / 0.96);
+}
+
+.iphone-app {
+  transition:
+    transform 420ms var(--scene-ease-drawer),
+    opacity 200ms ease;
+}
+
+.iphone-app[data-open="false"] {
+  opacity: 0;
+  transform: translateY(40px);
+}
+
+.iphone-thumb {
+  transition:
+    opacity 140ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.iphone-thumb[data-in="false"] {
+  opacity: 0;
+  transform: scale(1.25);
+}
+
+/* 3. The canyon again, late in the afternoon. It comes up out of the paper. */
+.part-memory {
+  padding: 3rem 0 6.5rem;
+}
+
+.part-canyon,
+.part-dusk {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.part-canyon {
+  inset: 9rem 0 0;
+  mask:
+    linear-gradient(transparent, #000 13rem) 0 0 / 100% calc(100% - 43px) no-repeat,
+    url("/linea/scene/edge.svg") 50% 100% / max(100%, 1440px) 44px no-repeat;
+}
+
+.part-canyon img,
+.part-dusk img {
+  object-fit: cover;
+  object-position: 62% 0;
+}
+
+.memory-window {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 300ms ease,
+    transform 420ms var(--scene-ease-drawer);
+}
+
+.memory-window[data-in="false"] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* 4. After sunset. */
+.part-closing {
+  --scene-sentence: #e9dcd8;
+  margin-top: -44px;
+  padding: 9rem 0 0;
+  height: 40rem;
+  z-index: -1;
+  background: linear-gradient(#393646, #4a4551 15rem);
+  color: #fff3e6;
+}
+
+.part-dusk {
+  inset: 17rem 0 0;
+  mask-image: linear-gradient(transparent, #000 6rem);
+}
+
+/* The light page's black and white are swapped, and this is a dark place: swap them back. */
+.part-closing .lp-btn-primary {
+  border-color: #fff3e6;
+  background: #fff3e6;
+  color: #1f1813;
+}
+
+.foot {
+  position: relative;
+  background: var(--background);
+}
+
+.foot-in {
+  position: relative;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: 3rem 1.25rem 1.5rem;
+}
+
+.foot-link {
+  color: var(--scene-sentence);
+}
+
+.foot-cat {
+  position: absolute;
+  right: 1.5rem;
+  bottom: calc(100% - 4px);
+  width: 76px;
+  aspect-ratio: 549 / 719;
+}
+
+@media (min-width: 40rem) {
+  .part-in,
+  .foot-in {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .later {
+    margin-top: 2.75rem;
+  }
+
+  /* The heading on the left, what it means on the right. */
+  .part-crash .part-words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    align-items: start;
+    column-gap: 3rem;
+  }
+
+  .part-crash .part-sentence {
+    margin-top: 0.375rem;
+  }
+
+  .part-wall img {
+    left: 50%;
+    width: max(100%, 1440px);
+    transform: translateX(-50%);
+  }
+
+  .part-crash {
+    padding: 4.75rem 0 9rem;
+  }
+
+  .crash-later {
+    --w: 1280;
+    --h: 720;
+    --room: min(100vw - 4rem, 70rem, (100svh - 7rem) * 1.777);
+  }
+
+  .part-approval {
+    padding: 5rem 0 6rem;
+  }
+
+  .part-approval .part-in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 3rem;
+  }
+
+  .approval-later {
+    --w: 912;
+    --h: 816;
+    --room: min(100vw - 24rem, 51rem, (100svh - 7rem) * 1.117);
+    margin-top: 0;
+  }
+
+  .approval-phone {
+    top: 52px;
+    left: 0;
+    width: 337px;
+    height: 712px;
+  }
+
+  .approval-phone .iphone {
+    transform: scale(0.792);
+  }
+
+  .approval-window {
+    top: 0;
+    left: 372px;
+    height: auto;
+  }
+
+  .part-memory {
+    padding: 4rem 0 9rem;
+  }
+
+  .part-memory .part-words {
+    text-align: center;
+  }
+
+  .part-memory .part-sentence {
+    margin-inline: auto;
+  }
+
+  .memory-later {
+    --w: 1160;
+    --h: 756;
+    --room: min(100vw - 4rem, 70rem, (100svh - 7rem) * 1.534);
+  }
+
+  .memory-window {
+    width: 560px;
+  }
+
+  .memory-recalled {
+    left: auto;
+  }
+
+  .foot-cat {
+    right: 12%;
+    width: 104px;
+  }
+
+  .part-closing {
+    height: 46rem;
   }
 }
 
@@ -607,6 +1026,7 @@ body:has(.scene-light) {
 .scene-layer {
   position: absolute;
   inset: 0;
+  isolation: isolate;
 }
 
 .scene-layer[data-leaving="true"] {
@@ -1157,6 +1577,10 @@ body:has(.scene-light) {
     transition: none;
   }
 
+  .approval-window,
+  .iphone-notice,
+  .iphone-thumb,
+  .memory-window,
   .iphone-view,
   .iphone-push[data-open="false"] {
     transition: none;

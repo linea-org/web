@@ -528,7 +528,7 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
             </div>
           </div>
 
-          <div className="mt-3 flex h-8 items-center">
+          <div className={`mt-3 flex items-center @5xl:h-8 ${view.fold ? "flex-wrap gap-y-2 @5xl:flex-nowrap" : "h-8"}`}>
             <p className="mr-2 font-medium whitespace-nowrap @5xl:mr-auto">
               Trace{" "}
               <span className="font-normal text-(--c-muted-fg) tabular-nums">
@@ -536,14 +536,14 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
               </span>
             </p>
             {view.fold ? (
-              <span className="mr-4 hidden items-center gap-2 text-(--c-muted-fg) @5xl:flex">
+              <span className="ml-auto flex items-center gap-2 text-(--c-muted-fg) @5xl:mr-4 @5xl:ml-0">
                 <span className="flex h-5 w-[30px] justify-end rounded-full bg-(--c-primary) p-0.5">
                   <i className="size-4 rounded-full bg-white" />
                 </span>
                 Fold long waits
               </span>
             ) : null}
-            <span className="flex h-8 flex-1 items-center truncate rounded-lg border border-(--c-input) bg-(--c-muted) px-3 text-sm text-(--c-muted-fg) @5xl:w-56 @5xl:flex-none @5xl:text-[13px]">
+            <span className={`flex h-8 flex-1 items-center truncate ${view.fold ? "basis-[70%] @5xl:basis-auto" : ""} rounded-lg border border-(--c-input) bg-(--c-muted) px-3 text-sm text-(--c-muted-fg) @5xl:w-56 @5xl:flex-none @5xl:text-[13px]`}>
               Search steps or errors
             </span>
             <span className="ml-2 flex h-8 items-center gap-1.5 rounded-lg border border-(--c-input) bg-(--c-muted) px-3 pr-2.5">

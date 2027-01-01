@@ -3,7 +3,9 @@ import type { CSSProperties } from "react";
 import { Button } from "@/components/landing/button";
 import { Search } from "@/components/landing/search";
 import { Desktop } from "@/components/scene/desktop";
+import { SceneFooter } from "@/components/scene/scene-footer";
 import { SceneHeader } from "@/components/scene/scene-header";
+import { Sections } from "@/components/scene/sections";
 import { PLATFORM_URL } from "@/lib/docs";
 import { getSearchEntries } from "@/lib/search-entries";
 import canyon from "@/public/linea/scene/canyon-day.webp";
@@ -13,13 +15,14 @@ const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /**
  * The first screen: words on plain paper, which melts into a painted canyon. A computer with Linea running on it stands
- * there on a shelf of rock. The one button is the waitlist, because the console below already plays the demo and has its own Replay button.
+ * there on a shelf of rock. The one button is the waitlist, because the console below already plays by itself. The
+ * sections under it follow the same landscape through the day.
  */
 export async function ScenePage() {
   return (
     <div id="top" className="scene scene-light relative isolate flex min-h-dvh flex-col overflow-clip">
       <SceneHeader search={<Search entries={await getSearchEntries()} />} />
-      <main className="relative flex flex-1 flex-col">
+      <main className="relative">
         <div className="scene-words px-5 text-center sm:px-8">
           <p className="scene-rise scene-eyebrow text-sm leading-5 font-medium tracking-tight" style={order(0)}>
             AI agent runtime
@@ -47,7 +50,9 @@ export async function ScenePage() {
           </div>
           <Desktop />
         </div>
+        <Sections />
       </main>
+      <SceneFooter />
     </div>
   );
 }

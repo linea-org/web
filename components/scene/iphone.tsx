@@ -1,6 +1,9 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/scene/icon";
+import type { Decision } from "@/components/scene/stories";
 import { OTHER_RUNS, THIS_RUN, type PhoneRun } from "@/components/scene/story";
+import dusk from "@/public/linea/scene/dusk.webp";
 
 /*
  * A picture of Linea's iPhone app at its real point sizes, from captures of the running app. It watches runs and settles
@@ -45,24 +48,31 @@ export function StatusIcons() {
 export function StatusBar({ time, island = true }: { time: string; island?: boolean }) {
   return (
     <div className="relative flex h-[62px] shrink-0 items-start justify-between pt-[21px] pr-[41px] pl-[62px] font-(family-name:--ios-system) text-[17px] leading-[22px] font-semibold">
-      {time}
+      <span className="flex-1">{time}</span>
       {island ? <span className="absolute top-[14px] left-1/2 h-[37px] w-[122px] -translate-x-1/2 rounded-full bg-black" /> : null}
       <StatusIcons />
     </div>
   );
 }
 
+/** The app's own icon. */
+function LineaIcon({ className }: { className: string }) {
+  return (
+    <span className={`grid shrink-0 place-items-center bg-linear-135 from-[#818cf8] via-[#4f46e5] to-[#312e81] text-white ${className}`}>
+      <svg viewBox="0 0 24 24" className="size-[70%]" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+        <g transform="rotate(-18 14 14) translate(3.2 4) scale(.82)">
+          <path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+        </g>
+        <path d="M7.6 2.4v1.9M3.4 4.4l1.3 1.3M12 4.4l-1.1 1.2M2 8.4h2M2.4 12h3M1.6 15h4.4" />
+      </svg>
+    </span>
+  );
+}
+
 export function Head({ title }: { title: string }) {
   return (
     <div className="flex h-[52px] shrink-0 items-start gap-2.5 px-5 pt-2">
-      <span className="grid size-[34px] shrink-0 place-items-center rounded-[9.5px] bg-linear-135 from-[#818cf8] via-[#4f46e5] to-[#312e81] text-white">
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-          <g transform="rotate(-18 14 14) translate(3.2 4) scale(.82)">
-            <path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
-          </g>
-          <path d="M7.6 2.4v1.9M3.4 4.4l1.3 1.3M12 4.4l-1.1 1.2M2 8.4h2M2.4 12h3M1.6 15h4.4" />
-        </svg>
-      </span>
+      <LineaIcon className="size-[34px] rounded-[9.5px]" />
       <p className="pt-[2px] text-[22px] leading-[29px] font-bold tracking-[-0.4px]">{title}</p>
     </div>
   );
@@ -241,6 +251,61 @@ export function Runs({ open, listed, tap }: { open: boolean; listed: boolean; ta
       <div className="iphone-view iphone-push" data-open={open}>
         <StatusBar time="5:42" />
         <RunDetail />
+      </div>
+    </>
+  );
+}
+
+/** A thumb, for the moment it presses. */
+function Thumb({ on, className }: { on: boolean; className: string }) {
+  return <i data-in={on} className={`iphone-thumb absolute z-10 size-12 rounded-full border-2 border-white/80 bg-[#3a3a44]/35 ${className}`} />;
+}
+
+/** The second story's phone: the approval's notification, then the decision it opens. */
+export function Approval({ question, notice, open, state, tap }: Decision) {
+  return (
+    <>
+      <div className="iphone-view text-white!">
+        <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 700px, 480px" className="object-cover object-[62%_0]" />
+        <i className="absolute inset-0 bg-[#1b1736]/25" />
+        <StatusBar time="" />
+        <div className="relative pt-4 text-center font-(family-name:--ios-system)">
+          <p className="text-[21px] leading-7 font-semibold">Thursday, December 31</p>
+          <p className="text-[98px] leading-[104px] font-semibold tracking-[-2px] tabular-nums">12:08</p>
+        </div>
+        <div data-in={notice} data-tapped={tap === "notice"} className="iphone-notice absolute inset-x-3 top-[440px] flex items-center gap-3 rounded-[24px] p-3.5 font-(family-name:--ios-system) text-[15px] leading-5 tracking-[-0.2px] text-[#19191c]">
+          <LineaIcon className="size-10 rounded-[10px]" />
+          <span className="min-w-0 flex-1">
+            <span className="flex font-semibold">
+              Approval requested
+              <span className="ml-auto text-[13px] font-normal text-[#55555d]">now</span>
+            </span>
+            A workflow execution needs your approval.
+          </span>
+          <Thumb on={tap === "notice"} className="top-5 right-16" />
+        </div>
+        <i className="absolute bottom-2 left-1/2 h-[5px] w-[140px] -translate-x-1/2 rounded-full bg-white/90" />
+      </div>
+      <div className="iphone-view iphone-app" data-open={open}>
+        <StatusBar time="12:08" />
+        <div className="flex h-[58px] shrink-0 items-center gap-2.5 px-5 pt-2 pb-2.5">
+          <Back />
+          <p className="text-[22px] leading-[29px] font-bold tracking-[-0.4px]">Review decision</p>
+        </div>
+        <div className="flex flex-col gap-4 px-5 pt-2">
+          <p className="rounded-[18px] border border-[#e5e5eb] bg-white p-[19px] text-[22px] leading-[28.8px] font-bold">{question}</p>
+          {state === "approved" ? (
+            <p className="text-[13px] leading-[19px] text-[#16a34a]">Request approved.</p>
+          ) : (
+            <div className={`space-y-3 text-center text-base font-bold ${state === "sending" ? "opacity-60" : ""}`}>
+              <p data-tapped={tap === "approve"} className="iphone-card relative grid h-[50px] place-items-center rounded-full bg-linear-120 from-[#5b52ee] to-[#4338ca] text-white">
+                {state === "sending" ? "Submitting..." : "Approve"}
+                <Thumb on={tap === "approve"} className="top-1 left-[58%]" />
+              </p>
+              <p className="grid h-[50px] place-items-center rounded-full border border-[#e5e5eb] bg-white">Reject</p>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );
