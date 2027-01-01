@@ -31,6 +31,7 @@ import { faqsFor } from "@/lib/faq";
 import type { NavIconName } from "@/lib/nav";
 import type { Product } from "@/lib/product";
 import { breadcrumbGraph } from "@/lib/schema";
+import { SHOTS } from "@/lib/shots";
 
 function ProductShot({ product, eager = false }: { product: Product; eager?: boolean }) {
   return (
@@ -188,6 +189,12 @@ function Precision({ product }: { product: Product }) {
       <div className={HEADING_GAP}>
         <StepCards items={block.items} />
       </div>
+      <FramedShot
+        src={SHOTS.signals}
+        alt="The Linea monitoring tab for a workflow, with a trend chart and an open tool error signal"
+        sizes="(min-width: 80rem) 80rem, 100vw"
+        className={HEADING_GAP}
+      />
     </Section>
   );
 }

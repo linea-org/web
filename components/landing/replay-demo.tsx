@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GLASS_FRAME, GLASS_INNER } from "@/components/landing/framed-shot";
 import { ArrowLink, CheckIcon } from "@/components/landing/section";
 import { Button } from "@/components/landing/button";
@@ -23,12 +23,13 @@ const RUN_MS = 700;
 type Phase = "idle" | "running" | "done";
 
 const FOCUS_RING = "outline-none focus-visible:ring-2 focus-visible:ring-[#9dbde4]";
+const NEW_REPLY = "New reply";
 const LABEL = "text-xs font-medium tracking-tight text-muted";
 
 function statusText(step: DemoStep, phase: Phase, fixed: boolean): string {
   if (step.id === FAILED_STEP_ID) {
     if (phase === "running") return "Replaying";
-    if (phase === "done") return fixed ? "Replayed: reply fixed" : "Replayed: still wrong";
+    if (phase === "done") return fixed ? "Fixed" : "Still wrong";
     return "Wrong reply";
   }
   return phase === "idle" ? "Done" : "Not run again";
@@ -57,13 +58,28 @@ function StepMark({ step, phase, fixed }: { step: DemoStep; phase: Phase; fixed:
   return <CheckIcon />;
 }
 
-function Payload({ label, children }: { label: string; children: string }) {
+function Payload({ children }: { children: string }) {
   return (
-    <div className="min-w-0">
+    <pre className="mt-1.5 rounded-[8px] bg-white/[0.04] px-3 py-2.5 font-mono text-xs leading-5 break-words whitespace-pre-wrap text-foreground ring-1 ring-white/[0.08]">
+      {children}
+    </pre>
+  );
+}
+
+const REPLY_TONES = {
+  bad: "border-[#c45c32]/70 bg-[#c45c32]/10",
+  good: "border-[#9dbde4]/60 bg-[#9dbde4]/10",
+  empty: "border-dashed border-white/15",
+} as const;
+
+function Reply({ label, tone, children }: { label: string; tone: keyof typeof REPLY_TONES; children?: ReactNode }) {
+  return (
+    // The height fits the longest reply, so the controls below do not move when the new one appears.
+    <div className={`min-h-48 min-w-0 rounded-[8px] border px-3 py-3 sm:min-h-24 sm:px-4 ${REPLY_TONES[tone]}`}>
       <p className={LABEL}>{label}</p>
-      <pre className="mt-1.5 rounded-[8px] bg-white/[0.04] px-3 py-2.5 font-mono text-xs leading-5 break-words whitespace-pre-wrap text-foreground ring-1 ring-white/[0.08]">
+      <div role={label === NEW_REPLY ? "status" : undefined} className="mt-1.5 text-sm leading-6">
         {children}
-      </pre>
+      </div>
     </div>
   );
 }
@@ -155,9 +171,9 @@ export function ReplayDemo({
       <div className={`${GLASS_INNER} bg-[#0a0a0a]`}>
         <div className="flex flex-col gap-1 border-b border-white/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
           <h2 id={`${REPLAY_DEMO_ID}-title`} className="text-sm font-medium tracking-tight">
-            This support agent sent a useless reply. Fix the draft step.
+            This support agent sent a useless reply. Fix it.
           </h2>
-          <p className="text-xs text-muted">Simulated example. No model is called.</p>
+          <p className="text-xs text-muted">Simulated example</p>
         </div>
 
         <div className="lg:grid lg:grid-cols-[19rem_minmax(0,1fr)]">
@@ -196,19 +212,36 @@ export function ReplayDemo({
           <div id={`${REPLAY_DEMO_ID}-step`} className="p-4 sm:p-5">
             <p className={LABEL}>{step.kind} step</p>
             <h3 className="mt-1 text-lg font-medium tracking-tight">{step.title}</h3>
-            <p className={`mt-1 text-sm leading-6 ${step.status === "wrong" ? "text-[#f0a27f]" : "text-muted"}`}>
-              {step.note}
-            </p>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Payload label="Saved input">{step.input}</Payload>
-              <Payload label={step.status === "wrong" ? "Original output" : "Saved output"}>{step.output}</Payload>
-            </div>
+            {step.id === FAILED_STEP_ID ? (
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+                <Reply label="Old reply" tone="bad">{ORIGINAL_REPLY}</Reply>
+                <Reply label={NEW_REPLY} tone={phase !== "done" ? "empty" : fixed ? "good" : "bad"}>
+                  {phase === "done" ? choice.reply : null}
+                </Reply>
+              </div>
+            ) : (
+              <div className="mt-4">
+                <p className={LABEL}>Output</p>
+                <Payload>{step.output}</Payload>
+              </div>
+            )}
+
+            {/* Keyed by step, so it is closed again on each one. */}
+            <details key={step.id} className="mt-3">
+              <summary
+                onClick={start}
+                className={`w-fit cursor-pointer rounded-[4px] py-1 text-xs text-muted transition-colors hover:text-foreground motion-reduce:transition-none ${FOCUS_RING}`}
+              >
+                See saved input
+              </summary>
+              <Payload>{step.input}</Payload>
+            </details>
 
             {step.id === FAILED_STEP_ID ? (
               <>
-                <fieldset disabled={phase === "running"} className="mt-5">
-                  <legend className={LABEL}>Choose the prompt for this step</legend>
+                <fieldset disabled={phase === "running"} className="mt-4">
+                  <legend className={LABEL}>Choose a prompt</legend>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {DEMO_PROMPTS.map((item) => (
                       <label
@@ -245,29 +278,9 @@ export function ReplayDemo({
                   {phase === "running" ? "Replaying this step…" : "Replay this step"}
                 </button>
 
-                <div role="status">
-                  {phase === "done" ? (
-                    <div className="mt-5 border-t border-white/10 pt-5">
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-[8px] border border-white/10 px-4 py-3">
-                          <p className={LABEL}>Original run</p>
-                          <p className="mt-1.5 text-sm leading-6 text-muted">{ORIGINAL_REPLY}</p>
-                        </div>
-                        <div
-                          className={`rounded-[8px] border px-4 py-3 ${fixed ? "border-[#9dbde4]/60 bg-[#9dbde4]/10" : "border-[#c45c32]/70 bg-[#c45c32]/10"}`}
-                        >
-                          <p className={LABEL}>Replay</p>
-                          <p className="mt-1.5 text-sm leading-6">{choice.reply}</p>
-                        </div>
-                      </div>
-                      <p className="mt-4 text-sm leading-6 text-pretty">
-                        {fixed
-                          ? "That is step replay. Only the draft ran again, on its original input. Send did not run again. Publish the new prompt and the next run uses it."
-                          : "Same prompt, same useless reply. Choose the fix above and replay the step again."}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
+                <p role="status" className="mt-4 text-sm leading-6 empty:hidden">
+                  {phase === "done" ? (fixed ? "Only this step ran again." : "Same prompt, same reply. Try the fix.") : null}
+                </p>
 
                 {phase === "done" && fixed ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2">

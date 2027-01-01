@@ -4,14 +4,13 @@ import { Faq } from "@/components/landing/faq";
 import { Features } from "@/components/landing/features";
 import { Hero } from "@/components/landing/hero";
 import { Proof } from "@/components/landing/proof";
-import { ReadMoreRow } from "@/components/landing/read-more";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
 import { faqGraph } from "@/lib/schema";
 
 export default function Home() {
   return (
-    <SiteChrome cta={false}>
+    <SiteChrome cta={false} announcement={false}>
       <JsonLd data={faqGraph()} />
       <main>
         <Hero />
@@ -19,9 +18,8 @@ export default function Home() {
         <div data-cta-placement="features">
           <Features />
         </div>
-        <Proof />
-        <div data-cta-placement="read_more">
-          <ReadMoreRow />
+        <div data-cta-placement="audience">
+          <Proof />
         </div>
         <div data-cta-placement="blog">
           <Blog />

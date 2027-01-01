@@ -1,6 +1,7 @@
 import { FramedShot } from "@/components/landing/framed-shot";
 import { Band } from "@/components/landing/frame";
 import { FullBleed } from "@/components/landing/full-bleed";
+import { ArrowLink } from "@/components/landing/section";
 import { HEADING_GAP, SECTION_Y, SWIPE_ITEM, SWIPE_ROW } from "@/components/landing/ui";
 import { AUDIENCE, type AudienceIcon } from "@/lib/audience";
 import { SHOTS } from "@/lib/shots";
@@ -32,9 +33,9 @@ function audienceIconPath(icon: AudienceIcon) {
   }
 }
 
-export function AudienceCards({ className = "" }: { className?: string }) {
+export function AudienceCards() {
   return (
-    <div className={`${SWIPE_ROW} ${className}`}>
+    <div className={SWIPE_ROW}>
       {AUDIENCE.map((item, index) => {
         const surface = SURFACES[index] ?? SURFACES[1];
 
@@ -90,13 +91,12 @@ export function Proof() {
               who operate the run.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted">
-              Technical builders first. You write the agent. We execute the
-              graph and keep the records that let you diagnose, replay, and
-              ship a fix.
+              You write the agent. We run it and keep the records.
             </p>
+            <div className="mt-3">
+              <ArrowLink href="/audience">Who it is for</ArrowLink>
+            </div>
           </div>
-
-          <AudienceCards className={HEADING_GAP} />
 
           <FramedShot
             src={SHOTS.builder}

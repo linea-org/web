@@ -18,15 +18,9 @@ export async function Blog() {
         <Container
           className={`flex flex-col items-start gap-5 md:flex-row md:items-end md:justify-between ${SECTION_PT}`}
         >
-          <div className="max-w-xl">
-            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
-              From the Linea team
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-muted">
-              Notes on the host, the checkpoint, and the loop after a
-              failure.
-            </p>
-          </div>
+          <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">
+            From the Linea team
+          </h2>
           <Link
             href="/blog"
             className="lp-btn lp-btn-secondary inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-white/20 px-3 text-sm font-medium tracking-tight"
@@ -48,7 +42,7 @@ export async function Blog() {
           </Link>
         </Container>
         <div className={`px-5 sm:px-8 ${HEADING_GAP} ${SECTION_PB}`}>
-          <PostCards posts={posts} />
+          <PostCards posts={posts} compact />
         </div>
       </section>
     </Band>

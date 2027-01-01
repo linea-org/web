@@ -174,7 +174,7 @@ export const PRODUCTS: Product[] = [
         },
         {
           title: "Compare the new result",
-          copy: "Review the new output against the original execution with the same thread, facts, and tool results in scope.",
+          copy: "Review the new output against the original execution with the same thread, facts, and tool results in scope. Freeze the fix as a regression case.",
         },
       ],
     },
@@ -237,7 +237,7 @@ export const PRODUCTS: Product[] = [
     },
     not: {
       title: "A controlled loop for debugging and evaluation",
-      lead: "Replay is grounded in a checkpoint from a completed or interrupted execution, so every iteration starts from known input.",
+      lead: "Replay works from a checkpoint of a finished run, so every iteration starts from known input.",
       items: [
         {
           title: "Target a single node",

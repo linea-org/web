@@ -7,9 +7,12 @@ import { formatPostDate, type BlogMeta } from "@/lib/blog-meta";
 export function PostCards({
   posts,
   eager = false,
+  compact = false,
 }: {
   posts: BlogMeta[];
   eager?: boolean;
+  /** Title and date only, for the home page. */
+  compact?: boolean;
 }) {
   return (
     <div className={SWIPE_ROW}>
@@ -33,12 +36,16 @@ export function PostCards({
           </div>
           <div className="flex flex-1 flex-col px-4 pt-3 pb-4 sm:px-5">
             <h3 className="text-base font-medium tracking-tight">{post.title}</h3>
-            <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">{post.excerpt}</p>
+            {compact ? null : (
+              <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted">{post.excerpt}</p>
+            )}
             <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-              <div className="flex items-center gap-2">
-                <Logo size={24} />
-                <p className="text-sm">{post.author}</p>
-              </div>
+              {compact ? null : (
+                <div className="flex items-center gap-2">
+                  <Logo size={24} />
+                  <p className="text-sm">{post.author}</p>
+                </div>
+              )}
               <p className="text-xs text-muted">{formatPostDate(post.date)}</p>
             </div>
           </div>

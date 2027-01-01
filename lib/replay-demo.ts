@@ -17,7 +17,6 @@ export type DemoStep = {
   kind: string;
   title: string;
   status: DemoStepStatus;
-  note: string;
   /** What the step received and returned in the finished run. */
   input: string;
   output: string;
@@ -42,7 +41,6 @@ export const DEMO_STEPS: readonly DemoStep[] = [
     kind: "Webhook",
     title: "Ticket received",
     status: "done",
-    note: "A new support ticket started the run.",
     input: json({ customer: "cust_8891", message: MESSAGE }),
     output: json({ thread: "cust_8891" }),
   },
@@ -51,7 +49,6 @@ export const DEMO_STEPS: readonly DemoStep[] = [
     kind: "Memory",
     title: "Load customer facts",
     status: "done",
-    note: "The step read what earlier runs saved about this customer.",
     input: json({ thread: "cust_8891" }),
     output: json({ facts: FACTS }),
   },
@@ -60,13 +57,7 @@ export const DEMO_STEPS: readonly DemoStep[] = [
     kind: "Model",
     title: "Draft reply",
     status: "wrong",
-    note: "The reply ignored the failed invoice.",
-    // By hand, to keep the facts on one line: on a phone every line pushes the controls further down.
-    input: `{
-  "thread": "cust_8891",
-  "facts": ${JSON.stringify(FACTS).replace(",", ", ")},
-  "draft": null
-}`,
+    input: json({ thread: "cust_8891", facts: FACTS, draft: null }),
     output: ORIGINAL_REPLY,
   },
   {
@@ -74,7 +65,6 @@ export const DEMO_STEPS: readonly DemoStep[] = [
     kind: "HTTP",
     title: "Send",
     status: "done",
-    note: "The reply went out in this run. Replaying the draft does not send it again.",
     input: json({ thread: "cust_8891", reply: ORIGINAL_REPLY }),
     output: json({ sent: true }),
   },

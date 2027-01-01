@@ -10,7 +10,7 @@ import { FAQS } from "@/lib/faq";
 
 export function Faq({
   items = FAQS,
-  title = "Everything you need to know.",
+  title = "Questions",
   align = "left",
 }: {
   items?: readonly { q: string; a: string }[];
@@ -27,12 +27,7 @@ export function Faq({
           {centered ? (
             <SectionHeading eyebrow="Questions" title={title} />
           ) : (
-            <>
-              <p className="text-sm text-muted">Questions</p>
-              <h2 className="mt-3 text-3xl font-medium tracking-tight sm:text-4xl">
-                {title}
-              </h2>
-            </>
+            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">{title}</h2>
           )}
         </Container>
         <div

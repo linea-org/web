@@ -13,14 +13,17 @@ import { Story } from "@/components/landing/story";
 export function SiteChrome({
   children,
   cta = true,
+  announcement = true,
 }: {
   children: ReactNode;
   cta?: boolean;
+  /** Off on the home page, where the bar would repeat the heading. */
+  announcement?: boolean;
 }) {
   return (
     <Frame>
       <div id="top">
-        <Announcement />
+        {announcement ? <Announcement /> : null}
         <SiteHeader />
         {children}
         {cta ? <PageCta /> : null}
