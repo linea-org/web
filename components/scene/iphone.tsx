@@ -262,7 +262,7 @@ function Thumb({ on, className }: { on: boolean; className: string }) {
 }
 
 /** The second story's phone: the approval's notification, then the decision it opens. */
-export function Approval({ question, notice, open, state, tap }: Decision) {
+export function Approval({ question, open, state, tap }: Decision) {
   return (
     <>
       <div className="iphone-view text-white!">
@@ -273,7 +273,7 @@ export function Approval({ question, notice, open, state, tap }: Decision) {
           <p className="text-[21px] leading-7 font-semibold">Thursday, December 31</p>
           <p className="text-[98px] leading-[104px] font-semibold tracking-[-2px] tabular-nums">12:08</p>
         </div>
-        <div data-in={notice} data-tapped={tap === "notice"} className="iphone-notice absolute inset-x-3 top-[440px] flex items-center gap-3 rounded-[24px] p-3.5 font-(family-name:--ios-system) text-[15px] leading-5 tracking-[-0.2px] text-[#19191c]">
+        <div data-tapped={tap === "notice"} className="iphone-notice absolute inset-x-3 top-[440px] flex items-center gap-3 rounded-[24px] p-3.5 font-(family-name:--ios-system) text-[15px] leading-5 tracking-[-0.2px] text-[#19191c]">
           <LineaIcon className="size-10 rounded-[10px]" />
           <span className="min-w-0 flex-1">
             <span className="flex font-semibold">

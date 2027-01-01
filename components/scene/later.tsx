@@ -26,7 +26,7 @@ export function Later({ scene, says }: { scene: keyof typeof SCENES; says: strin
   }, [near]);
 
   return (
-    <div ref={box} className={`later ${scene}-later`}>
+    <div ref={box} data-arrive="" className={`later ${scene}-later`}>
       <p className="sr-only">{says}</p>
       {near ? <Scene /> : null}
     </div>

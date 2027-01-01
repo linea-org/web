@@ -36,8 +36,9 @@ describe("approvals", () => {
     expect(moments.at(-1)?.view).toMatchObject({ status: "Succeeded", bars: APPROVED.bars });
   });
 
-  it("opens the decision from its notification", () => {
-    for (const { phone } of moments) if (phone.open) expect(phone.notice).toBe(true);
+  it("opens the decision from its notification, which is there from the start", () => {
+    expect(moments[0].phone).toMatchObject({ open: false, state: "asking" });
+    expect(moments.findIndex(({ phone }) => phone.tap === "notice")).toBeLessThan(moments.findIndex(({ phone }) => phone.open));
   });
 });
 

@@ -1,14 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ExternalIcon } from "@/components/landing/external-icon";
 import { Logo } from "@/components/landing/logo";
 import { SocialIcon } from "@/components/landing/social-icon";
 import { CookieSettingsButton } from "@/components/seo/cookie-banner";
+import { Cat } from "@/components/scene/cat";
+import { Paint } from "@/components/scene/paint";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { SOCIAL_LINKS } from "@/lib/socials";
-import cat from "@/public/linea/scene/cat.webp";
 
-/** The same links as the live footer, on paper. */
+/** The same links as the live footer. */
 const COLUMNS: readonly { title: string; links: readonly { href: string; label: string; soon?: boolean }[] }[] = [
   {
     title: "Product",
@@ -42,53 +42,57 @@ const COLUMNS: readonly { title: string; links: readonly { href: string; label: 
   },
 ];
 
-const LINK = "foot-link inline-flex min-h-10 items-center gap-1.5 text-sm sm:min-h-8";
+const LINK = "foot-link inline-flex min-h-10 items-center gap-1.5 text-[15px]";
 
-/** The preview page's footer. The cat from the first screen sits on its edge. */
+/**
+ * The preview page's footer: the near ledge of the closing picture. The cat sits on it, and its front goes down into
+ * the dark that the links, and the name in the rock, stand on.
+ */
 export function SceneFooter() {
   return (
     <footer data-ga-location="footer" data-cta-placement="footer" className="foot">
-      <div className="foot-in">
-        <span aria-hidden className="foot-cat">
-          <Image src={cat} alt="" fill sizes="120px" />
+      <div aria-hidden className="foot-ledge">
+        <Paint name="ledge" widths={[1600, 2880, 5120]} phone="39.99rem" />
+        <span className="foot-cat">
+          <Cat late sizes="(min-width: 120rem) 300px, 180px" />
         </span>
-        <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
-          <div>
-            <Link href="/" className="inline-flex min-h-10 items-center gap-2">
-              <Logo size={26} />
-              <span className="text-xl font-medium tracking-tight">Linea</span>
+      </div>
+      <div className="foot-in">
+        <div className="foot-grid">
+          <div className="foot-brand">
+            <Link href="/" className="foot-link inline-flex min-h-11 items-center gap-2.5">
+              <Logo size={30} />
+              <span className="text-2xl font-medium tracking-tight">Linea</span>
             </Link>
-            <p className="mt-1 max-w-[17rem] text-sm leading-6 text-(--scene-sentence)">The runtime and control plane for production agents.</p>
+            <p className="mt-2 max-w-[17rem] text-base leading-6 text-pretty">The runtime and control plane for production agents.</p>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:gap-x-16">
-            {COLUMNS.map(({ title, links }) => (
-              <div key={title} className={title === "Product" ? "row-span-2 sm:row-span-1" : ""}>
-                <p className="text-sm font-semibold">{title}</p>
-                <ul className="mt-2">
-                  {links.map(({ href, label, soon }) => (
-                    <li key={label}>
-                      {href.startsWith("http") ? (
-                        <a href={href} target="_blank" rel="noreferrer" className={LINK}>
-                          {label}
-                          <ExternalIcon />
-                        </a>
-                      ) : (
-                        <Link href={href} className={LINK}>
-                          {label}
-                          {soon ? <span className="text-xs">(soon)</span> : null}
-                        </Link>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          {COLUMNS.map(({ title, links }) => (
+            <div key={title} className={title === "Product" ? "row-span-2 sm:row-span-1" : ""}>
+              <p className="text-[15px] font-semibold text-[#fff3e6]">{title}</p>
+              <ul className="mt-2">
+                {links.map(({ href, label, soon }) => (
+                  <li key={label}>
+                    {href.startsWith("http") ? (
+                      <a href={href} target="_blank" rel="noreferrer" className={LINK}>
+                        {label}
+                        <ExternalIcon />
+                      </a>
+                    ) : (
+                      <Link href={href} className={LINK}>
+                        {label}
+                        {soon ? <span className="text-[13px]">(soon)</span> : null}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <div className="mt-12 flex flex-col-reverse gap-3 border-t border-[#1f1813]/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex flex-wrap items-center gap-x-4 text-sm text-(--scene-sentence)">
-            <span>© 2026 Linea Labs. All rights reserved.</span>
-            <CookieSettingsButton className={`${LINK} underline underline-offset-4`} />
+        <div className="foot-base">
+          <p className="flex flex-wrap items-center gap-x-5 text-sm">
+            <span>© {new Date().getFullYear()} Linea Labs. All rights reserved.</span>
+            <CookieSettingsButton className="foot-link inline-flex min-h-10 items-center text-sm underline decoration-1 underline-offset-4" />
           </p>
           <ul className="-mx-3 flex">
             {SOCIAL_LINKS.map(({ href, label }) => (
@@ -100,6 +104,9 @@ export function SceneFooter() {
             ))}
           </ul>
         </div>
+        <p aria-hidden className="foot-name font-serif">
+          Linea
+        </p>
       </div>
     </footer>
   );

@@ -194,17 +194,6 @@ body:has(.scene-light) {
   color: #7a3a1f;
 }
 
-.scene-feature {
-  background: #f3e6d0;
-  transition: background-color 140ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .scene-feature:hover {
-    background: #eedcc0;
-  }
-}
-
 .scene-drop {
   visibility: hidden;
   opacity: 0;
@@ -583,11 +572,17 @@ body:has(.scene-light) {
     0 30px 60px -14px rgb(40 20 8 / 0.45);
 }
 
-/* Rock ends in a broken edge, over whatever comes next. */
-.part-wall {
-  mask:
-    url("/linea/scene/edge.svg") 50% 100% / max(100%, 1440px) 44px no-repeat,
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 43px) no-repeat;
+/*
+ * One picture melts into the next through the same warm haze the first screen starts in. Only a rock that stands in
+ * front of something has an edge.
+ */
+.part-haze {
+  position: absolute;
+  z-index: -2;
+  inset: -13rem 0 auto;
+  height: 38rem;
+  background: linear-gradient(transparent, rgb(246 239 226 / 0.1) 7%, rgb(246 239 226 / 0.42) 17%, rgb(246 239 226 / 0.82) 27%, #f6efe2 34% 42%, rgb(246 239 226 / 0.8) 55%, rgb(246 239 226 / 0.35) 78%, transparent);
+  pointer-events: none;
 }
 
 /* 1. The front of the shelf goes on down. */
@@ -615,9 +610,55 @@ body:has(.scene-light) {
   transform: translateX(-30%);
 }
 
-/* 2. Paper. */
+/* A slow patch of sun on the rock. */
+.part-light {
+  position: absolute;
+  top: 22%;
+  left: -20%;
+  width: 70%;
+  height: 76%;
+  background: radial-gradient(closest-side, rgb(255 190 130 / 0.16), transparent);
+}
+
+/* 2. The canyon from its far rim. */
 .part-approval {
-  padding: 3.5rem 0 4rem;
+  padding: 2.5rem 0 11rem;
+}
+
+.part-rim,
+.part-dusk {
+  position: absolute;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.part-rim {
+  inset: 0;
+  z-index: -3;
+}
+
+.part-rim img,
+.part-dusk img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.approval-shade {
+  position: absolute;
+  right: 20px;
+  bottom: -22px;
+  left: 20px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(64 28 24 / 0.72), rgb(84 42 40 / 0.3) 60%, transparent);
+  filter: blur(5px);
+}
+
+.approval-fit .fit-in > .approval-shade {
+  display: none;
 }
 
 .approval-phone {
@@ -629,11 +670,13 @@ body:has(.scene-light) {
 }
 
 .approval-phone .iphone {
+  position: relative;
   transform: scale(0.72);
 }
 
 .approval-window {
   position: absolute;
+  z-index: 1;
   right: 0;
   bottom: 0;
   left: 0;
@@ -653,14 +696,6 @@ body:has(.scene-light) {
 .iphone-notice {
   background: rgb(247 243 240 / 0.93);
   box-shadow: 0 8px 26px rgb(20 12 30 / 0.24);
-  transition:
-    transform 560ms var(--scene-ease-drawer),
-    opacity 240ms ease;
-}
-
-.iphone-notice[data-in="false"] {
-  opacity: 0;
-  transform: translateY(48px);
 }
 
 .iphone-notice[data-tapped="true"] {
@@ -689,27 +724,20 @@ body:has(.scene-light) {
   transform: scale(1.25);
 }
 
-/* 3. The canyon again, late in the afternoon. It comes up out of the paper. */
+/* 3. The canyon again, late in the afternoon. */
 .part-memory {
-  padding: 3rem 0 6.5rem;
-}
-
-.part-canyon,
-.part-dusk {
-  position: absolute;
-  z-index: -1;
-  overflow: hidden;
+  padding: 1.5rem 0 17rem;
 }
 
 .part-canyon {
-  inset: 9rem 0 0;
-  mask:
-    linear-gradient(transparent, #000 13rem) 0 0 / 100% calc(100% - 43px) no-repeat,
-    url("/linea/scene/edge.svg") 50% 100% / max(100%, 1440px) 44px no-repeat;
+  position: absolute;
+  z-index: -1;
+  inset: 7rem 0 0;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 13rem);
 }
 
-.part-canyon img,
-.part-dusk img {
+.part-canyon img {
   object-fit: cover;
   object-position: 62% 0;
 }
@@ -727,20 +755,50 @@ body:has(.scene-light) {
   transform: translateY(20px);
 }
 
-/* 4. After sunset. */
+/*
+ * 4. The last light: one picture from the first stars down to the near ledge, which the footer is made of. --u is one
+ * pixel of that ledge as it was painted, 1440 wide.
+ */
+.scene {
+  --u: 0.764px;
+}
+
+@media (min-width: 40rem) {
+  .scene {
+    --u: calc(max(100vw, 1440px) / 1440);
+  }
+}
+
 .part-closing {
-  --scene-sentence: #e9dcd8;
-  margin-top: -44px;
-  padding: 9rem 0 0;
-  height: 40rem;
-  z-index: -1;
-  background: linear-gradient(#393646, #4a4551 15rem);
+  --scene-sentence: #f1e4de;
+  height: 41rem;
+  padding: 4.5rem 0 0;
   color: #fff3e6;
 }
 
 .part-dusk {
-  inset: 17rem 0 0;
-  mask-image: linear-gradient(transparent, #000 6rem);
+  inset: -15rem 0 calc(var(--u) * -40);
+  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.12) 3rem, rgb(0 0 0 / 0.5) 7.5rem, rgb(0 0 0 / 0.88) 12rem, #000 15rem);
+}
+
+.part-dusk img {
+  inset: 15rem 0 0;
+  height: calc(100% - 15rem);
+  object-position: 50% 100%;
+  mask-image: linear-gradient(transparent, #000 9rem);
+}
+
+/* The sky goes on above the picture, in the colour the picture starts with. */
+.part-dusk {
+  background: #2f3464;
+}
+
+.part-star {
+  position: absolute;
+  margin-top: 15rem;
+  border-radius: 50%;
+  background: #fff4e2;
+  opacity: 0.75;
 }
 
 /* The light page's black and white are swapped, and this is a dark place: swap them back. */
@@ -750,34 +808,122 @@ body:has(.scene-light) {
   color: #1f1813;
 }
 
+/* ---------- The footer: the ledge, and the dark its front goes down into. ---------- */
+
 .foot {
+  --scene-sentence: #e3d5dc;
   position: relative;
-  background: var(--background);
-}
-
-.foot-in {
-  position: relative;
-  max-width: 74rem;
-  margin-inline: auto;
-  padding: 3rem 1.25rem 1.5rem;
-}
-
-.foot-link {
+  isolation: isolate;
+  background: #1b1426;
   color: var(--scene-sentence);
+}
+
+/* The edge of the ledge is 236 down the picture, and that edge is where the footer starts. */
+.foot-ledge {
+  position: absolute;
+  z-index: -1;
+  top: calc(var(--u) * -236);
+  left: calc((100vw - 640px) * 0.564);
+  width: 640px;
+  aspect-ratio: 838 / 620;
+  pointer-events: none;
+}
+
+.foot-ledge img {
+  width: 100%;
+  height: auto;
 }
 
 .foot-cat {
   position: absolute;
-  right: 1.5rem;
-  bottom: calc(100% - 4px);
-  width: 76px;
+  top: calc(var(--u) * -132);
+  left: calc(var(--u) * 478);
+  width: calc(var(--u) * 164);
   aspect-ratio: 549 / 719;
+}
+
+.foot-cat > img {
+  height: 100%;
+}
+
+.foot-in {
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: calc(var(--u) * 96) 1.25rem 0;
+  overflow-x: clip;
+  overflow-clip-margin: 2rem;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 1.5rem;
+}
+
+.foot-brand {
+  grid-column: 1 / -1;
+  color: #fff3e6;
+}
+
+.foot-link {
+  color: inherit;
+}
+
+.foot-base {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  margin-top: 2.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 236 226 / 0.16);
+}
+
+/* The name, sunk in the ground. */
+.foot-name {
+  height: 0.56em;
+  margin: 1.5rem -0.08em 0 -0.044em;
+  padding-top: 0.05em;
+  overflow: hidden;
+  color: transparent;
+  background: linear-gradient(#4a3558, #2a1e38 78%, #1b1426);
+  background-clip: text;
+  -webkit-background-clip: text;
+  font-size: calc((100vw - 2.5rem) / 2.08);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 @media (min-width: 40rem) {
   .part-in,
   .foot-in {
     padding-inline: 2rem;
+  }
+
+  .foot-ledge {
+    left: min(0px, (100vw - 1440px) * 0.8);
+    width: max(100vw, 1440px);
+    aspect-ratio: 1440 / 620;
+  }
+
+  .foot-cat {
+    left: calc(var(--u) * 1080);
+  }
+
+  .foot-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .foot-name {
+    font-size: min((100vw - 4rem) / 2.08, 33.65rem);
+  }
+
+  .foot-base {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 }
 
@@ -827,42 +973,58 @@ body:has(.scene-light) {
   }
 
   .part-approval {
-    padding: 5rem 0 6rem;
+    padding: 3.5rem 0 14rem;
   }
 
-  .part-approval .part-in {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 3rem;
+  .part-approval .part-sentence,
+  .part-memory .part-sentence {
+    text-wrap: balance;
+  }
+
+  .part-approval .part-words,
+  .part-closing .part-in {
+    text-align: center;
+  }
+
+  .part-approval .part-sentence {
+    margin-inline: auto;
   }
 
   .approval-later {
-    --w: 912;
-    --h: 816;
-    --room: min(100vw - 24rem, 51rem, (100svh - 9.5rem) * 1.117);
-    margin-top: 0;
+    --w: 1290;
+    --h: 800;
+    --room: min(100vw - 4rem, 74rem, (100svh - 9.5rem) * 1.6125);
   }
 
   .approval-phone {
-    top: 52px;
+    top: 30px;
     left: 0;
-    width: 337px;
-    height: 712px;
+    z-index: 2;
+    width: 361px;
+    height: 762px;
   }
 
   .approval-phone .iphone {
-    transform: scale(0.792);
+    transform: scale(0.848);
+  }
+
+  .approval-fit .fit-in > .approval-shade {
+    display: block;
+    right: -30px;
+    bottom: 2px;
+    left: 200px;
+    height: 56px;
   }
 
   .approval-window {
-    top: 0;
-    left: 372px;
+    bottom: 28px;
+    left: 112px;
     height: auto;
+    top: 0;
   }
 
   .part-memory {
-    padding: 4rem 0 9rem;
+    padding: 2rem 0 20rem;
   }
 
   .part-memory .part-words {
@@ -887,25 +1049,119 @@ body:has(.scene-light) {
     left: auto;
   }
 
-  .foot-cat {
-    right: 12%;
-    width: 104px;
+  .part-closing {
+    height: clamp(50rem, max(92svh, 48vw), 84rem);
+    padding-top: clamp(4.5rem, 11svh, 9rem);
   }
 
-  .part-closing {
-    height: 46rem;
+  .foot-grid {
+    grid-template-columns: 1.5fr 1fr 1fr 0.8fr;
+    gap: 3rem;
+  }
+
+  .foot-brand {
+    grid-column: auto;
+    margin-top: -0.625rem;
+  }
+
+  .foot-base {
+    margin-top: 3rem;
   }
 }
 
-/* Two lids over the cat's eyes. */
-.scene-lid {
+/* The cat's eyes, over the painted ones. */
+.cat-eye {
   position: absolute;
-  width: 20.5%;
-  height: 15.5%;
+  top: 27.6%;
+  left: 14.2%;
+  width: 21.8%;
+  height: 16%;
+  overflow: hidden;
   border-radius: 50%;
-  background: #38353a;
-  transform: scaleY(0);
-  transform-origin: 50% 20%;
+  background: radial-gradient(circle at 46% 44%, #fff 52%, #d9d4d2);
+  box-shadow: 0 0 0 0.02em #1c191c;
+}
+
+.cat-eye[data-side="right"] {
+  left: 64.5%;
+}
+
+.cat-eye[data-late="true"] {
+  background: radial-gradient(circle at 40% 44%, #fff6ee 50%, #d5bfc8);
+}
+
+.cat-iris {
+  position: absolute;
+  top: 8%;
+  left: 27%;
+  width: 74%;
+  height: 84%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 60% 24%, #fff 0 9%, transparent 10.5%),
+    radial-gradient(circle at 54% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
+}
+
+.cat-eye[data-side="right"] > .cat-iris {
+  left: -1%;
+  background:
+    radial-gradient(circle at 48% 24%, #fff 0 9%, transparent 10.5%),
+    radial-gradient(circle at 46% 50%, #060505 0 40%, #2b2321 46%, #362c29 62%, #171314 70%);
+}
+
+.cat-lid {
+  position: absolute;
+  --lid: #353236;
+  inset: -4%;
+  background: radial-gradient(ellipse 62% 74% at 50% 8%, transparent 84%, #141115 88% 97%, transparent 100%), var(--lid);
+  transform: translateY(-104%);
+}
+
+.cat-eye[data-late="true"] > .cat-lid {
+  --lid: #43324c;
+}
+
+/* Clouds cross the sky, far too slowly to follow. They stay above the rocks. */
+.scene-clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26%;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 55%, transparent);
+  opacity: 0.75;
+}
+
+.scene-clouds::before {
+  content: "";
+  position: absolute;
+  top: 4%;
+  left: -12%;
+  width: max(124%, 1200px);
+  aspect-ratio: 4;
+  background: url("/linea/scene/clouds-day.webp") 0 0 / 100% 100% no-repeat;
+}
+
+.scene-clouds[data-dusk="true"] {
+  top: 15rem;
+  height: 45%;
+  opacity: 0.35;
+}
+
+.scene-clouds[data-dusk="true"]::before {
+  background-image: url("/linea/scene/clouds-dusk.webp");
+}
+
+/* ---------- Sections arrive once. ---------- */
+
+[data-arrive="wait"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+[data-arrive="done"] {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
 }
 
 /* ---------- The desk: a screen and an iPhone at their real sizes, scaled as one to the width they are given. ---------- */
@@ -1545,15 +1801,80 @@ body:has(.scene-light) {
   }
 }
 
-@keyframes scene-blink {
+/* A blink, and now and then two. */
+@keyframes cat-blink {
   0%,
-  96.6%,
+  46.6%,
+  49%,
+  93%,
+  94.6%,
+  95.4%,
+  97%,
   100% {
-    transform: scaleY(0);
+    transform: translateY(-104%);
   }
-  97.8%,
-  98.4% {
-    transform: scaleY(1);
+  47.6%,
+  48%,
+  93.7%,
+  93.9%,
+  96.1%,
+  96.3% {
+    transform: none;
+  }
+}
+
+/* It looks left, back, and up to the right. Eyes jump and then rest. */
+@keyframes cat-look {
+  0%,
+  22%,
+  41%,
+  60%,
+  81%,
+  100% {
+    transform: none;
+  }
+  23.2%,
+  40% {
+    transform: translate(-15%, 2%);
+  }
+  61.2%,
+  80% {
+    transform: translate(9%, -7%);
+  }
+}
+
+@keyframes scene-drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(6%);
+  }
+}
+
+@keyframes scene-light {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(95%);
+  }
+}
+
+@keyframes scene-twinkle {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
   }
 }
 
@@ -1564,8 +1885,28 @@ body:has(.scene-light) {
     animation-delay: calc(var(--i, 0) * 70ms);
   }
 
-  .scene-lid {
-    animation: scene-blink 6.4s linear 3s infinite;
+  .cat-lid {
+    animation: cat-blink 11s linear 2s infinite;
+  }
+
+  .cat-iris {
+    animation: cat-look 13s var(--ease-out) 1s infinite;
+  }
+
+  .scene-clouds::before {
+    animation: scene-drift 70s ease-in-out infinite alternate;
+  }
+
+  .part-light {
+    animation: scene-light 38s ease-in-out infinite alternate;
+  }
+
+  .part-star:nth-of-type(3n) {
+    animation: scene-twinkle 5.5s ease-in-out infinite;
+  }
+
+  .iphone-notice {
+    animation: notice-in 560ms var(--scene-ease-drawer) both;
   }
 }
 

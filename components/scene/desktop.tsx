@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRef, type CSSProperties } from "react";
 import { AppIcon } from "@/components/scene/apps";
+import { Cat } from "@/components/scene/cat";
 import { Console } from "@/components/scene/console";
 import { Icon } from "@/components/scene/icon";
 import { IPhone, Runs, StatusIcons } from "@/components/scene/iphone";
@@ -14,7 +15,6 @@ import { ANSWER, CURSOR, PARTS, STORY_MS, sceneAt } from "@/components/scene/sto
 import { useCursor } from "@/components/scene/use-cursor";
 import { useScene } from "@/components/scene/use-scene";
 import linea from "@/public/linea.svg";
-import cat from "@/public/linea/scene/cat.webp";
 import dusk from "@/public/linea/scene/dusk.webp";
 
 /* ---------- The computer ---------- */
@@ -221,9 +221,7 @@ export function Desktop() {
         <div ref={desk} className="desk" data-paused={paused}>
           <Computer />
           <span className="desk-cat">
-            <Image src={cat} alt="" fill sizes="160px" loading="eager" />
-            <i className="scene-lid" style={{ left: "13.6%", top: "27.5%" }} />
-            <i className="scene-lid" style={{ left: "66%", top: "27.5%" }} />
+            <Cat sizes="160px" />
           </span>
           <div className="desk-screen">
             <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />

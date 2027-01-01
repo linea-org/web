@@ -1,15 +1,19 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/landing/button";
 import { ExternalIcon } from "@/components/landing/external-icon";
 import { GitHubIcon } from "@/components/landing/github-icon";
 import { Logo } from "@/components/landing/logo";
-import { NavArrow, NavIcon } from "@/components/landing/nav-icon";
+import { NavIcon } from "@/components/landing/nav-icon";
 import { PLATFORM_URL } from "@/lib/docs";
 import { NAV, type NavMenu, type NavMenuItem } from "@/lib/nav";
 import { GITHUB_URL } from "@/lib/socials";
+
+/** The picture of each blog post, by its address. */
+type Covers = Readonly<Record<string, string | undefined>>;
 
 const DESKTOP_QUERY = "(min-width: 64rem)";
 /** Long enough to cross the bar without flashing a menu, and to cut a corner on the way down into one. */
@@ -60,7 +64,7 @@ function MenuLink({ item, compact = false }: { item: NavMenuItem; compact?: bool
   );
 }
 
-function Panel({ menu, id, open }: { menu: NavMenu; id: string; open: boolean }) {
+function Panel({ menu, cover, id, open }: { menu: NavMenu; cover?: string; id: string; open: boolean }) {
   return (
     <div id={id} data-open={open} inert={!open} className="scene-drop absolute top-full left-1/2 w-[39rem] pt-2">
       <div className="scene-sheet rounded-2xl p-2">
@@ -71,13 +75,17 @@ function Panel({ menu, id, open }: { menu: NavMenu; id: string; open: boolean })
             </li>
           ))}
         </ul>
-        <Link href={menu.featured.href} data-cta-id="featured" className="scene-feature group/feature mt-2 flex items-center gap-4 rounded-[10px] px-4 py-3">
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] leading-[18px] text-(--muted)">{menu.featured.badge}</span>
-            <span className="block text-sm leading-5 font-medium">{menu.featured.title}</span>
-          </span>
-          <NavArrow className="size-4 transition-transform group-hover/feature:translate-x-0.5 motion-reduce:transition-none" />
-        </Link>
+        <div className="mt-2 border-t border-(--border) pt-2">
+          <Link href={menu.featured.href} data-cta-id="featured" className="scene-quiet flex items-center gap-3 rounded-lg p-2.5">
+            <span className={`scene-chip relative grid h-9 shrink-0 place-items-center overflow-hidden rounded-md ${cover ? "w-[3.75rem]" : "w-9"}`}>
+              {cover ? <Image src={cover} alt="" fill sizes="128px" className="object-cover" /> : <NavIcon name="blog" className="size-4" />}
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate text-sm leading-5 font-medium text-(--foreground)">{menu.featured.title}</span>
+              <span className="block text-[13px] leading-[18px] text-(--muted)">{menu.featured.badge}</span>
+            </span>
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -85,7 +93,7 @@ function Panel({ menu, id, open }: { menu: NavMenu; id: string; open: boolean })
 
 const TOP_LINK = "scene-quiet inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-[15px] font-medium tracking-tight text-(--scene-sentence)";
 
-function DesktopNav() {
+function DesktopNav({ covers }: { covers: Covers }) {
   const [open, setOpen] = useState<string | null>(null);
   const timer = useRef(0);
   const openedAt = useRef(0);
@@ -163,7 +171,7 @@ function DesktopNav() {
                 <path d="m3 4.75 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
-            <Panel menu={item} id={`${id}${i}`} open={open === item.label} />
+            <Panel menu={item} cover={covers[item.featured.href]} id={`${id}${i}`} open={open === item.label} />
           </div>
         ),
       )}
@@ -260,7 +268,7 @@ function PhoneMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) 
  * The preview's own header. At the top of the page it has no surface. Once the page scrolls it becomes a bar with one,
  * and when the page's waitlist button has gone, the same button appears here. Nothing in it changes size, so nothing shifts.
  */
-export function SceneHeader({ search }: { search: ReactNode }) {
+export function SceneHeader({ search, covers }: { search: ReactNode; covers: Covers }) {
   const { scrolled, ctaGone } = useScrolled();
   const [menu, setMenu] = useState(false);
 
@@ -277,7 +285,7 @@ export function SceneHeader({ search }: { search: ReactNode }) {
           <Logo />
           <span className="text-[17px] leading-none font-medium tracking-tight">Linea</span>
         </Link>
-        <DesktopNav />
+        <DesktopNav covers={covers} />
         <div className="flex items-center justify-end">
           <div className="scene-tools flex items-center gap-0.5">
             {search}

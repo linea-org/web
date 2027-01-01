@@ -82,10 +82,12 @@ export function useScene<Scene>({
     const update = () => setVisible(inView && !document.hidden);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.isIntersecting;
+        // A good part of it, or of the window when the demo is the taller of the two.
+        const room = entry.rootBounds?.height ?? window.innerHeight;
+        inView = entry.intersectionRatio >= 0.3 || entry.intersectionRect.height >= room * 0.45;
         update();
       },
-      { threshold: 0.25 },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     observer.observe(root.current);
     document.addEventListener("visibilitychange", update);

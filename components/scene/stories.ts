@@ -56,8 +56,8 @@ export function crashAt(t: number): RunView {
 
 /** ---------- 2. Approvals ---------- */
 
-const ASK = { notice: 1700, tap: 4300, open: 4450, approve: 7900, sending: 8000, approved: 8800, going: 9200, finished: 9600 } as const;
-export const APPROVAL_MS = 13300;
+const ASK = { tap: 2900, open: 3050, approve: 6500, sending: 6600, approved: 7400, going: 7800, finished: 9300 } as const;
+export const APPROVAL_MS = 12800;
 export const APPROVAL_PARTS = [
   { label: "Run waits", at: 0 },
   { label: "You approve", at: ASK.open },
@@ -66,7 +66,6 @@ export const APPROVAL_PARTS = [
 
 export type Decision = {
   question: string;
-  notice: boolean;
   /** The decision is open in the app. */
   open: boolean;
   state: "asking" | "sending" | "approved";
@@ -83,7 +82,6 @@ export function approvalAt(t: number): { view: RunView; phone: Decision } {
       : view(RUNS.approval, WAITING, { status: "Paused", bars: WAITING.bars, settled: true, waitingOn: "sam@acme.example" }),
     phone: {
       question: QUESTION,
-      notice: t >= ASK.notice,
       open: t >= ASK.open,
       state: t >= ASK.approved ? "approved" : t >= ASK.sending ? "sending" : "asking",
       tap: between(t, ASK.tap - 250, ASK.tap + 120) ? "notice" : between(t, ASK.approve - 250, ASK.approve + 120) ? "approve" : null,
