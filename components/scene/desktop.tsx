@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import { Console, PromptHint } from "@/components/scene/console";
 import { Icon, type IconName } from "@/components/scene/icon";
 import { IPhone, StatusIcons } from "@/components/scene/iphone";
@@ -9,8 +9,8 @@ import { CHAPTERS, FOLLOW_UP, RUN, type Story } from "@/components/scene/story";
 import { useStory } from "@/components/scene/use-story";
 import { MESSAGE, ORIGINAL_REPLY } from "@/lib/replay-demo";
 import linea from "@/public/linea.svg";
-import canyon from "@/public/linea/scene/canyon-day.webp";
 import cat from "@/public/linea/scene/cat.webp";
+import dusk from "@/public/linea/scene/dusk.webp";
 
 /* ---------- The computer ---------- */
 
@@ -18,8 +18,8 @@ const MENUS = ["File", "Edit", "View", "History", "Window", "Help"];
 
 function MenuBar() {
   return (
-    <div aria-hidden className="desk-only relative z-10 flex h-8 items-center bg-[#fffaf1]/70 px-4 text-[13.5px] text-[#1d1712] backdrop-blur-xl">
-      <Image src={linea} alt="" className="mr-5 h-[17px] w-auto brightness-0" />
+    <div aria-hidden className="desk-only relative z-10 flex h-8 items-center bg-[#201d3a]/35 px-4 text-[13.5px] text-white backdrop-blur-xl">
+      <Image src={linea} alt="" className="mr-5 h-[17px] w-auto brightness-0 invert" />
       <span className="mr-5 font-semibold">Browser</span>
       {MENUS.map((menu) => (
         <span key={menu} className="mr-5">
@@ -130,14 +130,14 @@ function Typing() {
 
 /** They only ever get the first reply: a replay does not send again. */
 function CustomerChat({ story }: { story: Story }) {
-  const theirs = "ml-auto w-fit max-w-[88%] rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
+  const theirs = "ml-auto w-fit max-w-[94%] rounded-[18px] rounded-br-[6px] bg-[#1f7a5c] px-3 py-1.5 text-white";
   const ours = "w-fit max-w-[88%] rounded-[18px] rounded-bl-[6px] bg-[#ececee] px-3 py-1.5";
 
   return (
     <div
       role="group"
       aria-label="What the customer sees"
-      className="desk-only desk-window-back absolute top-[648px] left-[626px] w-[330px] overflow-hidden rounded-[12px] bg-white text-left text-[13.5px] leading-5 text-[#19191c]"
+      className="desk-only desk-window-back absolute top-[538px] left-[14px] w-[290px] overflow-hidden rounded-[12px] bg-white text-left text-[13px] leading-5 text-[#19191c]"
     >
       <div aria-hidden className="relative flex h-9 items-center justify-center border-b border-[#e3e3e6] bg-[#f4f4f5] text-[13px] font-semibold">
         <span className="absolute left-3">
@@ -187,10 +187,10 @@ function Cursor({ ref }: { ref: React.Ref<HTMLDivElement> }) {
 
 function Transport({ player, progressRef }: { player: ReturnType<typeof useStory>; progressRef: React.Ref<HTMLDivElement> }) {
   const { chapter, yours, still, stopped, goTo } = player;
-  const round = "console-press grid h-9 min-w-9 place-items-center rounded-full border border-(--border) text-(--foreground) hover:bg-(--foreground)/5";
+  const round = "console-press grid h-9 min-w-9 place-items-center rounded-full border border-(--foreground)/25 bg-[#fdf3e0]/80 text-(--foreground) hover:bg-[#fffaf0]";
   return (
-    <div className="mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-3 text-sm sm:mt-6">
-      <span className="text-(--muted) max-lg:order-last">Simulated example</span>
+    <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-2 text-sm">
+      <span className="font-medium max-lg:order-last">Simulated example</span>
       <div ref={progressRef} role="group" aria-label="Parts of the example" className="flex sm:gap-2">
         {CHAPTERS.map((item, i) => {
           const on = !yours && i === chapter;
@@ -200,13 +200,13 @@ function Transport({ player, progressRef }: { player: ReturnType<typeof useStory
               type="button"
               aria-current={on ? "step" : undefined}
               onClick={() => goTo(i)}
-              className={`console-press relative h-10 rounded-md px-[7px] text-xs font-medium whitespace-nowrap sm:px-2 sm:text-sm ${on ? "" : "text-(--muted) hover:text-(--foreground)"}`}
+              className={`console-press relative h-10 rounded-md px-[7px] text-xs font-medium whitespace-nowrap sm:px-2 sm:text-sm ${on ? "" : "hover:text-black"}`}
             >
               {item.label}
-              <span aria-hidden className="absolute inset-x-[7px] bottom-1 h-0.5 overflow-hidden rounded-full bg-(--foreground)/15 sm:inset-x-2">
+              <span aria-hidden className="absolute inset-x-[7px] bottom-1 h-0.5 overflow-hidden rounded-full bg-(--foreground)/20 sm:inset-x-2">
                 <span
                   data-fill
-                  className={`block size-full origin-left rounded-full bg-[#c45c32] ${yours ? "opacity-0" : ""}`}
+                  className={`block size-full origin-left rounded-full bg-[#a8401b] ${yours ? "opacity-0" : ""}`}
                   style={{ transform: "scaleX(0)" }}
                 />
               </span>
@@ -265,16 +265,17 @@ export function Desktop() {
   const player = useStory(root, cursor, progress);
 
   return (
-    <div role="group" aria-label="Simulated example of a Linea run">
-      <div className="desk-fit">
+    <div role="group" aria-label="Simulated example of a Linea run" className="flex flex-1 flex-col">
+      <div className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
         <div ref={root} className="desk">
+          <i aria-hidden className="desk-shadow desk-only" />
           <span aria-hidden className="desk-cat">
             <Image src={cat} alt="" fill sizes="160px" loading="eager" />
             <i className="scene-lid" style={{ left: "13.6%", top: "27.5%" }} />
             <i className="scene-lid" style={{ left: "66%", top: "27.5%" }} />
           </span>
           <div className="desk-screen">
-            <Image src={canyon} alt="" fill preload sizes="(min-width: 64rem) 1320px, 100vw" className="desk-only object-cover object-[50%_40%]" />
+            <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
             <MenuBar />
             <Window player={player} className="desk-window">
               <BrowserBar />
@@ -287,12 +288,15 @@ export function Desktop() {
             <Dock />
           </div>
           <Window player={player} className="desk-iphone desk-only">
+            <i aria-hidden className="desk-shadow" />
             <IPhone key={player.run} story={player.story} still={player.still} />
           </Window>
           <Cursor ref={cursor} />
         </div>
       </div>
-      <Transport player={player} progressRef={progress} />
+      <div className="scene-shelf">
+        <Transport player={player} progressRef={progress} />
+      </div>
     </div>
   );
 }

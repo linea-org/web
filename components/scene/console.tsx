@@ -230,7 +230,6 @@ function TraceRow({
   state,
   current,
   pressed,
-  resting,
   nested,
   split,
   onOpen,
@@ -239,8 +238,6 @@ function TraceRow({
   state: "running" | "done";
   current: boolean;
   pressed: boolean;
-  /** The named cursor rests on this step. */
-  resting: boolean;
   /** The trace has a replay in it, which the console shows as a tree. */
   nested: boolean;
   split: boolean;
@@ -256,7 +253,7 @@ function TraceRow({
   } as CSSProperties;
 
   return (
-    <div className="console-line relative" data-rest={resting}>
+    <div className="console-line relative">
       <button
         type="button"
         data-cursor={step.id}
@@ -388,7 +385,6 @@ function Trace({
             state={row.step.id === "replay" || story.steps[row.step.id] === "done" ? "done" : "running"}
             current={open === row.step.id}
             pressed={story.press === row.step.id}
-            resting={story.rest === row.step.id}
             nested={nested}
             split={split}
             onOpen={() => onOpen(row.step.id)}
@@ -409,7 +405,19 @@ function Trace({
 
 /* ---------- The step's details ---------- */
 
-function DataCard({ title, value }: { title: string; value: { readonly [key: string]: Value } }) {
+/** The new reply, with the part of it the named cursor has selected. */
+function Selectable({ text, marked }: { text: string; marked: number }) {
+  return (
+    <>
+      <span data-cursor="output-start" className="inline-block h-5 w-px -mr-px align-top" />
+      <span className={marked ? "bg-[#b4d5fe]" : ""}>{text.slice(0, marked)}</span>
+      {text.slice(marked)}
+      <span data-cursor="output-end" className="inline-block h-5 w-px -ml-px align-top" />
+    </>
+  );
+}
+
+function DataCard({ title, value, marked = 0 }: { title: string; value: { readonly [key: string]: Value }; marked?: number }) {
   const keys = Object.entries(value);
   const column = keys.some(([key]) => key.length > 10) ? "w-[126px]" : "w-[120px]";
   return (
@@ -436,8 +444,8 @@ function DataCard({ title, value }: { title: string; value: { readonly [key: str
           <div key={key} className="flex border-b border-(--c-border)/60 px-4 last:border-b-0">
             <dt className={`shrink-0 pt-[7.5px] pb-[8.5px] font-mono leading-5 text-(--c-muted-fg) ${column}`}>{key}</dt>
             {typeof item === "string" ? (
-              <dd className="min-w-0 py-[9.5px] break-words" data-output={title === "Output" ? key : undefined}>
-                {item}
+              <dd className="min-w-0 py-[9.5px] break-words">
+                {title === "Output" && key === "text" ? <Selectable text={item} marked={marked} /> : item}
               </dd>
             ) : (
               <dd className="min-w-0 py-2 font-mono break-words whitespace-pre-wrap">{JSON.stringify(item, null, 2)}</dd>
@@ -606,7 +614,7 @@ function Details({
       </div>
       <div className="mt-4 space-y-4">
         <DataCard title="Input" value={step.input} />
-        <DataCard title="Output" value={step.output} />
+        <DataCard title="Output" value={step.output} marked={step.id === "replay" ? story.marked : 0} />
       </div>
     </div>
   );
@@ -654,10 +662,18 @@ export function Console({ player }: { player: Player }) {
     if (sheet.current) sheet.current.scrollTop = 0;
   }, [story.open]);
 
+  // Wide, the page moves down to an open step. Narrow, it stays at its end, where the reply and the trace fit together.
   useEffect(() => {
-    for (const box of [page.current, sheet.current]) {
-      box?.scrollTo({ top: story.scrolled ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
-    }
+    const box = page.current;
+    if (!box) return;
+    const narrow = box.clientWidth < 1024 * 0.7;
+    const down = narrow ? rows.length > 0 : story.lowered;
+    box.scrollTo({ top: down ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
+  }, [story.lowered, story.open, rows.length, finished, player.still]);
+
+  useEffect(() => {
+    const box = sheet.current;
+    box?.scrollTo({ top: story.scrolled ? box.scrollHeight : 0, behavior: player.still ? "instant" : "smooth" });
   }, [story.scrolled, player.still]);
 
   const open = (id: StepId) => act(() => ({ open: id, editing: false }));
@@ -809,7 +825,7 @@ export function Console({ player }: { player: Player }) {
               ref={sheet}
               data-open={story.open !== null}
               inert={story.open === null}
-              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-y-auto rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) [scrollbar-width:none] @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-[704px] @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${story.open ? "" : "@5xl:hidden"}`}
+              className={`console-sheet absolute inset-x-0 bottom-0 z-20 h-[88%] overflow-y-auto rounded-t-xl border-t border-(--c-border) bg-white shadow-(--c-shadow-pop) [scrollbar-width:none] @5xl:relative @5xl:bottom-auto @5xl:h-auto @5xl:max-h-[588px] @5xl:w-[480px] @5xl:shrink-0 @5xl:rounded-none @5xl:border-t-0 @5xl:border-l @5xl:bg-transparent @5xl:shadow-none ${story.open ? "" : "@5xl:hidden"}`}
             >
               {details}
             </div>

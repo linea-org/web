@@ -1,14 +1,17 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/landing/button";
 import { SiteHeader } from "@/components/landing/site-header";
 import { Desktop } from "@/components/scene/desktop";
 import { PLATFORM_URL } from "@/lib/docs";
+import canyon from "@/public/linea/scene/canyon-day.webp";
 import "./scene.css";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
 /**
- * The first screen: words on plain paper, then a computer with Linea running on it. The one button is the waitlist,
+ * The first screen: words on plain paper, which melts into a painted canyon. A computer with Linea running on it stands
+ * there on a shelf of rock. The one button is the waitlist,
  * because the console below already plays the demo and has its own Replay button.
  */
 export function ScenePage() {
@@ -17,26 +20,32 @@ export function ScenePage() {
       <div className="sticky top-0 z-40 mx-auto w-full max-w-[80rem]">
         <SiteHeader />
       </div>
-      <main className="relative flex-1 pb-12">
+      <main className="relative flex flex-1 flex-col">
         <div className="scene-words px-5 text-center sm:px-8">
-          <h1 className="scene-rise font-serif leading-[1.04] font-normal tracking-[-0.03em] text-balance" style={{ ...order(0), "--from": 1 } as CSSProperties}>
+          <p className="scene-rise scene-eyebrow text-sm leading-5 font-medium tracking-tight" style={order(0)}>
+            AI agent runtime
+          </p>
+          <h1 className="scene-rise font-serif leading-[1.04] font-normal tracking-[-0.03em] text-balance" style={{ ...order(1), "--from": 1 } as CSSProperties}>
             Run AI agents in production.
             <br />
             <em className="italic">Replay the step that failed.</em>
           </h1>
           <p
             className="scene-rise scene-sentence mx-auto max-w-[24rem] text-base leading-6 text-balance sm:max-w-none text-(--scene-sentence) sm:text-lg sm:leading-7"
-            style={order(1)}
+            style={order(2)}
           >
             Linea runs your agent, saves every step, and lets you rerun just the one that went wrong.
           </p>
-          <div className="scene-rise scene-button flex justify-center" style={order(2)}>
+          <div className="scene-rise scene-button flex justify-center" style={order(3)}>
             <Button href={PLATFORM_URL} externalIcon={false} className="h-10! px-4!">
               Join the waitlist
             </Button>
           </div>
         </div>
-        <div className="scene-rise scene-desk" style={{ ...order(3), "--rise": "28px" } as CSSProperties}>
+        <div className="scene-desk">
+          <div aria-hidden className="scene-canyon">
+            <Image src={canyon} alt="" fill preload sizes="(min-width: 40rem) max(100vw, 1500px), 480px" />
+          </div>
           <Desktop />
         </div>
       </main>

@@ -26,10 +26,12 @@ export type Story = {
   /** The console sends the replay, closes the details, waits for the new step, then opens it. */
   replay: "idle" | "sending" | "waiting" | "done";
   replayOutput: string;
-  /** The page has been scrolled down to the new output. */
+  /** The page has been scrolled down, so the open step is in full view. */
+  lowered: boolean;
+  /** The step's details have been scrolled down to the output. */
   scrolled: boolean;
-  /** The step the named cursor rests on, which brings up the console's card about it. */
-  rest: StepId | null;
+  /** How many characters of the new reply the named cursor has selected. */
+  marked: number;
   /** What the named cursor is pressing right now. */
   press: StepId | "replay-button" | "run-button" | null;
   /** The iPhone beside the desktop: the list of active runs, then this run's own screen. */
@@ -65,6 +67,7 @@ const AT = {
   reply: 3750,
   followUp: 4700,
   openDraft: 6050,
+  lower: 6300,
   openEditor: 7250,
   select: 8050,
   type: 8350,
@@ -72,8 +75,9 @@ const AT = {
   run: 10250,
   waiting: 10600,
   replayed: 11750,
-  scroll: 12650,
-  rest: 14050,
+  scroll: 12350,
+  mark: 13550,
+  marked: 14150,
   leave: 16900,
   tapRun: 4350,
   openRun: 4480,
@@ -118,8 +122,10 @@ export function sceneAt(t: number): Story {
     config: configWith(`${PROMPT_START}${words}.`),
     replay: t < AT.run ? "idle" : t < AT.waiting ? "sending" : t < AT.replayed ? "waiting" : "done",
     replayOutput: FIXED_REPLY,
+    lowered: t >= AT.lower && t < AT.leave,
     scrolled: t >= AT.scroll && t < AT.leave,
-    rest: t >= AT.rest && t < AT.leave - 300 ? "replay" : null,
+    marked:
+      t < AT.mark || t >= AT.leave ? 0 : Math.min(FIXED_REPLY.length, Math.ceil(((t - AT.mark) / (AT.marked - AT.mark)) * FIXED_REPLY.length)),
     phone: t >= AT.openRun && t < AT.backToList ? "run" : "list",
     listed: t >= AT.start && t < AT.backToList,
     tap: t >= AT.tapRun && t < AT.openRun + 60,
@@ -145,7 +151,7 @@ export function settle(story: Story): Story {
     open: story.replay === "waiting" ? "replay" : story.open,
     editing: story.editing && story.replay === "idle",
     replay: story.replay === "idle" ? "idle" : "done",
-    rest: null,
+    marked: 0,
     press: null,
     tap: false,
   };
@@ -170,8 +176,9 @@ export const MOVES: readonly Move[] = [
   { from: 7890, to: 8230, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
   { from: 8420, to: 8900, target: "run-button", x: 2.2, y: 0.9, bow: 0.1 },
   { from: 9650, to: 10130, target: "run-button", x: 0.55, y: 0.62, bow: 0.14 },
-  { from: 11900, to: 12500, target: "app", x: 0.9, y: 0.5, bow: -0.1 },
-  { from: 13050, to: 13650, target: "replay", x: 0.33, y: 0.6, bow: 0.12 },
+  { from: 11900, to: 12400, target: "app", x: 0.84, y: 0.6, bow: -0.1 },
+  { from: 12850, to: 13450, target: "output-start", x: 0, y: 0.6, bow: 0.12 },
+  { from: 13550, to: 14150, target: "output-end", x: 1, y: 0.62, bow: 0.02 },
   { from: 16500, to: 17200, target: "app", x: 0.66, y: 0.96, bow: 0.1 },
 ];
 
