@@ -44,4 +44,38 @@ describe("trackEvent and consent", () => {
     trackEvent("waitlist_click", { location: "hero" });
     expect(gtag).toHaveBeenCalledWith("event", "waitlist_click", { location: "hero" });
   });
+
+  it("reports whether the event was taken", async () => {
+    expect((await load(null)).trackEvent("demo_start")).toBe(false);
+    expect((await load("granted")).trackEvent("demo_start")).toBe(true);
+  });
+});
+
+describe("cta_click parameters", () => {
+  const page = { origin: "https://www.getlinea.app", pathname: "/" };
+  const params = async (placement: string, href: string, name?: string) => {
+    const { ctaParams } = await import("./analytics");
+    return ctaParams(placement, new URL(href, "https://www.getlinea.app/"), page, name);
+  };
+
+  it.each([
+    ["header", "/runtime", "header_runtime", "/runtime"],
+    ["header", "/", "header_home", "/"],
+    ["blog", "/blog/what-is-an-ai-agent-runtime", "blog_blog_what_is_an_ai_agent_runtime", "/blog/what-is-an-ai-agent-runtime"],
+    ["footer", "https://docs.getlinea.app", "footer_docs", "docs.getlinea.app"],
+    ["footer", "https://docs.getlinea.app/docs/getting-started", "footer_docs_getting_started", "docs.getlinea.app/docs/getting-started"],
+    ["header", "https://platform.getlinea.app", "header_waitlist", "platform.getlinea.app"],
+    ["footer", "https://github.com/linea-org/linea", "footer_github", "github.com/linea-org/linea"],
+    ["hero", "#replay-demo", "hero_replay_demo", "#replay-demo"],
+  ])("names a %s link to %s", async (placement, href, cta_id, destination) => {
+    expect(await params(placement, href)).toEqual({ cta_id, placement, destination });
+  });
+
+  it("prefers the link's own name and drops the query", async () => {
+    expect(await params("header", "/blog/latest?ref=menu", "featured")).toEqual({
+      cta_id: "header_featured",
+      placement: "header",
+      destination: "/blog/latest",
+    });
+  });
 });

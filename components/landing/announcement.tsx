@@ -24,7 +24,7 @@ export function Announcement() {
 
   return (
     // An inset rounded bar at every width, on the same side gutters as the header and sections.
-    <div className="lp-announce relative z-10 px-5 pt-3 sm:px-8">
+    <div data-cta-placement="announcement" className="lp-announce relative z-10 px-5 pt-3 sm:px-8">
       <Link
         href={item.href}
         className="group relative flex h-10 min-w-0 items-center justify-center overflow-hidden rounded-[10px] border border-white/10 bg-[#0f0f10] px-3 text-center text-sm leading-5 text-muted transition-colors hover:bg-[#18181a] sm:px-6"

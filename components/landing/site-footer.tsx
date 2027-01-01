@@ -116,7 +116,7 @@ export function SiteFooter() {
     <Band rule={false}>
       <div className="px-5 pb-5 sm:px-8 sm:pb-8">
         {/* From lg the mascot has its own column at the right, so the link columns reflow to the left and never sit under it or its bubbles. */}
-        <footer data-ga-location="footer" className="lp-surface lp-surface-floor relative overflow-hidden rounded-[14px] px-6 sm:px-10">
+        <footer data-ga-location="footer" data-cta-placement="footer" className="lp-surface lp-surface-floor relative overflow-hidden rounded-[14px] px-6 sm:px-10">
           <div aria-hidden className="lp-noise absolute inset-0" />
           <div className="relative lg:grid lg:min-h-[29rem] lg:grid-cols-[minmax(0,1fr)_8rem] lg:grid-rows-[auto_1fr] lg:gap-x-12 xl:grid-cols-[minmax(0,1fr)_9rem]">
             <div className="flex flex-col gap-8 pt-8 pb-8 sm:gap-10 sm:pt-14 sm:pb-10 lg:flex-row lg:items-center lg:gap-16">

@@ -120,6 +120,7 @@ export function SearchPanel({
 
   return (
     <dialog
+      data-cta-placement="search"
       ref={dialogRef}
       id={id}
       className="lp-search"

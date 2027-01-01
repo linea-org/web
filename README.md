@@ -54,7 +54,7 @@ Blog posts come from Sanity and refresh within about a minute of an edit, with n
 - Sitemap dates for static pages come from `lib/page-dates.ts`. Update a page's date in the same commit that materially changes it. Blog dates come from Sanity.
 - Structured data is built in `lib/schema.ts`.
 - After publishing or materially changing a page, ping IndexNow with `pnpm indexnow` ([docs/indexnow.md](docs/indexnow.md)).
-- Google Analytics events (`waitlist_click`, `view_pricing`, `outbound_click`) are defined in `lib/analytics.ts`. Name a block's `location` with a `data-ga-location` attribute.
+- Google Analytics events (`waitlist_click`, `view_pricing`, `outbound_click`, `cta_click`, `demo_start`, `demo_replay`, `demo_complete`) are defined in `lib/analytics.ts`. Name a block's `location` with a `data-ga-location` attribute, and its `cta_click` placement with `data-cta-placement`.
 
 ## Working in this repo
 

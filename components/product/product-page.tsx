@@ -21,6 +21,7 @@ import {
   LinkCards,
 } from "@/components/landing/blocks";
 import { Faq } from "@/components/landing/faq";
+import { ReplayDemo } from "@/components/landing/replay-demo";
 import { ReadMoreRow } from "@/components/landing/read-more";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { Button, HEADING_GAP } from "@/components/landing/ui";
@@ -30,6 +31,17 @@ import { faqsFor } from "@/lib/faq";
 import type { NavIconName } from "@/lib/nav";
 import type { Product } from "@/lib/product";
 import { breadcrumbGraph } from "@/lib/schema";
+
+function ProductShot({ product, eager = false }: { product: Product; eager?: boolean }) {
+  return (
+    <FramedShot
+      src={product.image}
+      alt={product.imageAlt}
+      eager={eager}
+      sizes="(min-width: 80rem) 80rem, 100vw"
+    />
+  );
+}
 
 function Header({ product }: { product: Product }) {
   return (
@@ -48,12 +60,11 @@ function Header({ product }: { product: Product }) {
         </>
       }
     >
-      <FramedShot
-        src={product.image}
-        alt={product.imageAlt}
-        eager
-        sizes="(min-width: 80rem) 80rem, 100vw"
-      />
+      {product.slug === "replay" ? (
+        <ReplayDemo placement="replay_demo" next={{ href: "/runtime", label: "See the runtime behind it" }} />
+      ) : (
+        <ProductShot product={product} eager />
+      )}
     </PageHero>
   );
 }
@@ -69,6 +80,12 @@ function How({ product }: { product: Product }) {
       <div className={HEADING_GAP}>
         <FlowSteps items={product.how.steps} />
       </div>
+      {/* The replay page opens with the demo, so its console screenshot sits here instead. */}
+      {product.slug === "replay" ? (
+        <div className={HEADING_GAP}>
+          <ProductShot product={product} />
+        </div>
+      ) : null}
     </Section>
   );
 }

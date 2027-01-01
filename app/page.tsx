@@ -15,12 +15,21 @@ export default function Home() {
       <JsonLd data={faqGraph()} />
       <main>
         <Hero />
-        <Features />
+        {/* data-cta-placement names a section for GA4's cta_click (lib/analytics.ts). */}
+        <div data-cta-placement="features">
+          <Features />
+        </div>
         <Proof />
-        <ReadMoreRow />
-        <Blog />
+        <div data-cta-placement="read_more">
+          <ReadMoreRow />
+        </div>
+        <div data-cta-placement="blog">
+          <Blog />
+        </div>
         <Faq />
-        <Close />
+        <div data-cta-placement="closing">
+          <Close />
+        </div>
       </main>
     </SiteChrome>
   );

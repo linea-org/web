@@ -33,14 +33,17 @@ export function Container({
   children,
   className = "",
   gaLocation,
+  ctaPlacement,
 }: {
   children: ReactNode;
   className?: string;
   /** Names this block for the GA4 `location` parameter (see lib/analytics.ts). */
   gaLocation?: string;
+  /** Turns on `cta_click` for the links inside and names their placement (see lib/analytics.ts). */
+  ctaPlacement?: string;
 }) {
   return (
-    <div data-ga-location={gaLocation} className={`px-5 sm:px-8 ${className}`}>
+    <div data-ga-location={gaLocation} data-cta-placement={ctaPlacement} className={`px-5 sm:px-8 ${className}`}>
       {children}
     </div>
   );

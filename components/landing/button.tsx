@@ -40,6 +40,7 @@ export function Button({
   iconOnly = false,
   label,
   className = "",
+  ctaId,
   children,
 }: {
   href: string;
@@ -49,6 +50,8 @@ export function Button({
   iconOnly?: boolean;
   label?: string;
   className?: string;
+  /** Names this button in GA4's cta_click when its destination is not a good name (see lib/analytics.ts). */
+  ctaId?: string;
   children: ReactNode;
 }) {
   const external = /^https?:\/\//.test(href);
@@ -66,6 +69,7 @@ export function Button({
         href={href}
         className={classes}
         aria-label={iconOnly ? label : undefined}
+        data-cta-id={ctaId}
         target="_blank"
         rel="noreferrer"
       >
@@ -79,6 +83,7 @@ export function Button({
       href={href}
       className={classes}
       aria-label={iconOnly ? label : undefined}
+      data-cta-id={ctaId}
     >
       {content}
     </Link>

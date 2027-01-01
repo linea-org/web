@@ -13,7 +13,7 @@ import {
 
 const subscribe = () => () => {};
 
-/** Sends waitlist_click and outbound_click (see lib/analytics.ts) from a single document listener. */
+/** Sends cta_click, waitlist_click and outbound_click (see lib/analytics.ts) from a single document listener. */
 function LinkClickTracking() {
   useEffect(() => {
     document.addEventListener("click", trackLinkClick);

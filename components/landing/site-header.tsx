@@ -38,6 +38,7 @@ function FeaturedCard({ featured }: { featured: Featured }) {
   return (
     <Link
       href={featured.href}
+      data-cta-id="featured"
       className={`lp-surface group/featured relative flex flex-1 flex-col justify-between gap-4 overflow-hidden rounded-[10px] p-5 ring-1 ring-white/20 ring-inset ${featured.surface}`}
     >
       <span aria-hidden className="lp-noise absolute inset-0" />
@@ -175,7 +176,7 @@ function NavEntry({ item }: { item: NavItem }) {
 export async function SiteHeader() {
   return (
     <Band sticky rule={false}>
-      <header data-ga-location="nav" className="relative flex h-14 items-center justify-between px-5 sm:px-8">
+      <header data-ga-location="nav" data-cta-placement="header" className="relative flex h-14 items-center justify-between px-5 sm:px-8">
         <div className="flex min-w-0 items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5">
             <Logo />

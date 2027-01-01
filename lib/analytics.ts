@@ -13,13 +13,27 @@
  *   waitlist_click  { location }
  *   view_pricing    {}
  *   outbound_click  { destination, location }
+ *   cta_click       { cta_id, placement, destination }  every link inside a `data-cta-placement` block
+ *   demo_start      { placement }                       the replay demo (components/landing/replay-demo.tsx)
+ *   demo_replay     { placement, prompt }
+ *   demo_complete   { placement }
+ *
+ * A waitlist or GitHub link in such a block sends cta_click as well as its own event, so never add the two up.
+ * GA4's enhanced measurement also sends its own `click` for links that leave getlinea.app.
  */
 
 import { currentConsent } from "@/lib/consent";
 
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
-export type AnalyticsEvent = "waitlist_click" | "view_pricing" | "outbound_click";
+export type AnalyticsEvent =
+  | "waitlist_click"
+  | "view_pricing"
+  | "outbound_click"
+  | "cta_click"
+  | "demo_start"
+  | "demo_replay"
+  | "demo_complete";
 
 declare global {
   interface Window {
@@ -38,9 +52,10 @@ export function onLiveHost(): boolean {
 const GTAG_POLL_MS = 250;
 const GTAG_POLL_TRIES = 40;
 
-export function trackEvent(name: AnalyticsEvent, params: Record<string, string> = {}): void {
+/** Returns whether the event was taken: false when analytics is off or the visitor has not accepted it. */
+export function trackEvent(name: AnalyticsEvent, params: Record<string, string> = {}): boolean {
   if (!GA_ID || typeof window === "undefined" || !onLiveHost() || currentConsent() !== "granted") {
-    return;
+    return false;
   }
 
   let tries = 0;
@@ -53,6 +68,8 @@ export function trackEvent(name: AnalyticsEvent, params: Record<string, string> 
   };
 
   send();
+
+  return true;
 }
 
 /** Where a click happened: the nearest `data-ga-location`, else the page it is on. */
@@ -84,10 +101,53 @@ function underPath(pathname: string, base: string): boolean {
   return path === base || path.startsWith(`${base}/`);
 }
 
+/** Hosts whose links are named after the place, not the URL, so a changed invite or repo path keeps its id. */
+const CTA_HOSTS: Record<string, string> = {
+  "platform.getlinea.app": "waitlist",
+  "github.com": "github",
+  "x.com": "x",
+  "linkedin.com": "linkedin",
+  "discord.gg": "discord",
+};
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+/**
+ * The cta_click parameters for a link. `cta_id` is `<placement>_<name>`. The name is the link's own `data-cta-id`,
+ * else it comes from the destination (`header_runtime`, `footer_docs_getting_started`), never from the link text,
+ * so rewording a link does not start a new id. The destination drops the query and, for other pages, the hash.
+ */
+export function ctaParams(
+  placement: string,
+  url: URL,
+  page: { origin: string; pathname: string },
+  name?: string,
+): { cta_id: string; placement: string; destination: string } {
+  const host = url.hostname.toLowerCase().replace(/^www\./, "");
+  const internal = url.origin === page.origin;
+  const jump = internal && url.pathname === page.pathname && url.hash !== "";
+  const path = url.pathname.replace(/\/$/, "");
+
+  let destination = `${host}${path}`;
+  let fallback = CTA_HOSTS[host] ?? slug(destination);
+  if (jump) {
+    destination = url.hash;
+    fallback = slug(url.hash);
+  } else if (internal) {
+    destination = path || "/";
+    fallback = slug(path) || "home";
+  } else if (host === "docs.getlinea.app") {
+    fallback = slug(`docs ${path.replace(/^\/docs(?=\/|$)/, "")}`);
+  }
+
+  return { cta_id: `${placement}_${name ?? fallback}`, placement, destination };
+}
+
 /**
  * One delegated click handler for the whole site, so no link needs its own `onClick`:
  *  - waitlist_click: a link to platform.getlinea.app (the waitlist) or a /waitlist page.
  *  - outbound_click: a link to github.com/linea-org, x.com/getlinea_ai or linkedin.com/company/getlinea.
+ *  - cta_click: any link inside a `data-cta-placement` block (the header, the footer and the landing page's sections).
  * Mark a section with `data-ga-location="hero"` (or nav, pricing, blog...) to name the `location`.
  */
 export function trackLinkClick(event: MouseEvent): void {
@@ -105,6 +165,11 @@ export function trackLinkClick(event: MouseEvent): void {
     url = new URL(link.href, window.location.href);
   } catch {
     return;
+  }
+
+  const placement = link.closest<HTMLElement>("[data-cta-placement]")?.dataset.ctaPlacement;
+  if (placement) {
+    trackEvent("cta_click", ctaParams(placement, url, window.location, link.dataset.ctaId));
   }
 
   const host = url.hostname.toLowerCase();

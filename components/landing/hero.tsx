@@ -3,9 +3,9 @@ import { Cat } from "@/components/landing/cat";
 import { CodeSwitcher } from "@/components/code/code-switcher";
 import { Band } from "@/components/landing/frame";
 import { HeroGlow } from "@/components/landing/hero-glow";
-import { PlatformShot } from "@/components/media/platform-shot";
+import { ReplayDemo } from "@/components/landing/replay-demo";
 import { LinkCards } from "@/components/landing/blocks";
-import { PageLabel, SectionHeading } from "@/components/landing/section";
+import { ArrowLink, PageLabel, SectionHeading } from "@/components/landing/section";
 import {
   Button,
   Container,
@@ -16,9 +16,9 @@ import {
 import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 import { highlightCode } from "@/lib/highlight";
 import { getProduct } from "@/lib/product";
-import { SHOTS } from "@/lib/shots";
+import { REPLAY_DEMO_ID } from "@/lib/replay-demo";
 
-/** The hero panel shows real artifacts from the product pages, not invented SDK calls. */
+/** The "Under the hood" panel shows real artifacts from the product pages, not invented SDK calls. */
 const SAMPLES = [
   { id: "graph", label: "Graph", slug: "runtime" },
   { id: "replay", label: "Replay input", slug: "replay" },
@@ -112,41 +112,38 @@ export async function Hero() {
     <>
       <Band rule={false} className="relative">
         <HeroGlow />
-        <Container gaLocation="hero" className={`relative z-10 flex flex-col items-center pt-14 text-center sm:pt-16 lg:pt-20 ${SECTION_PB}`}>
-          <PageLabel>The AI agent runtime and control plane</PageLabel>
-          <h1 className="mx-auto mt-6 font-serif text-[2.75rem] leading-[1.02] font-normal tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.75rem]">
-            Build and operate
+        <Container gaLocation="hero" ctaPlacement="hero" className={`relative z-10 flex flex-col items-center pt-10 text-center sm:pt-12 lg:pt-14 ${SECTION_PB}`}>
+          <PageLabel>AI agent runtime</PageLabel>
+          <h1 className="mx-auto mt-5 font-serif text-[2.25rem] leading-[1.05] font-normal tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.5rem]">
+            Run AI agents in production.
             <br />
-            <em className="text-[#c9dcf5] italic">production agents.</em>
+            <em className="text-[#c9dcf5] italic">Replay the step that failed.</em>
           </h1>
-          <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-muted">
-            You ship the agent. Linea executes the graph, holds the
-            checkpoint, and gives you the loop to replay a failure and publish
-            a fix.
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-balance text-muted">
+            Linea is an AI agent runtime: a hosted service that runs your
+            agent&rsquo;s workflow and saves every step. When one step goes
+            wrong, fix it and rerun only that step. For teams that already have
+            an agent and need it to run reliably.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Button href={`#${REPLAY_DEMO_ID}`} ctaId="replay_demo">
+              Replay a failed run
+            </Button>
+            <Button href={PLATFORM_URL} variant="secondary" externalIcon={false}>
               Join the waitlist
             </Button>
-            <Button href="/runtime" variant="secondary" shortcut="a">
-              Explore the platform
-            </Button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 text-sm text-muted">
+            <ArrowLink href="/runtime">How the runtime works</ArrowLink>
+            <span>Free during early access</span>
           </div>
           <Cat
             priority
-            sizes="11rem"
-            className="mt-10 w-28 drop-shadow-[0_10px_16px_rgba(255,255,255,0.16)] sm:mt-12 lg:w-36"
+            sizes="6rem"
+            className="mt-6 w-16 drop-shadow-[0_10px_16px_rgba(255,255,255,0.16)] lg:w-20"
           />
-          {/* Glass frame: the plain screenshot sits in a frosted pane over the glow. */}
-          <div className="relative -mt-px w-full rounded-[18px] border border-white/15 bg-white/[0.06] p-1.5 shadow-[0_40px_80px_-24px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.18)] backdrop-blur-md sm:p-2.5">
-            <div className="overflow-hidden rounded-[12px] bg-black ring-1 ring-white/10">
-              <PlatformShot
-                eager
-                src={SHOTS.dashboard}
-                alt="The Linea console home with workflows, open signals, and recent executions"
-                sizes="(min-width: 80rem) 80rem, 100vw"
-              />
-            </div>
+          <div className="-mt-px w-full">
+            <ReplayDemo placement="home_demo" next={{ href: "/replay", label: "See how replay works" }} />
           </div>
         </Container>
       </Band>
@@ -159,7 +156,7 @@ export async function Hero() {
             eyebrow="At a glance"
             title="What it is, who it is for, and what it costs."
           />
-          <div className={HEADING_GAP}>
+          <div data-cta-placement="at_a_glance" className={HEADING_GAP}>
             <LinkCards items={AT_A_GLANCE} />
           </div>
         </div>
@@ -247,7 +244,7 @@ export async function Hero() {
             title="Go deeper in the docs."
             lead="How the host is built, which API you call, and how to contribute."
           />
-          <div className={HEADING_GAP}>
+          <div data-cta-placement="docs_cards" className={HEADING_GAP}>
             <LinkCards items={DOCS_LINKS} />
           </div>
         </div>

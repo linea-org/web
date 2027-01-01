@@ -8,7 +8,7 @@
  * dates from the posts themselves (see app/sitemap.ts).
  */
 export const PAGE_DATES = {
-  "/": "2026-12-11",
+  "/": "2027-01-01",
   "/about": "2026-12-11",
   "/audience": "2026-11-22",
   "/research": "2026-12-11",
@@ -18,11 +18,11 @@ export const PAGE_DATES = {
   "/sdk": "2026-11-22",
   "/faq": "2026-11-18",
   "/runtime": "2026-12-03",
-  "/replay": "2026-12-11",
+  "/replay": "2027-01-01",
   "/memory": "2026-11-22",
   "/developers": "2026-12-05",
   "/contact": "2026-12-05",
-  "/privacy": "2026-12-05",
+  "/privacy": "2027-01-01",
   "/terms": "2026-12-05",
 } as const;
 
