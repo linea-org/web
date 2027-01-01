@@ -308,6 +308,14 @@ body:has(.scene-light) {
   margin-top: 1.75rem;
 }
 
+/* The paintings and the cat are scenery: no pointer, finger or selection finds them, only the page they are part of. */
+.scenery {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* The canyon starts as paper just under the button and is all there by the time the rocks begin. */
 .scene-canyon {
   position: absolute;
@@ -318,6 +326,10 @@ body:has(.scene-light) {
 }
 
 .scene-canyon img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 84% 0;
 }
@@ -329,7 +341,15 @@ body:has(.scene-light) {
   height: 12.5rem;
   margin-top: -1.1rem;
   padding-top: 1.75rem;
-  background: url("/linea/scene/shelf.webp") 30% 0 / 1100px auto no-repeat;
+}
+
+.scene-shelf::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/linea/scene/shelf.avif") 30% 0 / 1100px auto no-repeat;
+  pointer-events: none;
 }
 
 @media (min-width: 64rem) {
@@ -351,6 +371,9 @@ body:has(.scene-light) {
     height: max(16.5rem, 18.33vw);
     margin-top: -2.5rem;
     padding-top: 4.9rem;
+  }
+
+  .scene-shelf::before {
     background-position: 50% 0;
     background-size: max(100%, 1440px) auto;
   }
@@ -374,11 +397,6 @@ body:has(.scene-light) {
   background: rgb(253 246 232 / 0.78);
   box-shadow: 0 0 0 1px rgb(31 24 19 / 0.13);
   color: #1f1813;
-}
-
-.scene-player-note {
-  margin-left: 0.5rem;
-  font-size: 0.8125rem;
 }
 
 .scene-part {
@@ -444,15 +462,6 @@ body:has(.scene-light) {
     width: auto;
     clip-path: none;
   }
-
-  .scene-player-note {
-    position: absolute;
-    top: 0.75rem;
-    right: 1.25rem;
-    margin: 0;
-    line-height: 1.25rem;
-    pointer-events: none;
-  }
 }
 
 /* ---------- The sections below the first screen ---------- */
@@ -469,7 +478,7 @@ body:has(.scene-light) {
 }
 
 .part h2 {
-  font-size: clamp(2rem, 8.4vw, 3.25rem);
+  font-size: clamp(1.875rem, 7.8vw, 2.875rem);
 }
 
 .part-sentence {
@@ -554,7 +563,7 @@ body:has(.scene-light) {
 
 .approval-later {
   --w: 414;
-  --h: 690;
+  --h: 660;
   --room: min(100vw - 2.5rem, 24rem);
 }
 
@@ -567,77 +576,31 @@ body:has(.scene-light) {
   color: #09090b;
   text-align: left;
   box-shadow:
-    0 0 0 0.75px rgb(0 0 0 / 0.28),
-    0 10px 22px -4px rgb(40 20 8 / 0.24),
-    0 30px 60px -14px rgb(40 20 8 / 0.45);
+    0 0 0 0.75px rgb(40 20 8 / 0.24),
+    0 8px 20px -6px rgb(64 38 20 / 0.16),
+    0 36px 72px -20px rgb(64 38 20 / 0.34);
 }
 
 /*
- * One picture melts into the next through the same warm haze the first screen starts in. Only a rock that stands in
- * front of something has an edge.
+ * 1 to 3. One sheet of paper between the two paintings, a little warmer towards the evening. Its windows are what is
+ * there to see, so nothing stands behind them.
  */
-.part-haze {
-  position: absolute;
-  z-index: -2;
-  inset: -13rem 0 auto;
-  height: 38rem;
-  background: linear-gradient(transparent, rgb(246 239 226 / 0.1) 7%, rgb(246 239 226 / 0.42) 17%, rgb(246 239 226 / 0.82) 27%, #f6efe2 34% 42%, rgb(246 239 226 / 0.8) 55%, rgb(246 239 226 / 0.35) 78%, transparent);
-  pointer-events: none;
+.parts {
+  position: relative;
+  padding: 4.5rem 0 6rem;
+  background: linear-gradient(#f6efe2 30%, #f5e9da 70%, #f4e1d0);
 }
 
-/* 1. The front of the shelf goes on down. */
-.part-crash {
-  --scene-sentence: #fff3e6;
-  padding: 3.75rem 0 7rem;
-  color: #fff6ea;
+.parts .part + .part {
+  margin-top: 6.5rem;
 }
 
-.part-wall {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  overflow: hidden;
-  background: #7d332b;
-}
-
-.part-wall img {
-  position: absolute;
-  top: 0;
-  left: 30%;
-  width: 1100px;
-  max-width: none;
-  height: auto;
-  transform: translateX(-30%);
-}
-
-/* A slow patch of sun on the rock. */
-.part-light {
-  position: absolute;
-  top: 22%;
-  left: -20%;
-  width: 70%;
-  height: 76%;
-  background: radial-gradient(closest-side, rgb(255 190 130 / 0.16), transparent);
-}
-
-/* 2. The canyon from its far rim. */
-.part-approval {
-  padding: 2.5rem 0 11rem;
-}
-
-.part-rim,
 .part-dusk {
   position: absolute;
   z-index: -1;
   overflow: hidden;
 }
 
-.part-rim {
-  inset: 0;
-  z-index: -3;
-}
-
-.part-rim img,
 .part-dusk img {
   position: absolute;
   inset: 0;
@@ -653,8 +616,8 @@ body:has(.scene-light) {
   left: 20px;
   height: 44px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(64 28 24 / 0.72), rgb(84 42 40 / 0.3) 60%, transparent);
-  filter: blur(5px);
+  background: radial-gradient(closest-side, rgb(64 36 20 / 0.5), rgb(84 52 34 / 0.2) 60%, transparent);
+  filter: blur(6px);
 }
 
 .approval-fit .fit-in > .approval-shade {
@@ -724,24 +687,6 @@ body:has(.scene-light) {
   transform: scale(1.25);
 }
 
-/* 3. The canyon again, late in the afternoon. */
-.part-memory {
-  padding: 1.5rem 0 17rem;
-}
-
-.part-canyon {
-  position: absolute;
-  z-index: -1;
-  inset: 7rem 0 0;
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 13rem);
-}
-
-.part-canyon img {
-  object-fit: cover;
-  object-position: 62% 0;
-}
-
 .memory-window {
   position: absolute;
   inset: 0;
@@ -750,52 +695,66 @@ body:has(.scene-light) {
     transform 420ms var(--scene-ease-drawer);
 }
 
-.memory-window[data-in="false"] {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-/*
- * 4. The last light: one picture from the first stars down to the near ledge, which the footer is made of. --u is one
- * pixel of that ledge as it was painted, 1440 wide.
- */
-.scene {
-  --u: 0.764px;
-}
-
-@media (min-width: 40rem) {
-  .scene {
-    --u: calc(max(100vw, 1440px) / 1440);
+@media (max-width: 63.99rem) {
+  .memory-window[data-in="false"] {
+    opacity: 0;
+    transform: translateY(20px);
   }
 }
 
+/*
+ * 4. The last light. All of it, from the first stars to the ledge, is in one window. --u is one pixel of the ledge as
+ * it was painted: it follows the height of the window, and a wide window only shows more of the picture to each side.
+ */
+.scene {
+  --u: 1px;
+}
+
+@media (min-width: 48rem) {
+  .scene {
+    --u: max(clamp(0.82px, 100svh / 900, 1.15px), 100vw / 2880);
+  }
+}
+
+/* Its own colour is the ground's, until the ledge has loaded. */
 .part-closing {
-  --scene-sentence: #f1e4de;
-  height: 41rem;
-  padding: 4.5rem 0 0;
+  height: 44rem;
+  background: #4a2a48;
   color: #fff3e6;
 }
 
+.part-closing .part-in {
+  position: absolute;
+  inset: 0 0 calc(var(--u) * 455);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.part-closing h2 {
+  font-size: min(8.6vw, 3.25rem);
+}
+
+/* The ledge hides its foot. Night comes down over the paper in the colours of the sunset. */
 .part-dusk {
-  inset: -15rem 0 calc(var(--u) * -40);
-  mask-image: linear-gradient(transparent, rgb(0 0 0 / 0.12) 3rem, rgb(0 0 0 / 0.5) 7.5rem, rgb(0 0 0 / 0.88) 12rem, #000 15rem);
+  inset: 0 0 calc(var(--u) * 84);
+  background: #2c315f;
 }
 
 .part-dusk img {
-  inset: 15rem 0 0;
-  height: calc(100% - 15rem);
   object-position: 50% 100%;
-  mask-image: linear-gradient(transparent, #000 9rem);
+  mask-image: linear-gradient(transparent, #000 7rem);
 }
 
-/* The sky goes on above the picture, in the colour the picture starts with. */
-.part-dusk {
-  background: #2f3464;
+@media (max-width: 47.99rem) {
+  .part-star[data-low="true"] {
+    display: none;
+  }
 }
 
 .part-star {
   position: absolute;
-  margin-top: 15rem;
   border-radius: 50%;
   background: #fff4e2;
   opacity: 0.75;
@@ -818,27 +777,28 @@ body:has(.scene-light) {
   color: var(--scene-sentence);
 }
 
-/* The edge of the ledge is 236 down the picture, and that edge is where the footer starts. */
+/* The edge of the ledge is 350 down the picture, and that edge is where the footer starts. */
 .foot-ledge {
   position: absolute;
   z-index: -1;
-  top: calc(var(--u) * -236);
-  left: calc((100vw - 640px) * 0.564);
-  width: 640px;
-  aspect-ratio: 838 / 620;
-  pointer-events: none;
+  top: calc(var(--u) * -350);
+  left: calc(50% - var(--u) * 384);
+  width: calc(var(--u) * 768);
+  aspect-ratio: 768 / 700;
 }
 
-.foot-ledge img {
+/* It ends in the same dark as the footer, and fades into it. */
+.foot-rock > picture > img {
+  mask-image: linear-gradient(#000 60%, transparent 90%);
   width: 100%;
   height: auto;
 }
 
 .foot-cat {
   position: absolute;
-  top: calc(var(--u) * -132);
-  left: calc(var(--u) * 478);
-  width: calc(var(--u) * 164);
+  top: calc(var(--u) * -112);
+  left: calc(50% + var(--u) * 28);
+  width: calc(var(--u) * 112);
   aspect-ratio: 549 / 719;
 }
 
@@ -846,10 +806,129 @@ body:has(.scene-light) {
   height: 100%;
 }
 
+/* A sheet of the page's own paper, standing against the front of the rock. */
+.foot-post {
+  position: absolute;
+  top: calc(var(--u) * 52);
+  left: 50%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  width: min(20.5rem, 100vw - 2.25rem);
+  height: calc(var(--u) * 284);
+  transform: translateX(-50%);
+}
+
+.post-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 15.5rem;
+  padding: 1.5rem 1.375rem 0.75rem;
+  border-radius: 18px;
+  background: linear-gradient(#fdf6e8, #f7e8d4);
+  color: #1f1813;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 2px 6px rgb(20 8 24 / 0.25),
+    0 24px 48px -16px rgb(20 8 24 / 0.7);
+}
+
+.post-form:is([data-state="subscribed"], [data-state="already"]) {
+  justify-content: center;
+}
+
+.post-title {
+  display: block;
+  font-size: 1.875rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.post-line {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+}
+
+.post-line > input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.875rem;
+  border: 1px solid #8b7462;
+  border-radius: 10px;
+  background: #fffbf3;
+  font-size: 1rem;
+}
+
+.post-line > input::placeholder {
+  color: #75655a;
+  opacity: 1;
+}
+
+.post-line > input[aria-invalid="true"] {
+  border-color: #a8401b;
+}
+
+.post-line > button {
+  height: 3rem;
+  border-radius: 10px;
+  background: #1f1813;
+  color: #fdf6e8;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 160ms var(--ease-out);
+}
+
+.post-line > button:active {
+  transform: scale(0.98);
+}
+
+.post-line > button[aria-disabled="true"] {
+  opacity: 0.7;
+}
+
+.post-line > :focus-visible,
+.post-small > a:focus-visible {
+  outline: 2px solid #1f1813;
+  outline-offset: 2px;
+}
+
+.post-says {
+  outline: none;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.post-says:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+.post-small {
+  margin-top: 0.375rem;
+  color: #5c4a3e;
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+}
+
+.post-small > a {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-trap {
+  position: absolute;
+  left: -200vw;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
 .foot-in {
   max-width: 74rem;
   margin-inline: auto;
-  padding: calc(var(--u) * 96) 1.25rem 0;
+  padding: calc(var(--u) * 92) 1.25rem 0;
   overflow-x: clip;
   overflow-clip-margin: 2rem;
 }
@@ -902,16 +981,6 @@ body:has(.scene-light) {
     padding-inline: 2rem;
   }
 
-  .foot-ledge {
-    left: min(0px, (100vw - 1440px) * 0.8);
-    width: max(100vw, 1440px);
-    aspect-ratio: 1440 / 620;
-  }
-
-  .foot-cat {
-    left: calc(var(--u) * 1080);
-  }
-
   .foot-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -924,6 +993,38 @@ body:has(.scene-light) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+@media (min-width: 48rem) {
+  .part-closing {
+    height: clamp(41rem, 94svh, 68rem);
+  }
+
+  .part-closing h2 {
+    font-size: clamp(3rem, 6.1svh, 3.75rem);
+  }
+
+  .foot-ledge {
+    left: calc(50% - var(--u) * 1440);
+    width: calc(var(--u) * 2880);
+    aspect-ratio: 2880 / 700;
+  }
+
+  .foot-cat {
+    top: calc(var(--u) * -160);
+    left: calc(50% + var(--u) * 75);
+    width: calc(var(--u) * 150);
+  }
+
+  /* The words keep clear of the page's header above them. */
+  .part-closing .part-in {
+    top: 3rem;
+    bottom: calc(var(--u) * 505);
+  }
+
+  .foot-post {
+    width: 23rem;
   }
 }
 
@@ -956,24 +1057,18 @@ body:has(.scene-light) {
     margin-top: 0.375rem;
   }
 
-  .part-wall img {
-    left: 50%;
-    width: max(100%, 1440px);
-    transform: translateX(-50%);
-  }
-
-  .part-crash {
-    padding: 4.75rem 0 9rem;
-  }
-
   .crash-later {
     --w: 1280;
     --h: 720;
     --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.777);
   }
 
-  .part-approval {
-    padding: 3.5rem 0 14rem;
+  .parts {
+    padding: 6.5rem 0 7.5rem;
+  }
+
+  .parts .part + .part {
+    margin-top: 8.5rem;
   }
 
   .part-approval .part-sentence,
@@ -981,8 +1076,7 @@ body:has(.scene-light) {
     text-wrap: balance;
   }
 
-  .part-approval .part-words,
-  .part-closing .part-in {
+  .part-approval .part-words {
     text-align: center;
   }
 
@@ -1023,10 +1117,6 @@ body:has(.scene-light) {
     top: 0;
   }
 
-  .part-memory {
-    padding: 2rem 0 20rem;
-  }
-
   .part-memory .part-words {
     text-align: center;
   }
@@ -1047,11 +1137,6 @@ body:has(.scene-light) {
 
   .memory-recalled {
     left: auto;
-  }
-
-  .part-closing {
-    height: clamp(50rem, max(92svh, 48vw), 84rem);
-    padding-top: clamp(4.5rem, 11svh, 9rem);
   }
 
   .foot-grid {
@@ -1138,17 +1223,16 @@ body:has(.scene-light) {
   left: -12%;
   width: max(124%, 1200px);
   aspect-ratio: 4;
-  background: url("/linea/scene/clouds-day.webp") 0 0 / 100% 100% no-repeat;
+  background: url("/linea/scene/clouds-day.avif") 0 0 / 100% 100% no-repeat;
 }
 
 .scene-clouds[data-dusk="true"] {
-  top: 15rem;
   height: 45%;
   opacity: 0.35;
 }
 
 .scene-clouds[data-dusk="true"]::before {
-  background-image: url("/linea/scene/clouds-dusk.webp");
+  background-image: url("/linea/scene/clouds-dusk.avif");
 }
 
 /* ---------- Sections arrive once. ---------- */
@@ -1843,21 +1927,32 @@ body:has(.scene-light) {
   }
 }
 
+/* On the ledge it looks down at the links, back, and up at the button. */
+@keyframes cat-look-on {
+  0%,
+  18%,
+  41%,
+  58%,
+  81%,
+  100% {
+    transform: none;
+  }
+  19.2%,
+  40% {
+    transform: translate(-16%, 11%);
+  }
+  59.2%,
+  80% {
+    transform: translate(-13%, -9%);
+  }
+}
+
 @keyframes scene-drift {
   from {
     transform: translateX(-4%);
   }
   to {
     transform: translateX(6%);
-  }
-}
-
-@keyframes scene-light {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(95%);
   }
 }
 
@@ -1893,12 +1988,12 @@ body:has(.scene-light) {
     animation: cat-look 13s var(--ease-out) 1s infinite;
   }
 
-  .scene-clouds::before {
-    animation: scene-drift 70s ease-in-out infinite alternate;
+  .cat-eye[data-late="true"] > .cat-iris {
+    animation-name: cat-look-on;
   }
 
-  .part-light {
-    animation: scene-light 38s ease-in-out infinite alternate;
+  .scene-clouds::before {
+    animation: scene-drift 70s ease-in-out infinite alternate;
   }
 
   .part-star:nth-of-type(3n) {

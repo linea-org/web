@@ -40,7 +40,6 @@ export function Player({
           </span>
         ))}
       </div>
-      <span className="scene-player-note">Simulated example</span>
     </div>
   );
 }

@@ -10,7 +10,10 @@ import { useCursor } from "@/components/scene/use-cursor";
 import { useScene } from "@/components/scene/use-scene";
 import { AppWindow } from "@/components/scene/window";
 
-/** Two runs side by side: the one that saved a rule, and a later one that reads it. A small page shows one at a time. */
+/**
+ * Two runs side by side, both there all the time: the one that saved a rule, and a later one, which waits in the queue
+ * and then reads it. A small page has room for one, so there the later run comes up over the first.
+ */
 export default function Memory() {
   const box = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);

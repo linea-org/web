@@ -18,6 +18,8 @@
  *   demo_replay     { placement, prompt }               every replay (the home page and /replay)
  *   demo_crash      { placement }                       every "Crash the worker" on the home page
  *   demo_complete   { placement }                       once per demo, when the run is fixed or has recovered
+ *   newsletter_submit  { placement }                    the new-posts form was sent; never the address
+ *   newsletter_success { placement }                    and the address was added
  *
  * A waitlist or GitHub link in such a block sends cta_click as well as its own event, so never add the two up.
  * GA4's enhanced measurement also sends its own `click` for links that leave getlinea.app.
@@ -35,7 +37,9 @@ export type AnalyticsEvent =
   | "demo_start"
   | "demo_replay"
   | "demo_crash"
-  | "demo_complete";
+  | "demo_complete"
+  | "newsletter_submit"
+  | "newsletter_success";
 
 declare global {
   interface Window {

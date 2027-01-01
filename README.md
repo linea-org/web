@@ -33,7 +33,7 @@ Without the Sanity project ID the site still renders, but the blog is empty. Wit
 | `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset. Defaults to `production`. |
 | `SANITY_WRITE_TOKEN` | Editor token for scripts that write posts. The site itself never needs it. |
 | `RESEND_API_KEY` | Newsletter contacts. Needs a full-access key; a sending-only key is rejected. |
-| `RESEND_NEWSLETTER_SEGMENT_ID` | Optional segment the newsletter broadcast targets. |
+| `RESEND_NEWSLETTER_SEGMENT_ID` | Segment the newsletter broadcast targets. Optional for the current form; the sign-up on `/preview/light` stays closed without it. |
 
 ## Layout
 

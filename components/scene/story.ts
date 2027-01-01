@@ -10,7 +10,7 @@ import { FIRST, REPLAYED, RIGHT_REVIEW, RUNS, WORKFLOW, type Run, type Step, typ
 /** What the console shows of a run. Every demo on the page draws its console from one of these. */
 export type RunView = {
   run: Run;
-  status: "Running" | "Paused" | "Succeeded";
+  status: "Queued" | "Running" | "Paused" | "Succeeded";
   /** The bars recorded so far. The last one is still running unless `settled`. */
   bars: readonly Bar[];
   settled: boolean;
@@ -65,9 +65,7 @@ export const ANSWER = "This deletes the customers table!";
 
 /** When each thing happens, in milliseconds. One take: each action starts while the last one is still landing. */
 const AT = {
-  start: 420,
-  facts: 500,
-  review: 800,
+  review: 420,
   post: 1700,
   finished: 1950,
   comment: 2000,
@@ -101,7 +99,8 @@ export const PARTS = [
   { label: "Replay one step", at: 7700 },
 ] as const;
 
-const STARTS = [AT.start, AT.facts, AT.review, AT.post, AT.finished];
+/** The run is already under way when the story begins, so its trace is never empty. */
+const STARTS = [0, 0, 0, AT.post, AT.finished];
 
 const PRESSES = [
   { at: AT.openReview, on: "review" },
@@ -153,7 +152,7 @@ export function sceneAt(t: number): Story {
     answer: t >= AT.answer,
     notice: t >= AT.notice && t < AT.noticeGone,
     phone: t >= AT.openRun && t < AT.backToList ? "run" : "list",
-    listed: t >= AT.start && t < AT.backToList,
+    listed: t >= AT.review && t < AT.backToList,
     tap: t >= AT.tapRun && t < AT.openRun + 60,
   };
 }

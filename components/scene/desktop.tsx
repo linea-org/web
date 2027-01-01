@@ -15,7 +15,6 @@ import { ANSWER, CURSOR, PARTS, STORY_MS, sceneAt } from "@/components/scene/sto
 import { useCursor } from "@/components/scene/use-cursor";
 import { useScene } from "@/components/scene/use-scene";
 import linea from "@/public/linea.svg";
-import dusk from "@/public/linea/scene/dusk.webp";
 
 /* ---------- The computer ---------- */
 
@@ -220,11 +219,11 @@ export function Desktop() {
       <Demo says={SAYS} className="desk-fit scene-rise" style={{ "--i": 4, "--rise": "28px" } as CSSProperties}>
         <div ref={desk} className="desk" data-paused={paused}>
           <Computer />
-          <span className="desk-cat">
-            <Cat sizes="160px" />
+          <span aria-hidden className="desk-cat scenery">
+            <Cat />
           </span>
           <div className="desk-screen">
-            <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 1250px, 1px" loading="eager" className="desk-only object-cover" />
+            <Image src="/linea/scene/wallpaper.avif" alt="" fill unoptimized loading="eager" className="desk-only object-cover" />
             <MenuBar />
             <div className="desk-window">
               <BrowserBar run={RUNS.first} />

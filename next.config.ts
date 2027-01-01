@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     qualities: [70, 75],
   },
+  // The paintings and the cat are for this site's own pages.
+  async headers() {
+    return [
+      {
+        source: "/linea/scene/:file(.*\\.avif)",
+        headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       {

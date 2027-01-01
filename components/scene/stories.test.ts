@@ -23,8 +23,8 @@ describe("crash recovery", () => {
     expect(moments[resumed].status).toBe("Running");
   });
 
-  it("goes back to an empty run for the next round", () => {
-    expect(crashAt(0).bars).toEqual([]);
+  it("is under way from the first frame, so the trace is never empty", () => {
+    expect(ids(crashAt(0).bars)).toEqual(["start", "load", "review"]);
   });
 });
 
@@ -48,6 +48,11 @@ describe("memory", () => {
   it("ends on the same rule in both runs", () => {
     expect(last.saved).toMatchObject({ open: SAVED.bars[1].step, mark: { key: "rule", letters: RULE.length } });
     expect(last.recalled).toMatchObject({ open: RECALLED.bars[1].step, mark: { key: "value", letters: RULE.length } });
+  });
+
+  it("shows the next review from the first frame, queued until it starts", () => {
+    expect(memoryAt(0).recalled).toMatchObject({ status: "Queued", bars: [], open: null });
+    for (const { recalled } of every(MEMORY_MS, memoryAt)) expect(recalled.status === "Queued").toBe(recalled.bars.length === 0);
   });
 
   it("starts the next review only after the rule is saved and shown", () => {

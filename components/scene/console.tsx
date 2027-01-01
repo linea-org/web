@@ -236,6 +236,8 @@ function Ticks({ ticks, className }: { ticks: RunView["axis"]["few"]; className:
 
 function Trace({ view }: { view: RunView }) {
   const { bars, fold, axis, open } = view;
+  if (!bars.length) return <p className="flex-1 py-8 text-center text-base leading-6 font-medium tracking-tight">No steps recorded yet</p>;
+
   const split = open !== null;
   const place = fold ? { left: `${fold.from}%`, width: `${fold.to - fold.from}%` } : undefined;
 
@@ -435,6 +437,7 @@ function Details({ step, view }: { step: Step; view: RunView }) {
 /* ---------- The page ---------- */
 
 const BADGE = {
+  Queued: "text-(--c-fg) shadow-[inset_0_0_0_1px_var(--c-border)]",
   Running: "bg-[#006ba826] text-[#0069a8]",
   Paused: "bg-[#bb4d0026] text-[#973c00]",
   Succeeded: "bg-[#00652f26] text-[#016630]",
@@ -475,8 +478,7 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
     "Triggered by webhook",
     `${run.version} · Production`,
     ...(done ? [run.ran, run.cost, run.tokens] : status === "Paused" ? [view.total, "<$0.01", run.tokens] : ["Running…", bars.length > 3 ? "<$0.01" : "$0.00"]),
-    run.started,
-    run.queued,
+    ...(status === "Queued" ? ["—"] : [run.started, run.queued]),
   ];
 
   return (

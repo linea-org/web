@@ -4,6 +4,7 @@ import { Logo } from "@/components/landing/logo";
 import { SocialIcon } from "@/components/landing/social-icon";
 import { CookieSettingsButton } from "@/components/seo/cookie-banner";
 import { Cat } from "@/components/scene/cat";
+import { Newsletter } from "@/components/scene/newsletter";
 import { Paint } from "@/components/scene/paint";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { SOCIAL_LINKS } from "@/lib/socials";
@@ -45,17 +46,22 @@ const COLUMNS: readonly { title: string; links: readonly { href: string; label: 
 const LINK = "foot-link inline-flex min-h-10 items-center gap-1.5 text-[15px]";
 
 /**
- * The preview page's footer: the near ledge of the closing picture. The cat sits on it, and its front goes down into
- * the dark that the links, and the name in the rock, stand on.
+ * The preview page's footer: the near ledge of the closing picture. The cat sits on it above the sign-up for new posts, and
+ * its front goes down into the dark that the links, and the name in the rock, stand on.
  */
 export function SceneFooter() {
   return (
     <footer data-ga-location="footer" data-cta-placement="footer" className="foot">
-      <div aria-hidden className="foot-ledge">
-        <Paint name="ledge" widths={[1600, 2880, 5120]} phone="39.99rem" />
-        <span className="foot-cat">
-          <Cat late sizes="(min-width: 120rem) 300px, 180px" />
-        </span>
+      <div className="foot-ledge">
+        <div aria-hidden className="foot-rock scenery">
+          <Paint name="ledge" widths={[2880, 5760]} phone="47.99rem" least={2880} />
+          <span className="foot-cat">
+            <Cat late />
+          </span>
+        </div>
+        <div data-cta-placement="home_closing" data-ga-location="home_closing" className="foot-post">
+          <Newsletter />
+        </div>
       </div>
       <div className="foot-in">
         <div className="foot-grid">

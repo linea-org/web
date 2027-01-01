@@ -44,8 +44,9 @@ describe("the first screen's story", () => {
     expect(PARTS.map(({ at }) => at)).toEqual([...PARTS.map(({ at }) => at)].sort((a, b) => a - b));
   });
 
-  it("starts each loop on a clean page", () => {
-    expect(sceneAt(0)).toMatchObject({ comment: "none", answer: false, phone: "list", view: { bars: [], open: null } });
+  it("starts each loop with the run under way and nothing said yet", () => {
+    expect(sceneAt(0)).toMatchObject({ comment: "none", answer: false, phone: "list", view: { status: "Running", open: null } });
+    expect(titles(sceneAt(0).view.bars)).toEqual(["Start", "Load team rules", "Review change"]);
   });
 });
 

@@ -1,17 +1,15 @@
-import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/landing/button";
 import { Search } from "@/components/landing/search";
 import { Arrivals } from "@/components/scene/arrivals";
 import { Desktop } from "@/components/scene/desktop";
-import { Clouds } from "@/components/scene/paint";
+import { Clouds, Paint } from "@/components/scene/paint";
 import { SceneFooter } from "@/components/scene/scene-footer";
 import { SceneHeader } from "@/components/scene/scene-header";
 import { Sections } from "@/components/scene/sections";
 import { PLATFORM_URL } from "@/lib/docs";
 import { listPosts } from "@/lib/blog";
 import { getSearchEntries } from "@/lib/search-entries";
-import canyon from "@/public/linea/scene/canyon-day.webp";
 import "./scene.css";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -49,8 +47,8 @@ export async function ScenePage() {
           </div>
         </div>
         <div className="scene-desk">
-          <div aria-hidden className="scene-canyon">
-            <Image src={canyon} alt="" fill preload sizes="(min-width: 40rem) max(100vw, 1500px), 480px" />
+          <div aria-hidden className="scene-canyon scenery">
+            <Paint name="canyon" widths={[1920, 2880]} phone="39.99rem" least={1500} first />
             <Clouds />
           </div>
           <Desktop />

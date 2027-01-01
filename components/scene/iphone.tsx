@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "@/components/scene/icon";
 import type { Decision } from "@/components/scene/stories";
 import { OTHER_RUNS, THIS_RUN, type PhoneRun } from "@/components/scene/story";
-import dusk from "@/public/linea/scene/dusk.webp";
 
 /*
  * A picture of Linea's iPhone app at its real point sizes, from captures of the running app. It watches runs and settles
@@ -261,12 +260,19 @@ function Thumb({ on, className }: { on: boolean; className: string }) {
   return <i data-in={on} className={`iphone-thumb absolute z-10 size-12 rounded-full border-2 border-white/80 bg-[#3a3a44]/35 ${className}`} />;
 }
 
+/** What the request says it is about, as the run got it. */
+const DETAILS = [
+  ["Pull request", "Clean up old tables"],
+  ["Team", "storefront"],
+  ["Change", "+ DROP TABLE customers;"],
+] as const;
+
 /** The second story's phone: the approval's notification, then the decision it opens. */
 export function Approval({ question, open, state, tap }: Decision) {
   return (
     <>
       <div className="iphone-view text-white!">
-        <Image src={dusk} alt="" fill sizes="(min-width: 64rem) 700px, 480px" className="object-cover object-[62%_0]" />
+        <Image src="/linea/scene/wallpaper.avif" alt="" fill unoptimized className="object-cover object-[62%_0]" />
         <i className="absolute inset-0 bg-[#1b1736]/25" />
         <StatusBar time="" />
         <div className="relative pt-4 text-center font-(family-name:--ios-system)">
@@ -293,7 +299,16 @@ export function Approval({ question, open, state, tap }: Decision) {
           <p className="text-[22px] leading-[29px] font-bold tracking-[-0.4px]">Review decision</p>
         </div>
         <div className="flex flex-col gap-4 px-5 pt-2">
-          <p className="rounded-[18px] border border-[#e5e5eb] bg-white p-[19px] text-[22px] leading-[28.8px] font-bold">{question}</p>
+          <div className="space-y-3.5 rounded-[18px] border border-[#e5e5eb] bg-white p-[19px]">
+            <p className="text-[22px] leading-[28.8px] font-bold">{question}</p>
+            {DETAILS.map(([label, value]) => (
+              // A small page shows less of the iPhone, and has to get to the answer.
+              <div key={label} className={`space-y-1 ${label === "Change" ? "desk-only" : ""}`}>
+                <p className="text-[11px] leading-[14px] text-[#62626c]">{label}</p>
+                <p className="text-sm leading-[18px]">{value}</p>
+              </div>
+            ))}
+          </div>
           {state === "approved" ? (
             <p className="text-[13px] leading-[19px] text-[#16a34a]">Request approved.</p>
           ) : (
