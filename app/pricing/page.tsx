@@ -1,12 +1,15 @@
+import { LinkCards } from "@/components/landing/blocks";
 import { Faq } from "@/components/landing/faq";
+import { Section, SectionHeading } from "@/components/landing/section";
 import { Story } from "@/components/landing/story";
 import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, SparseMain } from "@/components/landing/ui";
+import { Button, HEADING_GAP, SparseMain } from "@/components/landing/ui";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TrackView } from "@/components/seo/track-view";
-import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
+import { DOCS_GETTING_STARTED_URL, DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 import { breadcrumbGraph, faqGraph, pricingGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
+import { GITHUB_URL } from "@/lib/socials";
 
 export const metadata = pageMeta({
   title: "Pricing",
@@ -25,6 +28,28 @@ const PRICING_FAQ = [
   {
     q: "What will Linea cost?",
     a: "Usage-based pricing is planned. We will publish clear pricing before introducing paid plans.",
+  },
+] as const;
+
+/* Linea is waitlist-only, so these are things to read, not an invitation to build today. */
+const NEXT = [
+  {
+    href: "/runtime",
+    title: "How the runtime works",
+    copy: "Checkpoints, recovery and approvals.",
+    icon: "runtime",
+  },
+  {
+    href: DOCS_GETTING_STARTED_URL,
+    title: "Getting started",
+    copy: "The steps to run your first agent once you have access.",
+    icon: "start",
+  },
+  {
+    href: GITHUB_URL,
+    title: "GitHub",
+    copy: "Source for the SDKs and the protocol.",
+    icon: "github",
   },
 ] as const;
 
@@ -56,6 +81,16 @@ export default function PricingPage() {
         </div>
       </SparseMain>
       <Faq items={PRICING_FAQ} title="Pricing, answered." align="center" />
+      <Section id="next" gaLocation="pricing_next" className="pt-0!">
+        <SectionHeading
+          eyebrow="Where to go next"
+          title="See what you would be running."
+          lead="Linea is waitlist-only for now. While you wait, you can read how it works and look through the open-source SDKs."
+        />
+        <div className={HEADING_GAP}>
+          <LinkCards items={NEXT} />
+        </div>
+      </Section>
       <Story />
     </SiteChrome>
   );
