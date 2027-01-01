@@ -317,8 +317,8 @@ function DataCard({ title, value = {}, view, folded = false }: { title: "Input" 
           <Icon name="copy" className="size-3.5" />
         </span>
         <span
-          data-cursor={title === "Input" ? "input-fold" : undefined}
-          data-pressed={title === "Input" && view.press === "input-fold"}
+          data-cursor={`fold-${title}`}
+          data-pressed={view.press === `fold-${title}`}
           className="console-press ml-1 grid size-7 place-items-center rounded-md bg-(--c-muted)"
         >
           <Icon name={folded ? "down" : "up"} className="size-3.5" />
@@ -411,21 +411,23 @@ function Details({ step, view }: { step: Step; view: RunView }) {
       </div>
 
       <p className="mt-4 text-(--c-muted-fg) tabular-nums">{step.facts}</p>
-      <div className="mt-4 flex h-8 w-fit items-center rounded-lg bg-(--c-muted) px-[3px] font-medium">
+      <div data-step-data className="mt-4 flex h-8 w-fit items-center rounded-lg bg-(--c-muted) px-[3px] font-medium">
         <span className="flex h-[25px] items-center rounded-md bg-white px-[8.5px] shadow-(--c-shadow-tab)">Details</span>
         <span className="px-[8.5px] text-(--c-fg)/60">Raw data</span>
       </div>
       <div className="mt-4 space-y-4">
-        <DataCard title="Input" value={step.input} view={view} folded={view.folded} />
+        <DataCard title="Input" value={step.input} view={view} folded={view.folded?.includes("Input")} />
         {step.references ? (
           <>
             {/* What the model was sent, closed: its text is the two cards around it. */}
             <DataCard title="Sent to the model" view={view} folded />
-            <DataCard title="References" value={step.references} view={view} />
+            <DataCard title="References" value={step.references} view={view} folded={view.folded?.includes("References")} />
           </>
         ) : null}
         <DataCard title="Output" value={step.output} view={view} />
       </div>
+      {/* Wide: room to scroll the data to the top of the panel, which is as tall as the window. */}
+      <div className="hidden h-(--panel) @5xl:block" />
     </div>
   );
 }
@@ -460,12 +462,14 @@ export function Console({ view, paused }: { view: RunView; /** The demo is not p
     box.scrollTo({ top, behavior: quiet ? "instant" : "smooth" });
   }, [view.lowered, view.waitingOn, view.resumed, view.fold, open, bars.length, begun, done]);
 
-  // A step's details open at their top, and follow their output when the input folds away.
+  // A step's details open at their top, and follow their output when the cards above it fold away.
+  const folds = view.folded?.length ?? 0;
   useEffect(() => {
     const box = sheet.current;
-    const quiet = !view.folded || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box?.scrollTo({ top: view.folded ? box.scrollHeight : 0, behavior: quiet ? "instant" : "smooth" });
-  }, [view.folded, open]);
+    const quiet = !folds || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const data = box?.querySelector<HTMLElement>("[data-step-data]");
+    box?.scrollTo({ top: folds && data ? data.offsetTop - 8 : 0, behavior: quiet ? "instant" : "smooth" });
+  }, [folds, open]);
 
   const facts = [
     "Triggered by webhook",

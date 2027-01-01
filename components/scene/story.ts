@@ -34,8 +34,8 @@ export type RunView = {
   awaiting?: boolean;
   /** The page has been scrolled down, so the open step is in full view. */
   lowered?: boolean;
-  /** The step's input is folded away, which brings its output up. */
-  folded?: boolean;
+  /** The cards in the details that are folded away, which brings the output up. */
+  folded?: readonly ("Input" | "References")[];
   /** How much of a value in the details is highlighted. */
   mark?: { in: "Input" | "Output"; key: string; letters: number };
 };
@@ -83,9 +83,10 @@ const AT = {
   run: 7750,
   waiting: 7950,
   replayed: 8700,
-  fold: 9100,
-  mark: 9550,
-  marked: 10000,
+  foldInput: 9000,
+  foldReferences: 9350,
+  mark: 9750,
+  marked: 10150,
   tapRun: 1900,
   openRun: 2000,
   backToList: 8000,
@@ -106,7 +107,8 @@ const PRESSES = [
   { at: AT.openReview, on: "review" },
   { at: AT.openEditor, on: "replay-button" },
   { at: AT.run, on: "run-button" },
-  { at: AT.fold, on: "input-fold" },
+  { at: AT.foldInput, on: "fold-Input" },
+  { at: AT.foldReferences, on: "fold-References" },
 ] as const;
 
 /** How many letters of `text` have been reached between two moments. */
@@ -144,7 +146,7 @@ export function sceneAt(t: number): Story {
           : null,
       awaiting: t >= AT.waiting && !replayed,
       lowered: t >= AT.lower,
-      folded: t >= AT.fold,
+      folded: t >= AT.foldReferences ? ["Input", "References"] : t >= AT.foldInput ? ["Input"] : [],
       mark: { in: "Output", key: "text", letters: t < AT.mark ? 0 : lettersAt(t, AT.mark, AT.marked, RIGHT_REVIEW) },
     },
     comment: t >= AT.comment ? "posted" : t >= AT.review ? "writing" : "none",
@@ -165,9 +167,10 @@ export const CURSOR: CursorPath = {
     { from: 5150, to: 5510, target: "prompt-start", x: 0, y: 0.6, bow: 0.12 },
     { from: 5510, to: 5850, target: "prompt-end", x: 1, y: 0.62, bow: 0.01 },
     { from: 6010, to: 7650, target: "run-button", x: 0.55, y: 0.62, bow: 0.16 },
-    { from: 8050, to: 9020, target: "input-fold", x: 0.55, y: 0.6, bow: -0.12 },
-    { from: 9180, to: 9550, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
-    { from: 9550, to: 10000, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
+    { from: 8050, to: 8920, target: "fold-Input", x: 0.55, y: 0.6, bow: -0.12 },
+    { from: 9050, to: 9310, target: "fold-References", x: 0.55, y: 0.6, bow: 0.04 },
+    { from: 9400, to: 9750, target: "mark-start", x: 0, y: 0.6, bow: 0.12 },
+    { from: 9750, to: 10150, target: "mark-end", x: 1, y: 0.62, bow: 0.02 },
     { from: 10900, to: 11900, target: "app", x: 0.62, y: 0.93, bow: 0.1 },
   ],
   shown: [{ from: 3100, to: 11600 }],

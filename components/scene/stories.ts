@@ -116,7 +116,7 @@ export function memoryAt(t: number): { saved: RunView; recalled: RunView; next: 
       status: settled ? "Succeeded" : "Running", bars, settled, draw,
       open: t >= RECALL.openRead ? stepOf(RECALLED.bars, "load") : null,
       press: pressed(t, RECALL.openRead) ? "load" : null,
-      folded: t >= RECALL.openRead,
+      folded: t >= RECALL.openRead ? ["Input"] : [],
       mark: { in: "Output", key: "value", letters: markAt(t, RECALL.markRead) },
     }),
     next: t >= RECALL.next,

@@ -1057,7 +1057,8 @@ body:has(.scene-light) {
 @media (min-width: 64rem) {
   .desk-fit {
     z-index: 1;
-    width: min(100vw - 6rem, 90rem, 90svh + 27.5rem);
+    /* The iPhone stands 74px past the computer's right side, and keeps 2rem from the edge of the page. */
+    width: min((100vw - 4rem) / 1.084, 90rem, 90svh + 27.5rem);
     aspect-ratio: 1766 / var(--computer);
     --computer: 1280;
   }
@@ -1189,7 +1190,7 @@ body:has(.scene-light) {
     top: 42px;
     left: 24px;
     width: 1440px;
-    height: 628px;
+    height: 916px;
     border-radius: 12px;
     box-shadow:
       0 0 0 0.75px rgb(0 0 0 / 0.28),
@@ -1386,7 +1387,7 @@ body:has(.scene-light) {
 
 .console {
   /* The tallest the details can be: the app gives them the height of its window. */
-  --panel: 532px;
+  --panel: 820px;
   --c-page: #fafafa;
   --c-fg: #09090b;
   --c-side-fg: #18181b;
