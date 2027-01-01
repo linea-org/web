@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { BADGE, Details, OUTLINE, PRIMARY, TONE, Trace } from "@/components/scene/console";
 import { Icon, type IconName } from "@/components/scene/icon";
 import type { Step } from "@/components/scene/runs";
@@ -59,23 +59,23 @@ const PALETTE: readonly { title: string; tone: Tone; kinds: readonly Kind[] }[] 
 ];
 
 type Point = readonly [x: number, y: number];
-type GraphNode = { title: string; icon: IconName; tone: Tone; shows?: readonly [label: string, value: string]; wide: Point; narrow: Point };
+type GraphNode = { title: string; icon: IconName; tone: Tone; shows?: readonly [label: string, value: string]; at: Point };
 
 /** The workflow every example on the site runs, laid out as someone would leave it. */
 const NODES: readonly GraphNode[] = [
-  { title: "Start", icon: "play", tone: "trigger", wide: [28, 131], narrow: [10, 52] },
-  { title: "Load team rules", icon: "brain", tone: "data", shows: ["Key", "team_rules"], wide: [282, 92], narrow: [66, 100] },
-  { title: "Review change", icon: "sparkles", tone: "ai", shows: ["Model", "Claude Sonnet 5"], wide: [540, 92], narrow: [122, 182] },
-  { title: "Post comment", icon: "globe", tone: "integration", shows: ["URL", "https://api.github.com/repos/acme/storefront"], wide: [802, 114], narrow: [178, 264] },
+  { title: "Start", icon: "play", tone: "trigger", at: [28, 131] },
+  { title: "Load team rules", icon: "brain", tone: "data", shows: ["Key", "team_rules"], at: [282, 92] },
+  { title: "Review change", icon: "sparkles", tone: "ai", shows: ["Model", "Claude Sonnet 5"], at: [540, 92] },
+  { title: "Post comment", icon: "globe", tone: "integration", shows: ["URL", "https://api.github.com/repos/acme/storefront"], at: [802, 114] },
 ];
 
 const WIDTH = 208;
 const tall = (node: GraphNode) => (node.shows ? 72 : 38);
 
 /** The curve the canvas draws from one node's right side to the next one's left. */
-function wire(from: GraphNode, to: GraphNode, place: "wide" | "narrow") {
-  const [x1, y1] = [from[place][0] + WIDTH, from[place][1] + tall(from) / 2];
-  const [x2, y2] = [to[place][0], to[place][1] + tall(to) / 2];
+function wire(from: GraphNode, to: GraphNode) {
+  const [x1, y1] = [from.at[0] + WIDTH, from.at[1] + tall(from) / 2];
+  const [x2, y2] = [to.at[0], to.at[1] + tall(to) / 2];
   const reach = x2 >= x1 ? (x2 - x1) / 2 : 6.25 * Math.sqrt(x1 - x2);
   return `M${x1},${y1} C${x1 + reach},${y1} ${x2 - reach},${y2} ${x2},${y2}`;
 }
@@ -85,8 +85,8 @@ function Node({ node, first }: { node: GraphNode; first: boolean }) {
   const port = "absolute top-1/2 size-3 -translate-y-1/2 rounded-full";
   return (
     <div
-      className="builder-node absolute w-52 rounded-lg border border-(--c-border) bg-white shadow-[0_1px_3px_rgb(9_9_11/0.07),0_1px_2px_-1px_rgb(9_9_11/0.07)]"
-      style={{ "--wx": `${node.wide[0]}px`, "--wy": `${node.wide[1]}px`, "--nx": `${node.narrow[0]}px`, "--ny": `${node.narrow[1]}px` } as CSSProperties}
+      className="absolute w-52 rounded-lg border border-(--c-border) bg-white shadow-[0_1px_3px_rgb(9_9_11/0.07),0_1px_2px_-1px_rgb(9_9_11/0.07)]"
+      style={{ left: node.at[0], top: node.at[1] }}
     >
       {first ? null : <i className={`${port} -left-1.5`} style={{ background: ink }} />}
       <div className="flex items-center justify-between gap-2 px-2.5 py-2">
@@ -106,11 +106,11 @@ function Node({ node, first }: { node: GraphNode; first: boolean }) {
   );
 }
 
-function Wires({ place, className }: { place: "wide" | "narrow"; className: string }) {
+function Wires() {
   return (
-    <svg className={`absolute inset-0 size-full overflow-visible ${className}`}>
+    <svg className="absolute inset-0 size-full overflow-visible">
       {NODES.slice(1).map((node, i) => (
-        <path key={node.title} d={wire(NODES[i], node, place)} fill="none" stroke={TONE[NODES[i].tone].ink} strokeWidth="2" />
+        <path key={node.title} d={wire(NODES[i], node)} fill="none" stroke={TONE[NODES[i].tone].ink} strokeWidth="2" />
       ))}
     </svg>
   );
@@ -119,11 +119,7 @@ function Wires({ place, className }: { place: "wide" | "narrow"; className: stri
 function Canvas() {
   return (
     <div data-cursor="canvas" className="relative min-h-0 flex-1 overflow-hidden bg-(--c-muted) bg-[radial-gradient(circle,#09090b38_0.6px,transparent_0.9px)] bg-size-[16px_16px]">
-      <span className="absolute top-2 left-2 grid size-8 place-items-center rounded-lg border border-(--c-input) bg-white text-(--c-muted-fg) @5xl:hidden">
-        <Icon name="panel" className="size-4" />
-      </span>
-      <Wires place="wide" className="hidden @5xl:block" />
-      <Wires place="narrow" className="@5xl:hidden" />
+      <Wires />
       {NODES.map((node, i) => (
         <Node key={node.title} node={node} first={i === 0} />
       ))}
@@ -134,9 +130,9 @@ function Canvas() {
           </span>
         ))}
       </div>
-      <svg viewBox="-26 -193 1098 824" className="absolute right-[15px] bottom-[15px] hidden h-[150px] w-[200px] rounded-lg border border-(--c-border) bg-white @5xl:block">
+      <svg viewBox="-26 -193 1098 824" className="absolute right-[15px] bottom-[15px] h-[150px] w-[200px] rounded-lg border border-(--c-border) bg-white">
         {NODES.map((node) => (
-          <rect key={node.title} x={node.wide[0]} y={node.wide[1]} width={WIDTH} height={tall(node)} rx="8" fill={TONE[node.tone].ink} />
+          <rect key={node.title} x={node.at[0]} y={node.at[1]} width={WIDTH} height={tall(node)} rx="8" fill={TONE[node.tone].ink} />
         ))}
       </svg>
     </div>
@@ -145,7 +141,7 @@ function Canvas() {
 
 function Palette() {
   return (
-    <div className="hidden w-56 shrink-0 flex-col overflow-hidden @5xl:flex">
+    <div className="flex w-56 shrink-0 flex-col overflow-hidden">
       <div className="flex items-center gap-1 px-2 pt-2 pb-1">
         <span className="flex h-8 flex-1 items-center gap-2 rounded-lg border border-(--c-input) bg-(--c-muted) px-2 text-(--c-muted-fg)">
           <Icon name="search" className="size-4" />
@@ -181,29 +177,28 @@ function Palette() {
 
 function Toolbar({ view }: { view: RunView }) {
   const tool = (icon: IconName, className = "") => (
-    <span key={icon} className={`size-8 place-items-center text-(--c-fg)/80 ${className}`}>
+    <span key={icon} className={`grid size-8 place-items-center text-(--c-fg)/80 ${className}`}>
       <Icon name={icon} className="size-4" />
     </span>
   );
   return (
     <div className="flex h-12 shrink-0 items-center justify-between gap-2 p-2">
       <div className="flex min-w-0 items-center gap-1">
-        {tool("back", "grid shrink-0")}
-        <span className="truncate px-1 font-medium @5xl:px-2">{view.run.workflow}</span>
-        {tool("pencil", "hidden @5xl:grid")}
+        {tool("back", "shrink-0")}
+        <span className="truncate px-2 font-medium">{view.run.workflow}</span>
+        {tool("pencil")}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {tool("undo", "hidden opacity-50 @5xl:grid")}
-        {tool("redo", "hidden opacity-50 @5xl:grid")}
+        {tool("undo", "opacity-50")}
+        {tool("redo", "opacity-50")}
         <span className="flex items-center gap-1 whitespace-nowrap text-(--c-muted-fg)">
           <Icon name="check" className="size-3.5" />
-          <span className="hidden @5xl:inline">Up to date ·</span>
-          {view.run.version} published
+          Up to date · {view.run.version} published
         </span>
-        {(["wand", "bubble", "share"] as const).map((icon) => tool(icon, "hidden @5xl:grid"))}
-        {tool("play", "grid")}
-        {(["braces", "commit"] as const).map((icon) => tool(icon, icon === "commit" ? "hidden opacity-50 @5xl:grid" : "hidden @5xl:grid"))}
-        <span className={`${PRIMARY} opacity-50 max-sm:hidden`}>Publish</span>
+        {(["wand", "bubble", "share"] as const).map((icon) => tool(icon))}
+        {tool("play")}
+        {(["braces", "commit"] as const).map((icon) => tool(icon, icon === "commit" ? "opacity-50" : ""))}
+        <span className={`${PRIMARY} opacity-50`}>Publish</span>
       </div>
     </div>
   );
@@ -220,14 +215,14 @@ function RunPanel({ view }: { view: RunView }) {
         <span className={`rounded-full px-2 py-0.5 leading-4 font-medium ${BADGE[view.status]}`}>{view.status}</span>
         <span className="font-mono">{view.run.id}</span>
         <span className="tabular-nums">{done ? view.total : "Running…"}</span>
-        <span className="hidden tabular-nums @5xl:inline">{done ? view.run.cost : "$0.00"}</span>
+        <span className="tabular-nums">{done ? view.run.cost : "$0.00"}</span>
         <span className="ml-auto px-3 text-[13px] font-medium text-(--c-fg)/80">Open trace</span>
-        <span className={`${OUTLINE} hidden! font-normal! @5xl:inline-flex!`}>
+        <span className={`${OUTLINE} font-normal!`}>
           {view.run.id} · {view.run.started.split(", ")[1]}
           <Icon name="down" className="size-4 text-(--c-muted-fg)" />
         </span>
       </div>
-      <div className="h-[212px] overflow-hidden px-2 py-2 @5xl:h-[154px]">
+      <div className="h-[154px] overflow-hidden px-2 py-2">
         <Trace view={view} panel />
       </div>
     </div>
@@ -244,7 +239,7 @@ function StepSheet({ step, view }: { step: Step; view: RunView }) {
   return (
     <>
       <div data-open={open !== null} className="console-veil absolute inset-0 z-20 bg-[#09090b]/20" />
-      <div ref={box} data-cursor="sheet" data-open={open !== null} className="builder-sheet absolute inset-y-0 right-0 z-30 w-full overflow-hidden border-l border-(--c-border) bg-white @5xl:w-[42rem]">
+      <div ref={box} data-cursor="sheet" data-open={open !== null} className="builder-sheet absolute inset-y-0 right-0 z-30 w-[42rem] overflow-hidden border-l border-(--c-border) bg-white">
         <div className="relative border-b border-(--c-border) p-4">
           <p className="text-base leading-6 font-medium">Execution step</p>
           <p className="text-(--c-muted-fg)">Recorded details for this run.</p>
@@ -264,7 +259,7 @@ export function Builder({ view, step, paused }: { view: RunView; step: Step; pau
         <Toolbar view={view} />
         <div className="flex min-h-0 flex-1">
           <Palette />
-          <div className="mx-2 mb-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-(--c-border) @5xl:ml-0">
+          <div className="mr-2 mb-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-(--c-border)">
             <Canvas />
             <RunPanel view={view} />
           </div>

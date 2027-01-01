@@ -53,15 +53,11 @@ export function BrowserBar({ run, path = `executions/${run.id}` }: { run: Run; p
   );
 }
 
-/** A browser window that stands on the page by itself. A small page has no room for tabs, so it gets one plain bar. */
+/** A browser window that stands on the page by itself. It is the same window on a phone: the desktop console, drawn smaller. */
 export function AppWindow({ run, path, className = "", children }: { run: Run; path?: string; className?: string; children: ReactNode }) {
   return (
     <div className={`app-window ${className}`}>
       <BrowserBar run={run} path={path} />
-      <div className="phone-only h-11 shrink-0 items-center gap-4 border-b border-[#e1e5ea] bg-[#dfe5ee] px-4 text-[13px] text-[#1f1f23]">
-        <Lights />
-        <span className="flex h-7 flex-1 items-center justify-center rounded-full bg-white">platform.getlinea.app</span>
-      </div>
       <div className="relative min-h-0 flex-1">{children}</div>
     </div>
   );

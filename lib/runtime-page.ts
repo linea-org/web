@@ -1,11 +1,11 @@
 /** What the runtime page lists. Each line on Linea's side is what the platform does today. */
 export const WHO_DOES_WHAT = [
-  { what: "Starting a run", own: "Endpoints and schedulers you host", linea: "By hand, from your app, by webhook or on a schedule" },
-  { what: "Running it", own: "Workers and queues you operate", linea: "Workers we operate" },
-  { what: "A call fails", own: "Retry code around each call", linea: "A retry policy you set on the step" },
-  { what: "A worker stops", own: "Recovery logic you write", linea: "Another worker takes over once a 30‑second claim runs out, and finished steps stay finished" },
-  { what: "A person must decide", own: "Wait states and callbacks you build", linea: "An approval step holds the run until someone answers" },
-  { what: "Finding out what happened", own: "Logs you piece together", linea: "Every step’s input, output, tokens and cost" },
+  { what: "Starting a run", own: "endpoints and schedulers you host", linea: "By hand, from your app, by webhook or on a schedule" },
+  { what: "Running it", own: "workers and queues you operate", linea: "Workers we operate" },
+  { what: "A call fails", own: "retry code around each call", linea: "A retry policy you set on the step" },
+  { what: "A worker stops", own: "recovery logic you write", linea: "Another worker takes over once a 30‑second claim runs out, and finished steps stay finished" },
+  { what: "A person must decide", own: "wait states and callbacks you build", linea: "An approval step holds the run until someone answers" },
+  { what: "Finding out what happened", own: "logs you piece together", linea: "Every step’s input, output, tokens and cost" },
 ] as const;
 
 /** The graph in the scene above it, as the builder saves it. */

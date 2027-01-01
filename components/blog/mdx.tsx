@@ -124,7 +124,7 @@ export const mdxComponents = {
       <>{children}</>
     ) : (
       <p
-        className="mt-5 text-[1.0625rem] leading-[1.75] text-pretty text-soft"
+        className="mt-5 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-pretty text-soft"
         {...props}
       >
         {children}
@@ -157,13 +157,13 @@ export const mdxComponents = {
   },
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
     <ul
-      className="mt-5 list-disc space-y-2 pl-5 text-[1.0625rem] leading-[1.7] text-soft marker:text-accent"
+      className="mt-5 list-disc space-y-2 pl-5 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-soft marker:text-accent"
       {...props}
     />
   ),
   ol: (props: ComponentPropsWithoutRef<"ol">) => (
     <ol
-      className="mt-5 list-decimal space-y-2 pl-6 text-[1.0625rem] leading-[1.7] text-soft marker:text-accent"
+      className="mt-5 list-decimal space-y-2 pl-6 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-soft marker:text-accent"
       {...props}
     />
   ),

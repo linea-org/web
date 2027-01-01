@@ -100,7 +100,7 @@ export const MEMORY_PARTS = [
 
 const markAt = (t: number, at: number) => (t < at ? 0 : lettersAt(t, at, at + MARKING_MS, RULE));
 
-export function memoryAt(t: number): { saved: RunView; recalled: RunView; next: boolean } {
+export function memoryAt(t: number): { saved: RunView; recalled: RunView } {
   const { bars, settled, draw } = barsAt(RECALLED.bars, [RECALL.next, RECALL.facts, RECALL.review, RECALL.post, RECALL.finished], t);
   return {
     saved: view(RUNS.saved, SAVED, {
@@ -116,7 +116,6 @@ export function memoryAt(t: number): { saved: RunView; recalled: RunView; next: 
       folded: t >= RECALL.openRead ? ["Input"] : [],
       mark: { in: "Output", key: "value", letters: markAt(t, RECALL.markRead) },
     }),
-    next: t >= RECALL.next,
   };
 }
 

@@ -48,49 +48,40 @@ export default function RuntimePage() {
           </div>
         </div>
 
-        <section data-cta-placement="runtime_compare" className="part part-in">
-          <Words title="You write the agent. Linea runs it.">
-            Keep your prompts, models, tools and business logic. These are the parts you no longer build or operate.
-          </Words>
-          <table data-arrive="" className="versus">
-            <thead>
-              <tr>
-                <td />
-                <th scope="col">On your own</th>
-                <th scope="col">On Linea</th>
-              </tr>
-            </thead>
-            <tbody>
-              {WHO_DOES_WHAT.map(({ what, own, linea }) => (
-                <tr key={what}>
-                  <th scope="row" className="font-serif">
-                    {what}
-                  </th>
-                  <td data-side="On your own">{own}</td>
-                  <td data-side="On Linea">{linea}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <section data-cta-placement="runtime_compare" className="part">
+          <div className="part-in column">
+            <Words title="You write the agent. Linea runs it.">
+              Keep your prompts, models, tools and business logic. These are the parts you no longer build or operate.
+            </Words>
+          </div>
+          <ul data-arrive="" className="who part-in">
+            {WHO_DOES_WHAT.map(({ what, own, linea }) => (
+              <li key={what}>
+                <h3 className="font-serif">{what}</h3>
+                <p>{linea}</p>
+                <small>Instead of {own}</small>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        <section data-cta-placement="runtime_graph" className="part part-in graph">
+        <section data-cta-placement="runtime_graph" className="part part-in column">
           <Words title="Every version is a graph." href="/blog/every-execution-is-pinned-to-a-version" link="Why a run keeps its version">
             The builder saves your workflow as JSON. Publishing freezes it as a version, and a run follows exactly the version it started on.
           </Words>
-          <div data-arrive="" className="min-w-0">
+          <div data-arrive="" className="mt-9">
             <CodeBlock code={RUNTIME_GRAPH} lang="json" />
           </div>
         </section>
 
-        <section data-cta-placement="runtime_questions" data-ga-location="runtime_questions" className="part part-in aside">
+        <section data-cta-placement="runtime_questions" data-ga-location="runtime_questions" className="part part-in column">
           <div data-arrive="">
             <h2 className={HEADING}>Questions</h2>
           </div>
           <Questions items={faqsFor("What is Linea?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
         </section>
 
-        <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in aside">
+        <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in column">
           <div data-arrive="">
             <h2 className={HEADING}>Read more</h2>
             <p className={SENTENCE}>How a runtime compares, and the rest of Linea.</p>

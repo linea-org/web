@@ -147,7 +147,7 @@ export default async function PostPage({ params }: PostPageProps) {
           </div>
         </article>
 
-        <section id="product" data-cta-placement="article_product" data-ga-location="article_product" className="part part-in">
+        <section id="product" data-cta-placement="article_product" data-ga-location="article_product" className="part part-in column">
           <div data-arrive="" className="bend">
             <div aria-hidden className="bend-sky scenery">
               <Paint name="bend" widths={[480, 960]} phone="0rem" least={480} />
@@ -160,7 +160,7 @@ export default async function PostPage({ params }: PostPageProps) {
         </section>
 
         {related.length > 0 ? (
-          <section id="more" data-cta-placement="article_more" className="part part-in">
+          <section id="more" data-cta-placement="article_more" className="part part-in column">
             <div className="catalog-top">
               <h2 className={HEADING}>Keep reading</h2>
               <More href="/blog">All posts</More>

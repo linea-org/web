@@ -19,7 +19,7 @@ export default function FaqPage() {
       <JsonLd data={faqGraph()} />
       <main className="page">
         <PageTop eyebrow="FAQ" title="Everything you need to know." />
-        <div data-cta-placement="faq_questions" data-ga-location="faq_questions" className="part-in mt-10">
+        <div data-cta-placement="faq_questions" data-ga-location="faq_questions" className="part-in column mt-10">
           <Questions items={FAQS} heading="h2" />
         </div>
       </main>

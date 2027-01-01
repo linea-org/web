@@ -183,6 +183,11 @@
   min-height: calc(var(--room) * var(--h) / var(--w) + 4.625rem);
 }
 
+/* A demo may be wider than the words, and stays in the middle. */
+.later .fit {
+  margin-inline: calc((100% - var(--room)) / 2);
+}
+
 .later .scene-player {
   margin-top: 1.5rem;
   background: rgb(253 246 232 / 0.92);
@@ -209,34 +214,40 @@
   transform-origin: 0 0;
 }
 
+/* A browser window shows the desktop console at every size. A phone gets it drawn smaller, from edge to edge. */
 .runtime-later {
-  --w: 414;
-  --h: 716;
-  --room: min(100vw - 2.5rem, 26rem);
+  --w: 1280;
+  --h: 836;
 }
 
+.crash-later {
+  --w: 1040;
+  --h: 720;
+}
+
+.memory-later {
+  --w: 1160;
+  --h: 756;
+}
+
+.runtime-later,
 .crash-later,
 .memory-later {
-  --w: 414;
-  --h: 600;
-  --room: min(100vw - 2.5rem, 26rem);
+  --room: min(100vw - 1.5rem, 44rem);
 }
 
-.memory-later {
-  --h: 626;
-}
-
+/* The iPhone is what this one is about, so a small page keeps it large, with the browser in front of its foot. */
 .approval-later {
   --w: 414;
-  --h: 660;
-  --room: min(100vw - 2.5rem, 24rem);
+  --h: 680;
+  --room: min(100vw - 1.5rem, 25rem);
 }
 
 .app-window {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--corner, 12px);
   background: #fafafa;
   color: #09090b;
   text-align: left;
@@ -305,10 +316,12 @@
 .approval-window {
   position: absolute;
   z-index: 1;
-  right: 0;
   bottom: 0;
   left: 0;
-  height: 322px;
+  width: 1040px;
+  height: 740px;
+  scale: 0.398;
+  transform-origin: 0 100%;
   transition:
     transform 480ms var(--scene-ease-drawer),
     opacity 240ms ease;
@@ -317,7 +330,7 @@
 @media (max-width: 63.99rem) {
   .approval-window[data-in="false"] {
     opacity: 0;
-    transform: translateY(36px);
+    transform: translateY(90px);
   }
 }
 
@@ -354,17 +367,15 @@
 
 .memory-window {
   position: absolute;
-  inset: 0;
-  transition:
-    opacity 300ms ease,
-    transform 420ms var(--scene-ease-drawer);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 560px;
 }
 
-@media (max-width: 63.99rem) {
-  .memory-window[data-in="false"] {
-    opacity: 0;
-    transform: translateY(20px);
-  }
+.memory-recalled {
+  right: 0;
+  left: auto;
 }
 
 /* Its own colour is the ground's, until the ledge has loaded. */
@@ -486,8 +497,6 @@
   }
 
   .runtime-later {
-    --w: 1280;
-    --h: 836;
     --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.531);
   }
 
@@ -524,6 +533,10 @@
     --room: min(100vw - 4rem, 74rem, (100svh - 9.5rem) * 1.6125);
   }
 
+  .approval-later .fit {
+    margin-inline: 0;
+  }
+
   .approval-phone {
     top: 30px;
     left: 0;
@@ -545,10 +558,13 @@
   }
 
   .approval-window {
+    right: 0;
     bottom: 28px;
     left: 112px;
-    height: auto;
     top: 0;
+    width: auto;
+    height: auto;
+    scale: none;
   }
 
   .part-memory .part-words {
@@ -560,18 +576,9 @@
   }
 
   .memory-later {
-    --w: 1160;
-    --h: 756;
     --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.534);
   }
 
-  .memory-window {
-    width: 560px;
-  }
-
-  .memory-recalled {
-    left: auto;
-  }
 }
 
 /* ---------- The desk: a screen and an iPhone at their real sizes, scaled as one to the width they are given. ---------- */
@@ -607,8 +614,22 @@
 }
 
 @media (max-width: 63.99rem) {
-  .desk-only {
+  .desk-only:not(.app-window *, .later .scene-cursor *) {
     display: none !important;
+  }
+
+  .later .scene-cursor .phone-only {
+    display: none;
+  }
+
+  /* Drawn this small, a window needs rounder corners and a bigger pointer to look the same. */
+  .app-window {
+    --corner: 28px;
+  }
+
+  .later .scene-cursor {
+    scale: 1.8;
+    transform-origin: 0 0;
   }
 }
 
@@ -1148,18 +1169,6 @@
   transform: translateX(40px);
 }
 
-.builder-node {
-  top: var(--ny);
-  left: var(--nx);
-}
-
-@container (min-width: 64rem) {
-  .builder-node {
-    top: var(--wy);
-    left: var(--wx);
-  }
-}
-
 .console-veil {
   transition: opacity 240ms var(--ease-out);
 }
@@ -1292,7 +1301,6 @@
   .approval-window,
   .iphone-notice,
   .iphone-thumb,
-  .memory-window,
   .iphone-view,
   .iphone-push[data-open="false"] {
     transition: none;
