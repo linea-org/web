@@ -951,6 +951,35 @@ body:has(.scene-light) {
   color: #1f1813;
 }
 
+.part-closing .lp-btn-primary::before {
+  background: rgb(64 30 20 / 0.14);
+}
+
+/* The second choice: an outline, with a little dusk behind the words to keep them clear of the clouds. */
+.part-closing .lp-btn-secondary {
+  border-color: rgb(255 243 230 / 0.65);
+  background: rgb(30 24 62 / 0.34);
+  color: #fff3e6;
+}
+
+.part-closing .lp-btn-secondary::before {
+  background: rgb(255 243 230 / 0.13);
+}
+
+/* A press shows on a touch screen too, and where nothing may move. */
+.part-closing .lp-btn:active::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
+.part-closing .lp-btn-primary:active::before {
+  background: rgb(64 30 20 / 0.24);
+}
+
+.part-closing .lp-btn-secondary:active::before {
+  background: rgb(255 243 230 / 0.22);
+}
+
 /* ---------- The footer: the ledge, and the dark its front goes down into. ---------- */
 
 .foot {

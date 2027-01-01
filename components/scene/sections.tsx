@@ -112,13 +112,13 @@ export function Sections() {
         </div>
         <div data-arrive="" className="part-in text-center">
           <h2 className="font-serif leading-[1.06] font-normal tracking-[-0.025em] text-balance">Run your agent on Linea.</h2>
-          <div className="mt-7 flex items-center justify-center gap-6">
+          <div className="mt-7 flex items-center justify-center gap-3">
             <Button href={PLATFORM_URL} externalIcon={false} className="h-11! px-5!">
               Join the waitlist
             </Button>
-            <a href={DOCS_URL} target="_blank" rel="noreferrer" className="part-link inline-flex h-11 items-center text-sm font-medium underline decoration-1 underline-offset-[5px]">
+            <Button href={DOCS_URL} variant="secondary" externalIcon={false} className="h-11! px-5!">
               Read the docs
-            </a>
+            </Button>
           </div>
         </div>
       </section>
