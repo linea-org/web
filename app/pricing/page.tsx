@@ -82,7 +82,7 @@ export default function PricingPage() {
         </div>
 
         <section id="next" data-cta-placement="pricing_next" data-ga-location="pricing_next" className="part part-in column">
-          <div data-arrive="">
+          <div data-arrive="" className="part-head">
             <p className="top-eyebrow">Where to go next</p>
             <h2 className={HEADING}>See what you would be running.</h2>
             <p className={SENTENCE}>

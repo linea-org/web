@@ -851,6 +851,7 @@
 
 .top {
   padding-top: clamp(2rem, 7svh, 5rem);
+  text-align: center;
 }
 
 .top-eyebrow {
@@ -870,7 +871,7 @@
   color: var(--scene-sentence);
   font-size: 1.125rem;
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .page .part {
@@ -881,13 +882,15 @@
   width: 100%;
 }
 
-/* These pages read down one left edge at every width. */
-.page .part-words {
-  text-align: left;
+/* What a section says stands in the middle of the page, as its top does. What there is to read under it starts at the left. */
+.page .part-words,
+.page .part-head {
+  text-align: center;
 }
 
 .page .part-sentence {
-  margin-inline: 0;
+  margin-inline: auto;
+  text-wrap: balance;
 }
 
 .page .lp-btn:focus-visible,
@@ -1178,16 +1181,17 @@
   box-shadow: 0 0 0 1px rgb(64 38 20 / 0.12);
 }
 
-/* Most cover files end in a black strip at their right edge, some at the bottom too. The frame lets it run out of sight. */
-.cover .lp-shot > div {
-  justify-content: flex-start;
-}
-
+/*
+ * Posts have two kinds of picture: console shots, which have this frame's shape and are shown whole, and wider drawings,
+ * several of which end in a black strip at the right of the file. A little of a drawing's two sides is left out, which
+ * takes the strip with it and none of the words.
+ */
 .cover img {
-  flex: none;
-  width: 101.3%;
-  max-width: none;
-  margin-bottom: -1.7%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1627 / 967;
+  object-fit: cover;
+  object-position: 56% 50%;
 }
 
 .post-meta {
@@ -1202,15 +1206,6 @@
 .post-meta > b {
   color: var(--accent);
   font-weight: 500;
-}
-
-.catalog-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem 3rem;
-  margin-bottom: 1.75rem;
 }
 
 .post-row {
@@ -1254,7 +1249,9 @@
 }
 
 .article-top {
+  max-width: none;
   padding-top: clamp(2rem, 7svh, 5rem);
+  text-align: center;
 }
 
 .article-top h1 {
@@ -1262,16 +1259,18 @@
 }
 
 .article-lead {
-  margin-top: 1.25rem;
+  max-width: 44rem;
+  margin: 1.25rem auto 0;
   color: var(--scene-sentence);
   font-size: 1.125rem;
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .article-by {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1rem;
   min-height: 2.5rem;
   margin-top: 1rem;
@@ -1284,7 +1283,7 @@
 }
 
 .article-cover {
-  margin-bottom: 2.25rem;
+  margin-block: 2rem 2.25rem;
 }
 
 .toc a {
@@ -1329,33 +1328,63 @@
   color: var(--scene-sentence);
 }
 
-/* The quiet way on to the product: a piece of the canyon beside the pages the post is about. */
-.bend {
-  overflow: hidden;
-  border-radius: 20px;
-  background: var(--card);
+/* After the last line: where it leads in Linea, then more to read, down the same column as the text. */
+.article-end.column {
+  width: calc(100% - 2.5rem);
+  max-width: 42rem;
+  padding-inline: 0;
 }
 
-.bend > :last-child {
-  padding: 1.75rem 1.5rem 0.75rem;
+.article-end > section {
+  margin-top: 4rem;
 }
 
-.bend .rows {
-  margin-top: 1.25rem;
+.article-end h2 {
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 
-.bend .rows > :last-child {
-  border-bottom: 0;
-}
+/*
+ * A wide page has the cover as a band between the page's edges, low enough to leave the post's first lines in view. The
+ * pictures have words in them, so the band is not filled by cropping one: a drawing stands in the middle and its paper
+ * runs on to both sides, and a console shot, which has no paper, lies on it.
+ */
+@media (min-width: 48rem) {
+  .article-cover {
+    height: clamp(17rem, 100svh - 35rem, 30rem);
+    margin-block: 2.5rem;
+    background: #f4f0e5;
+  }
 
-.bend-sky {
-  height: 9rem;
-}
+  .article-cover .lp-shot {
+    height: 100%;
+    background: none;
+  }
 
-.bend-sky img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  .article-cover .lp-shot::after {
+    display: none;
+  }
+
+  .article-cover img {
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1900 / 1080;
+    object-position: 0 50%;
+    mask-image: linear-gradient(90deg, transparent, #000 3% 97%, transparent);
+  }
+
+  .article-cover.is-shot .lp-shot {
+    padding: 1.5rem;
+  }
+
+  .article-cover.is-shot img {
+    aspect-ratio: 1627 / 967;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgb(64 38 20 / 0.12), 0 18px 36px -18px rgb(64 38 20 / 0.45);
+    mask-image: none;
+  }
 }
 
 @media (min-width: 48rem) {
@@ -1401,32 +1430,6 @@
     margin-top: 0;
     border-radius: 8px;
   }
-
-  .bend {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-  }
-
-  .bend-sky {
-    height: auto;
-    min-height: 100%;
-    position: relative;
-  }
-
-  .bend-sky img {
-    position: absolute;
-    inset: 0;
-  }
-
-  .bend > :last-child {
-    padding: 2rem 2.25rem 0.75rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .catalog-top {
-    margin-bottom: 2.25rem;
-  }
 }
 
 /* The text stays in the middle; what is in the post stands in the margin, where there is one. */
@@ -1438,12 +1441,17 @@
   }
 
   .article-top,
+  .article-cover {
+    grid-column: 1 / -1;
+  }
+
   .article-body {
     grid-column: 2;
   }
 
-  .article-body {
-    margin-top: 2.25rem;
+  /* Pictures, diagrams, tables and code have a little more room than the text. */
+  .article-body > :is(figure, div, span) {
+    margin-inline: -2rem;
   }
 
   .toc-phone {
@@ -1453,12 +1461,11 @@
   .toc-wide {
     display: block;
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
     align-self: start;
     position: sticky;
     top: 6rem;
     max-height: calc(100svh - 8rem);
-    margin-top: 2.25rem;
     overflow-y: auto;
   }
 

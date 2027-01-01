@@ -7,9 +7,8 @@ import { PostBodyContent } from "@/components/blog/portable-text";
 import { PostRows } from "@/components/blog/post-rows";
 import { JsonLd } from "@/components/seo/json-ld";
 import { LinkRows } from "@/components/site/link-rows";
-import { Paint } from "@/components/site/paint";
 import { SitePage } from "@/components/site/site-page";
-import { HEADING, More } from "@/components/site/words";
+import { More } from "@/components/site/words";
 import { formatPostDate, getPost, listPosts, relatedPosts } from "@/lib/blog";
 import { contentsOf } from "@/lib/blog-contents";
 import { faqFromBody } from "@/lib/blog-faq";
@@ -20,23 +19,20 @@ import { ogImageUrl, pageMeta } from "@/lib/seo";
 /** Posts are about the runtime, so an untagged one still points at that page. */
 const FALLBACK_PRODUCT: ProductSlug = "runtime";
 
+/** Where a post leads on to, in words that follow from what it was about. */
+const ONWARD: Record<ProductSlug, { title: string; copy: string }> = {
+  runtime: { title: "See how Linea runs an agent", copy: "Each step is saved, so a run picks up again if a worker stops." },
+  replay: { title: "See how Linea replays a step", copy: "Run one step again with the input it had the first time." },
+  memory: { title: "See how agents remember in Linea", copy: "Save a fact in one run and read it in the next." },
+};
+
 /** The product pages a post's tags name, in the order the tags are given. */
 function productsFor(tags: readonly string[]) {
   const slugs = tags
     .map((tag) => PRODUCTS.find((product) => product.name.toLowerCase() === tag.toLowerCase())?.slug)
     .filter((slug): slug is ProductSlug => slug !== undefined);
 
-  return [...new Set(slugs.length > 0 ? slugs : [FALLBACK_PRODUCT])].map(
-    (slug) => {
-      const product = getProduct(slug);
-
-      return {
-        href: product.href,
-        title: product.name,
-        copy: product.hint,
-      };
-    },
-  );
+  return [...new Set(slugs.length > 0 ? slugs : [FALLBACK_PRODUCT])].map((slug) => ({ href: getProduct(slug).href, ...ONWARD[slug] }));
 }
 
 type PostPageProps = {
@@ -132,42 +128,34 @@ export default async function PostPage({ params }: PostPageProps) {
               <time dateTime={meta.date}>{formatPostDate(meta.date)}</time>
             </div>
           </header>
+          <Cover
+            src={meta.image}
+            alt={meta.imageAlt}
+            eager
+            sizes="(min-width: 48rem) 54rem, 100vw"
+            className={`article-cover ${meta.imageWidth * 9 < meta.imageHeight * 16 ? "is-shot" : ""}`}
+          />
           {contents.length > 2 ? <Contents items={contents} /> : null}
           <div className="article-body">
-            <Cover
-              src={meta.image}
-              alt={meta.imageAlt}
-              width={meta.imageWidth || undefined}
-              height={meta.imageHeight || undefined}
-              eager
-              sizes="(min-width: 46rem) 44rem, 100vw"
-              className="article-cover"
-            />
             <PostBodyContent value={body} contents={contents} />
           </div>
         </article>
 
-        <section id="product" data-cta-placement="article_product" data-ga-location="article_product" className="part part-in column">
-          <div data-arrive="" className="bend">
-            <div aria-hidden className="bend-sky scenery">
-              <Paint name="bend" widths={[480, 960]} phone="0rem" least={480} />
-            </div>
-            <div>
-              <h2 className={HEADING}>Where this lives in Linea.</h2>
-              <LinkRows items={products} />
-            </div>
-          </div>
-        </section>
-
-        {related.length > 0 ? (
-          <section id="more" data-cta-placement="article_more" className="part part-in column">
-            <div className="catalog-top">
-              <h2 className={HEADING}>Keep reading</h2>
-              <More href="/blog">All posts</More>
-            </div>
-            <PostRows posts={related.slice(0, 3)} />
+        <div className="article-end part-in column">
+          <section id="product" aria-label="In Linea" data-cta-placement="article_product" data-ga-location="article_product">
+            <LinkRows items={products} />
           </section>
-        ) : null}
+
+          {related.length > 0 ? (
+            <section id="more" data-cta-placement="article_more">
+              <h2 className="font-serif">Keep reading</h2>
+              <PostRows posts={related.slice(0, 3)} />
+              <More href="/blog" className="mt-4">
+                All posts
+              </More>
+            </section>
+          ) : null}
+        </div>
       </main>
     </SitePage>
   );

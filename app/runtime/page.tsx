@@ -75,14 +75,14 @@ export default function RuntimePage() {
         </section>
 
         <section data-cta-placement="runtime_questions" data-ga-location="runtime_questions" className="part part-in column">
-          <div data-arrive="">
+          <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Questions</h2>
           </div>
           <Questions items={faqsFor("What is Linea?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
         </section>
 
         <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in column">
-          <div data-arrive="">
+          <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Read more</h2>
             <p className={SENTENCE}>How a runtime compares, and the rest of Linea.</p>
           </div>
