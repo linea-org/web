@@ -1,0 +1,405 @@
+/* The painted first screen (/preview/light and /preview/dark). Everything here is scoped to .scene. */
+
+.scene {
+  --scene-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Light: paper and ink. White and black swap jobs, so the real site header follows without a second copy of it. */
+.scene-light {
+  --background: #f6efe2;
+  --foreground: #1f1813;
+  --muted: #5d5148;
+  --border: rgb(31 24 19 / 0.14);
+  --card: #fcf8f0;
+  --color-white: #1f1813;
+  --color-black: #fdf9f1;
+  --scene-sentence: #40362e;
+}
+
+/* Cards on painted surfaces keep their own colours. */
+.scene-light .lp-surface {
+  --color-white: #fff;
+  --color-black: #000;
+}
+
+.scene-dark {
+  --background: #0a0b10;
+  --card: #10121a;
+  --color-black: #0a0b10;
+  --scene-sentence: #d5d6e0;
+}
+
+html:has(.scene-light) {
+  color-scheme: light;
+}
+
+body:has(.scene-light) {
+  background-color: #f6efe2;
+}
+
+body:has(.scene-dark) {
+  background-color: #0a0b10;
+}
+
+.scene-light .lp-btn-primary::before {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.scene-light .lp-btn-secondary::before {
+  background: rgb(31 24 19 / 0.07);
+}
+
+.scene-light .lp-btn-secondary {
+  background-color: rgb(253 249 241 / 0.55);
+}
+
+.scene-light .lp-search {
+  background: #fcf8f0;
+  box-shadow: 0 32px 64px -16px rgb(64 38 20 / 0.35);
+}
+
+.scene-light .lp-header-band:has(.lp-menu[open])::after {
+  background: #f6efe2;
+}
+
+/* The window already has the page's second action, and the button below the sentence is this one. */
+.scene [data-cta-placement="header"] .lp-btn-primary:not(.lp-menu *) {
+  display: none;
+}
+
+/* The header's backdrop fades in with the scroll for everyone: it is a tint, not a movement. */
+@supports (animation-timeline: scroll()) {
+  .scene .lp-header-band::before {
+    /* Clear on a screen tall enough not to scroll, too. */
+    opacity: 0;
+    animation: scene-backdrop both linear;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+}
+
+/* ---------- The painting ---------- */
+
+.scene-painting {
+  object-fit: cover;
+  object-position: 50% 44%;
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* A phone sees one part of the painting at full size: two buttes above the window, the river beside it. */
+@media (max-width: 39.99rem) {
+  .scene-canvas {
+    inset: -10px auto auto calc(50% - 1400px);
+    width: 1920px;
+    height: max(1000px, 100% + 10px);
+  }
+}
+
+.scene-rock {
+  position: absolute;
+  aspect-ratio: 1000 / 660;
+  pointer-events: none;
+}
+
+.scene-rock-foot {
+  mask-image: linear-gradient(to right, transparent, #000 22%);
+}
+
+/* Two lids over the cat's eyes. */
+.scene-lid {
+  position: absolute;
+  width: 4.9%;
+  height: 7.9%;
+  border-radius: 50%;
+  background: var(--lid);
+  transform: scaleY(0);
+  transform-origin: 50% 20%;
+}
+
+.scene-light .scene-lid {
+  --lid: #38353a;
+}
+
+.scene-dark .scene-lid {
+  --lid: #2a2532;
+}
+
+/* ---------- The product window. Linea's own console colours, light and dark. ---------- */
+
+.console {
+  --c-bg: #fff;
+  --c-fg: #09090b;
+  --c-card: #fff;
+  --c-muted: #f4f4f5;
+  --c-muted-fg: #65656e;
+  --c-border: #e4e4e7;
+  --c-input: #d4d4d8;
+  --c-primary: #4f46e5;
+  --c-primary-fg: #fff;
+  --c-success: #166534;
+  --c-info: #0369a1;
+  --c-sidebar: #fafafa;
+  --c-sidebar-on: #e4e4e7;
+  --c-row: #eef2ff;
+  --c-ai: #4f46e5;
+  --c-integration: #0284c7;
+  --c-data: #16a34a;
+  --c-trigger: #71717a;
+  --c-shadow:
+    0 0 0 1px rgb(70 38 18 / 0.14), 0 2px 4px rgb(70 38 18 / 0.08), 0 14px 28px -8px rgb(70 38 18 / 0.24),
+    0 44px 80px -24px rgb(70 38 18 / 0.5);
+  color: var(--c-fg);
+}
+
+.scene-dark .console {
+  --c-bg: #09090b;
+  --c-fg: #fafafa;
+  --c-card: #18181b;
+  --c-muted: #27272a;
+  --c-muted-fg: #a1a1aa;
+  --c-border: #27272a;
+  --c-input: #52525b;
+  --c-primary: #6366f1;
+  --c-success: #4ade80;
+  --c-info: #38bdf8;
+  --c-sidebar: #111113;
+  --c-sidebar-on: #27272a;
+  --c-row: #1e1f3a;
+  --c-ai: #818cf8;
+  --c-integration: #38bdf8;
+  --c-data: #4ade80;
+  --c-trigger: #a1a1aa;
+  --c-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.13), 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 28px -8px rgb(0 0 0 / 0.5),
+    0 44px 90px -20px rgb(0 0 0 / 0.8);
+}
+
+.console-shadow {
+  box-shadow: var(--c-shadow);
+}
+
+.console :focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.console-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.console-press {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+
+.console-press:not(:disabled):active,
+.console-press[data-pressed="true"] {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .console-row:hover:not([aria-current="true"]),
+  .console-quiet:not(:disabled):hover {
+    background-color: var(--c-muted);
+  }
+
+  .console-primary:hover {
+    background-color: color-mix(in oklab, var(--c-primary) 88%, var(--c-fg));
+  }
+}
+
+/* A step's bar: it draws while the step runs, and holds still when the story is paused. */
+.console-bar {
+  transform-origin: left;
+}
+
+.console-row[data-state="idle"] .console-bar {
+  transform: scaleX(0);
+}
+
+.console-row[data-state="running"] .console-bar {
+  animation: console-draw var(--draw) linear both;
+}
+
+.console[data-paused="true"] .console-bar,
+.console[data-paused="true"] .console-dot {
+  animation-play-state: paused;
+}
+
+.console-row[data-state="idle"] .console-fade {
+  opacity: 0.45;
+}
+
+.console-fade {
+  transition: opacity 240ms var(--ease-out);
+}
+
+/* Arrivals: short, from just below, never from nothing. */
+.console-in {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 320ms var(--ease-out);
+}
+
+.console-in[data-in="false"] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  pointer-events: none;
+  transition-duration: 120ms;
+}
+
+.console-pop {
+  animation: console-pop 300ms var(--ease-out) both;
+}
+
+.console-dot {
+  animation: console-dot 1.1s ease-in-out infinite;
+}
+
+.console-sheet {
+  transition: transform 380ms var(--scene-ease-drawer);
+}
+
+.console-sheet[data-open="false"] {
+  transform: translateY(104%);
+  transition-duration: 240ms;
+}
+
+@media (min-width: 40rem) {
+  .console-sheet[data-open="false"] {
+    transform: translateX(104%);
+  }
+}
+
+.console-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.15em;
+  margin-inline: 0.5px -2px;
+  vertical-align: -0.2em;
+  background: var(--c-fg);
+  animation: console-caret 1s steps(1) infinite;
+}
+
+.console-chat {
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 380ms var(--scene-ease-drawer);
+}
+
+@media (max-width: 79.99rem) {
+  .console-chat[data-away="true"] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition-duration: 160ms;
+  }
+}
+
+.scene-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 260ms var(--ease-out);
+}
+
+@keyframes scene-backdrop {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes console-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes console-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@keyframes console-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes console-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise, 12px));
+  }
+}
+
+@keyframes scene-blink {
+  0%,
+  96.6%,
+  100% {
+    transform: scaleY(0);
+  }
+  97.8%,
+  98.4% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The order of arrival: words, button, window, then the story starts. */
+  .scene-rise {
+    animation: scene-rise 620ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .scene-lid {
+    animation: scene-blink 6.4s linear 3s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-sheet,
+  .console-sheet[data-open="false"],
+  .console-chat,
+  .console-in,
+  .console-in[data-in="false"] {
+    transition: opacity 160ms ease;
+  }
+
+  .console-bar,
+  .console-dot,
+  .console-caret,
+  .console-pop {
+    animation: none !important;
+  }
+
+  .console-press:not(:disabled):active {
+    transform: none;
+  }
+}
