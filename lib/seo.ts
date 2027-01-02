@@ -48,7 +48,8 @@ export function pageMeta({
   return {
     title: fullTitle ? { absolute: fullTitle } : title,
     description,
-    alternates: { canonical: url },
+    // A page kept out of search names no other address: the two would contradict each other.
+    alternates: { canonical: index ? url : null },
     robots: index
       ? {
           index: true,
