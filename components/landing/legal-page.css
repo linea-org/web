@@ -1,0 +1,57 @@
+/* The privacy policy and the terms, in the article's column. */
+.legal {
+  margin-top: 1.5rem;
+}
+
+.legal-date {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.legal-block {
+  margin-top: 2.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.legal-date + .legal-block {
+  margin-top: 1.75rem;
+}
+
+.legal-block > h2 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.legal-block > :is(p, ul) {
+  margin-top: 0.875rem;
+  color: var(--scene-sentence);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+.legal-block > ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.legal-block li + li {
+  margin-top: 0.625rem;
+}
+
+.legal-block li::marker {
+  color: var(--accent);
+}
+
+@media (min-width: 80rem) {
+  .legal {
+    margin-top: 3.5rem;
+  }
+
+  /* There is no cover above the text here, so both start on the first row. */
+  .legal > .toc-wide,
+  .legal > .article-body {
+    grid-row: 1;
+  }
+}

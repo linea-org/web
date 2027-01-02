@@ -13,6 +13,7 @@ export const metadata = pageMeta({
 export default function PrivacyPage() {
   return (
     <LegalPage
+      page="privacy"
       eyebrow="Privacy"
       title="What this site collects, and why."
       lead="We collect little. This page lists what, who handles it for us, and how to ask us about it."
