@@ -29,6 +29,12 @@ export default function PrivacyPage() {
           heading: "What we collect",
           items: [
             "Your email address, if you subscribe to the newsletter. It is the only thing the signup form asks for.",
+            <>
+              Your email address, if you join the waitlist, and who invited you
+              if you came through an invite link. We use it to keep your place
+              and to tell you when your spot opens. Ask us at{" "}
+              <Mail address={CONTACT_EMAIL} /> to delete it.
+            </>,
             "Anything you put in an email to us, including your address and name, if you write to us.",
             "Technical data about your visit: the pages you open, your approximate location from your IP address, your browser and device type, and the page you came from. Our hosting and analytics providers record this.",
             "Which links and buttons you click on this site, if you accept Google Analytics, including the part of the page they were in and clicks that leave the site. We also record visits to the pricing page, when you play or pause a demo, and when the newsletter form is sent, which page it was sent from and whether it worked. We never send your email address to Google Analytics.",
