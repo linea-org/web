@@ -1198,7 +1198,7 @@
 
 /*
  * A card for a post or a page: a thin row that says what it is, its title, a sentence, and a drawing. The grid is four
- * parts wide, or two on a tablet; `cardSizes` sees to it that every row is full.
+ * parts wide, or two on a tablet, and the sizes are chosen so that every row is full.
  */
 .cards {
   display: grid;
@@ -1253,7 +1253,7 @@
   min-width: 0;
 }
 
-.card :is(h2, h3) {
+.card h3 {
   font-size: 1.375rem;
   line-height: 1.16;
   letter-spacing: -0.015em;
@@ -1261,18 +1261,18 @@
 }
 
 /* The title's link covers the card. */
-.card :is(h2, h3) > a::after {
+.card h3 > a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.page .card :is(h2, h3) > a:focus-visible {
+.page .card h3 > a:focus-visible {
   outline: 0;
 }
 
-.card:has(:is(h2, h3) > a:focus-visible) {
+.card:has(h3 > a:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -1362,7 +1362,7 @@
     padding: 1.75rem;
   }
 
-  .card:is([data-size="wide"], [data-size="full"]) :is(h2, h3) {
+  .card:is([data-size="wide"], [data-size="full"]) h3 {
     font-size: 2rem;
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -1411,57 +1411,6 @@
   .card[data-size="narrow"] .card-drawing {
     width: 5.5rem;
     margin-top: auto;
-  }
-}
-
-/* The blog's topics, in one quiet row. A phone scrolls it sideways. */
-.topics {
-  display: flex;
-  gap: 0.25rem;
-  margin: 2rem -1.25rem 1.25rem;
-  padding: 0.25rem 1.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.topics > button {
-  display: inline-flex;
-  flex: none;
-  align-items: baseline;
-  gap: 0.375rem;
-  height: 2.5rem;
-  padding: 0 0.875rem;
-  border-radius: 999px;
-  color: var(--scene-sentence);
-  font-size: 0.9375rem;
-  line-height: 2.5rem;
-  transition: background-color 150ms ease;
-}
-
-.topics small {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.topics > [aria-pressed="true"] {
-  background: rgb(31 24 19 / 0.08);
-  color: var(--foreground);
-  font-weight: 500;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .topics > button:not([aria-pressed="true"]):hover {
-    background: rgb(31 24 19 / 0.04);
-  }
-}
-
-@media (min-width: 64rem) {
-  .topics {
-    flex-wrap: wrap;
-    justify-content: center;
-    margin: 2.5rem 0 1.5rem;
-    padding-inline: 0;
   }
 }
 

@@ -1,6 +1,8 @@
 import { BlogCatalog } from "@/components/blog/catalog";
-import { PageTop } from "@/components/site/page-top";
-import { SitePage } from "@/components/site/site-page";
+import { LatestPosts } from "@/components/blog/latest-posts";
+import { PageHero, Section } from "@/components/landing/section";
+import { SiteChrome } from "@/components/landing/site-chrome";
+import { HEADING_GAP } from "@/components/landing/ui";
 import { listPosts } from "@/lib/blog";
 import { pageMeta } from "@/lib/seo";
 
@@ -13,23 +15,29 @@ export const metadata = pageMeta({
 });
 
 export default async function BlogPage() {
+  const posts = await listPosts();
+  const featured = posts.slice(0, 3);
+  const rest = posts.slice(3);
+
   return (
-    <SitePage page="blog">
-      <main className="page">
-        <PageTop
+    <SiteChrome cta={false}>
+      <main>
+        <PageHero
           eyebrow="Blog"
-          title={
-            <>
-              From the <em>Linea team.</em>
-            </>
-          }
+          title="From the Linea team."
+          lead="Notes on the host, the checkpoint, and the loop after a failure."
         >
-          Notes on the host, the checkpoint, and the loop after a failure.
-        </PageTop>
-        <div data-cta-placement="blog_posts" data-ga-location="blog_posts" className="part-in">
-          <BlogCatalog posts={await listPosts()} />
-        </div>
+          <LatestPosts posts={featured} />
+        </PageHero>
+        {rest.length > 0 ? (
+          <Section id="latest">
+            <h2 className="text-center font-serif text-4xl tracking-tight sm:text-5xl">Read the latest</h2>
+            <div className={HEADING_GAP}>
+              <BlogCatalog posts={rest} />
+            </div>
+          </Section>
+        ) : null}
       </main>
-    </SitePage>
+    </SiteChrome>
   );
 }

@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/scene/icon";
 import { formatPostDate, type BlogMeta } from "@/lib/blog-meta";
-import { cardSizes, type CardSize } from "@/lib/card-rows";
 import { drawingsFor, type Drawing } from "@/lib/drawings";
+
+/** A row of the grid is four parts: a wide card takes two of them and a narrow one takes one. */
+type CardSize = "full" | "wide" | "narrow";
 
 type CardProps = {
   href: string;
@@ -14,7 +16,6 @@ type CardProps = {
   copy: string;
   drawing: Drawing;
   size: CardSize;
-  heading?: "h2" | "h3";
   /** What the card leads to, when its title does not say so. */
   label?: string;
   /** Smaller links of their own inside the card. */
@@ -22,7 +23,7 @@ type CardProps = {
 };
 
 /** One card: the whole of it is the title's link. */
-export function Card({ href, kind, date, title, copy, drawing, size, heading: Heading = "h3", label, children }: CardProps) {
+export function Card({ href, kind, date, title, copy, drawing, size, label, children }: CardProps) {
   return (
     <article className="card" data-size={size}>
       <p className="card-top">
@@ -31,9 +32,9 @@ export function Card({ href, kind, date, title, copy, drawing, size, heading: He
       </p>
       <div className="card-in">
         <div className="card-words">
-          <Heading className="font-serif">
+          <h3 className="font-serif">
             <Link href={href}>{title}</Link>
-          </Heading>
+          </h3>
           <p className="card-copy">{copy}</p>
           {label || children ? (
             <div className="card-foot">
@@ -54,7 +55,7 @@ export function Card({ href, kind, date, title, copy, drawing, size, heading: He
   );
 }
 
-export function PostCard({ post, drawing, size, heading }: { post: BlogMeta; drawing: Drawing; size: CardSize; heading?: "h2" | "h3" }) {
+export function PostCard({ post, drawing, size }: { post: BlogMeta; drawing: Drawing; size: CardSize }) {
   return (
     <Card
       href={`/blog/${post.slug}`}
@@ -64,18 +65,21 @@ export function PostCard({ post, drawing, size, heading }: { post: BlogMeta; dra
       copy={post.excerpt}
       drawing={drawing}
       size={size}
-      heading={heading}
     />
   );
 }
 
-/** Posts as one grid with every row full. */
-export function PostCards({ posts, drawings = drawingsFor(posts), heading }: { posts: readonly BlogMeta[]; drawings?: readonly Drawing[]; heading?: "h2" | "h3" }) {
-  const sizes = cardSizes(posts.length);
+/** One full row for each number of posts. */
+const ROWS: readonly (readonly CardSize[])[] = [[], ["full"], ["wide", "wide"], ["wide", "narrow", "narrow"]];
+
+/** Up to three posts to go on to, in one full row. */
+export function PostCards({ posts }: { posts: readonly BlogMeta[] }) {
+  const shown = posts.slice(0, 3);
+  const drawings = drawingsFor(shown);
   return (
     <div className="cards">
-      {posts.map((post, i) => (
-        <PostCard key={post.slug} post={post} drawing={drawings[i]} size={sizes[i]} heading={heading} />
+      {shown.map((post, i) => (
+        <PostCard key={post.slug} post={post} drawing={drawings[i]} size={ROWS[shown.length][i]} />
       ))}
     </div>
   );
