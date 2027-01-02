@@ -22,13 +22,19 @@ export default function PrivacyPage() {
         {
           heading: "Who this covers",
           paragraphs: [
-            `This policy covers the website at www.getlinea.app, run by ${COMPANY_NAME} (“we”, “us”). It covers reading the site, subscribing to the newsletter and writing to us. The Linea platform at platform.getlinea.app handles account data separately and is not covered here.`,
+            `This policy covers the website at www.getlinea.app, run by ${COMPANY_NAME} (“we”, “us”). It covers reading the site, subscribing to the newsletter, joining the waitlist and writing to us. The waitlist is at platform.getlinea.app until Linea opens. The Linea platform itself handles account data separately and is not covered here.`,
           ],
         },
         {
           heading: "What we collect",
           items: [
-            "Your email address, if you subscribe to the newsletter. It is the only thing the signup form asks for.",
+            "Your email address, if you subscribe to the newsletter. It is the only thing the newsletter form asks for.",
+            <>
+              Your email address, if you join the waitlist, and who invited you
+              if you came through an invite link. We use it to keep your place
+              and to tell you when your spot opens. Ask us at{" "}
+              <Mail address={CONTACT_EMAIL} /> to delete it.
+            </>,
             "Anything you put in an email to us, including your address and name, if you write to us.",
             "Technical data about your visit: the pages you open, your approximate location from your IP address, your browser and device type, and the page you came from. Our hosting and analytics providers record this.",
             "Which links and buttons you click on this site, if you accept Google Analytics, including the part of the page they were in and clicks that leave the site. We also record visits to the pricing page, when you play or pause a demo, and when the newsletter form is sent, which page it was sent from and whether it worked. We never send your email address to Google Analytics.",
@@ -60,13 +66,14 @@ export default function PrivacyPage() {
             "Vercel hosts the site and provides Vercel Web Analytics. Hosting records request logs, including IP addresses.",
             "Google provides Google Analytics 4.",
             "Resend stores newsletter subscribers and delivers the newsletter.",
+            "Upstash stores the waitlist.",
             "Sanity stores the content of our blog and serves its images.",
           ],
         },
         {
           heading: "How long we keep it",
           paragraphs: [
-            "We keep a newsletter address until you unsubscribe or ask us to delete it. We keep emails you send us for as long as we need to answer them and keep a record of the conversation. Analytics and hosting logs are kept for the periods our providers set in their own settings. Because these providers may process data outside your country, your information may be transferred across borders.",
+            "We keep a newsletter address until you unsubscribe or ask us to delete it. We keep your waitlist entry until you ask us to delete it. We keep emails you send us for as long as we need to answer them and keep a record of the conversation. Analytics and hosting logs are kept for the periods our providers set in their own settings. Because these providers may process data outside your country, your information may be transferred across borders.",
           ],
         },
         {
