@@ -231,7 +231,7 @@ function PhoneMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) 
           {NAV.map((item) =>
             item.kind === "menu" ? (
               <section key={item.label} className="border-b border-(--border) pb-2 not-first:pt-3">
-                <h2 className="px-2 pb-1 text-[13px] leading-5 text-(--muted)">{item.label}</h2>
+                <p className="px-2 pb-1 text-[13px] leading-5 text-(--muted)">{item.label}</p>
                 <ul className="grid grid-cols-2 gap-x-1">
                   {item.items.map((entry) => (
                     <li key={entry.href}>
