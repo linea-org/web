@@ -1,19 +1,20 @@
-import { RelatedPosts } from "@/components/blog/related-posts";
-import { Faq } from "@/components/landing/faq";
+import { PostCards } from "@/components/blog/post-card";
+import { CodeBlock } from "@/components/product/code-block";
+import { Icon } from "@/components/scene/icon";
+import { LinkRows } from "@/components/site/link-rows";
+import { NextStep } from "@/components/site/next-step";
+import { PageTop } from "@/components/site/page-top";
+import { Questions } from "@/components/site/questions";
+import { SitePage } from "@/components/site/site-page";
+import { Waitlist } from "@/components/site/waitlist";
+import { HEADING, Words } from "@/components/site/words";
+import { relatedPosts } from "@/lib/blog";
+import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { faqsFor } from "@/lib/faq";
-import { FramedShot } from "@/components/landing/framed-shot";
-import { FlowSteps, KeyFacts, LinkCards } from "@/components/landing/blocks";
-import {
-  CARD,
-  PageHero,
-  Section,
-  SectionHeading,
-} from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, HEADING_GAP } from "@/components/landing/ui";
-import { DOCS_GETTING_STARTED_URL, DOCS_URL, PLATFORM_URL } from "@/lib/docs";
 import { pageMeta } from "@/lib/seo";
-import { SHOTS } from "@/lib/shots";
+import { GITHUB_URL } from "@/lib/socials";
+import { START_AND_READ, STEP_RECORD } from "./code";
+import "./page.css";
 
 export const metadata = pageMeta({
   title: "TypeScript SDK",
@@ -23,159 +24,135 @@ export const metadata = pageMeta({
   path: "/sdk",
 });
 
-const PROSE = "text-base leading-7 text-pretty text-muted";
-
-const POINTS = [
-  {
-    title: "What the SDK does",
-    copy: "Start an execution and read each step's record back. A server key can also save drafts and versions.",
-  },
-  {
-    title: "What an admin does",
-    copy: "Publishing a version and binding an environment need a signed-in admin. The host runs that version.",
-  },
-  {
-    title: "TypeScript only",
-    copy: "There is no Python client. A payload sample in another language is an example of the body, not an SDK.",
-  },
+const HANDOFF = [
+  { title: "Name the workflow", copy: "The host runs the version an admin bound to the Environment, so the graph you reviewed is the graph that runs." },
+  { title: "Pass the input", copy: "Send the data the first step reads. Prompts, tools and edges stay on the host." },
+  { title: "Read the record", copy: "Get each step’s input and output: the same record you see in the console." },
 ] as const;
 
-const HANDOFF = [
-  {
-    title: "Name the version",
-    copy: "When you publish, the builder freezes the workflow as a version: the graph the host will run. Your app names that version and asks the host to start one execution of it, so the graph you reviewed is the graph that runs.",
-  },
-  {
-    title: "Pass the input",
-    copy: "The start carries the input the trigger expects: a webhook body, the fields the first node reads, or the id of the person the run is for. It is data for the graph, not a description of it. Prompts, tools, and edges stay on the host.",
-  },
-  {
-    title: "Read the record",
-    copy: "As the run proceeds, the host writes each step's input and output onto the execution. The SDK reads that record back: the same record you see in the run, and the same checkpoint replay loads for one node.",
-  },
+const RIGHTS = [
+  { what: "Start a run", key: true },
+  { what: "Read every step", key: true },
+  { what: "Create workflows, drafts and versions", key: true },
+  { what: "Publish a version", key: false },
+  { what: "Bind a version to an Environment", key: false },
 ] as const;
 
 const NEXT = [
-  {
-    href: "/runtime",
-    icon: "runtime",
-    title: "Runtime",
-    copy: "Where a worker takes the run and resumes from the last checkpoint.",
-  },
-  {
-    href: "/replay",
-    icon: "replay",
-    title: "Replay",
-    copy: "Rerun one node against the input that execution recorded.",
-  },
-  {
-    href: DOCS_GETTING_STARTED_URL,
-    icon: "start",
-    title: "Getting started",
-    copy: "The path from a blank canvas to that first run.",
-  },
+  { href: "/runtime", title: "Runtime", copy: "Where a worker takes the run and resumes from the last checkpoint." },
+  { href: "/replay", title: "Replay", copy: "Rerun one step against the input that execution recorded." },
+  { href: DOCS_GETTING_STARTED_URL, title: "Getting started", copy: "The path from a blank canvas to a first run." },
 ] as const;
 
-/* Each figure restates something this site already says; nothing here is a new claim. */
-const FACTS = [
-  { value: "TypeScript", label: "the only SDK: there is no Python client" },
-  { value: "Start + read", label: "what it does: starts executions and reads each step's record back" },
-  { value: "Admin publishes", label: "the SDK can save drafts and versions, but publishing and binding an environment need a signed-in admin" },
-  { value: "Webhooks", label: "verified by the SDK, alongside starting and reading runs" },
-] as const;
+function Right({ may }: { may: boolean }) {
+  return may ? (
+    <td>
+      <Icon name="check" className="size-5" />
+      <span className="sr-only">Yes</span>
+    </td>
+  ) : (
+    <td className="sdk-no">No</td>
+  );
+}
 
-export default function SdkPage() {
+/** The code that starts a run and reads it, what crosses to the host, what comes back, and who may publish. */
+export default async function SdkPage() {
+  const reading = await relatedPosts("", ["Builder"], 3);
+
   return (
-    <SiteChrome cta={false}>
-      <main>
-        <PageHero
-          eyebrow="SDK"
-          title="Start the run from your app."
-          lead="The SDK is TypeScript. It starts executions and reads them back, and a server key can create workflows and save drafts and versions. Publishing and binding a version to an Environment are dashboard-only. The host runs the version bound to that Environment."
-          actions={
-            <>
-              <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-                Join the waitlist
-              </Button>
-              <Button href={DOCS_URL} variant="secondary" shortcut="d">
-                Read the docs
-              </Button>
-            </>
-          }
-        >
-          <FramedShot
-            src={SHOTS.executions}
-            alt="Linea execution history listing runs started by API and webhook, with status, duration and cost"
-            eager
-            sizes="(min-width: 80rem) 80rem, 100vw"
-          />
-        </PageHero>
-
-        <Section id="facts" className="pt-0!">
-          <KeyFacts items={FACTS} />
-        </Section>
-
-        <Section id="handoff">
-          <SectionHeading
-            eyebrow="The handoff"
-            title="Three things cross from your app to the host."
-          />
-          <div className={HEADING_GAP}>
-            <FlowSteps items={HANDOFF} />
+    <SitePage page="sdk">
+      <main className="page">
+        <div data-cta-placement="sdk_top" data-ga-location="sdk_top">
+          <PageTop eyebrow="SDK" title="Start the run from your app." action={<Waitlist />}>
+            The TypeScript SDK starts a run of your workflow and reads every step back.
+          </PageTop>
+          <div className="part-in column mt-10">
+            <CodeBlock code={START_AND_READ} lang="ts" />
+            <p className="sdk-note">
+              The SDK is an early preview. Its source is on{" "}
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="text-link">
+                GitHub
+              </a>
+              , it isn’t on npm yet, and the hosted API is open to early access only. The{" "}
+              <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-link">
+                docs
+              </a>{" "}
+              have the details.
+            </p>
           </div>
-        </Section>
+        </div>
 
-        <Section id="split">
-          <SectionHeading
-            align="left"
-            eyebrow="One graph"
-            title="Your app starts the run. An admin publishes the graph."
-          />
-          <p className={`mt-5 max-w-2xl ${PROSE}`}>
-            If the nodes in a run are not the nodes on the canvas, replay has
-            nothing to target. The SDK can prepare a draft or a version, but
-            only an admin publishes one, and the host runs that published
-            version.
-          </p>
-          <div className={`${HEADING_GAP} grid items-stretch gap-6 lg:grid-cols-2 lg:gap-8`}>
-            <div className="flex flex-col gap-3">
-              {POINTS.map((item, index) => (
-                <div
-                  key={item.title}
-                  className={`${CARD} flex flex-1 gap-4 px-5 py-4 sm:px-6`}
-                >
-                  <p className="pt-0.5 font-mono text-xs text-accent tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <div>
-                    <h3 className="text-base font-medium tracking-tight">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-6 text-muted">
-                      {item.copy}
-                    </p>
-                  </div>
-                </div>
+        <section data-cta-placement="sdk_handoff" className="part">
+          <div className="part-in column">
+            <Words title="Three things cross between your app and the host.">Your app holds a key and a workflow’s ID. The graph itself stays with Linea.</Words>
+          </div>
+          <ol data-arrive="" className="who sdk-three part-in">
+            {HANDOFF.map(({ title, copy }) => (
+              <li key={title}>
+                <h3 className="font-serif">{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section data-cta-placement="sdk_record" className="part part-in column">
+          <Words title="Every step comes back with what it saw.">Here is one step of a run that reviews pull requests, without its IDs and times.</Words>
+          <div data-arrive="" className="mt-9">
+            <CodeBlock code={STEP_RECORD} lang="json" />
+          </div>
+        </section>
+
+        <section data-cta-placement="sdk_rights" className="part part-in column">
+          <Words title="Your app starts the run. An admin publishes the graph.">A server key can prepare a version, but only a signed-in admin can make it live.</Words>
+          <table data-arrive="" className="sdk-rights">
+            <thead>
+              <tr>
+                <td />
+                <th scope="col">Your app’s key</th>
+                <th scope="col">A signed-in admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RIGHTS.map(({ what, key }) => (
+                <tr key={what}>
+                  <th scope="row">{what}</th>
+                  <Right may={key} />
+                  <Right may />
+                </tr>
               ))}
-            </div>
-            <FramedShot
-              src={SHOTS.builder}
-              alt="The Linea builder canvas, where the graph is authored"
-              sizes="(min-width: 1024px) 40rem, 100vw"
-              stretch
-            />
-          </div>
-          <div className="mt-10 sm:mt-12">
-            <LinkCards items={NEXT} />
-          </div>
-        </Section>
+            </tbody>
+          </table>
+          <p className="sdk-note">The SDK also verifies webhooks. It is TypeScript only: there is no Python client.</p>
+        </section>
 
-        <RelatedPosts tags={["Builder"]} />
-        <Faq
-          items={faqsFor("Do I have to use the visual builder?", "What is Linea?")}
-          title="Questions about this page."
-        />
+        {reading.length > 0 ? (
+          <section data-cta-placement="sdk_reading" data-ga-location="sdk_reading" className="part part-in">
+            <div data-arrive="" className="part-head">
+              <h2 className={HEADING}>Read more</h2>
+            </div>
+            <PostCards posts={reading} />
+          </section>
+        ) : null}
+
+        <section data-cta-placement="sdk_questions" data-ga-location="sdk_questions" className="part part-in column">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Questions</h2>
+          </div>
+          <Questions items={faqsFor("Do I have to use the visual builder?", "What is Linea?")} />
+        </section>
+
+        <section data-cta-placement="sdk_next" data-ga-location="sdk_next" className="part part-in column">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Follow the run</h2>
+          </div>
+          <LinkRows items={NEXT} />
+        </section>
+
+        <NextStep placement="sdk_closing" title="Start a run from your own code.">
+          <Waitlist />
+        </NextStep>
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

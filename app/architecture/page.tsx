@@ -1,20 +1,19 @@
-import { RelatedPosts } from "@/components/blog/related-posts";
-import { Faq } from "@/components/landing/faq";
-import { faqsFor } from "@/lib/faq";
-import { FramedShot } from "@/components/landing/framed-shot";
-import { FlowSteps, KeyFacts } from "@/components/landing/blocks";
-import {
-  CARD,
-  CARD_PAD,
-  PageHero,
-  Section,
-  SectionHeading,
-} from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, HEADING_GAP } from "@/components/landing/ui";
+import { PostCards } from "@/components/blog/post-card";
+import Crash from "@/components/scene/crash";
+import { Demo } from "@/components/scene/room";
+import { NextStep } from "@/components/site/next-step";
+import { PageTop } from "@/components/site/page-top";
+import { Questions } from "@/components/site/questions";
+import { SitePage } from "@/components/site/site-page";
+import { Waitlist } from "@/components/site/waitlist";
+import { HEADING, Words } from "@/components/site/words";
+import { relatedPosts } from "@/lib/blog";
 import { DOCS_URL } from "@/lib/docs";
+import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
-import { SHOTS } from "@/lib/shots";
+import { Pieces, Wait } from "./diagram";
+import "@/components/scene/scene.css";
+import "./page.css";
 
 export const metadata = pageMeta({
   title: "Architecture",
@@ -24,106 +23,70 @@ export const metadata = pageMeta({
   path: "/architecture",
 });
 
-const PIECES = [
-  {
-    title: "One published graph",
-    copy: "The builder saves the workflow as a document. Publish freezes a version. Checkpoints, replay, and regression cases all use the node ids in that version.",
-  },
-  {
-    title: "An API that starts the run",
-    copy: "A manual run, a webhook, a schedule, or the TypeScript SDK starts one execution of the published version. Starting the graph is not the product. The run after that is.",
-  },
-  {
-    title: "Workers on a 30-second lease",
-    copy: "Queue-backed workers hold a lease on the run they are executing. If a worker dies, the lease expires and another worker picks the run up.",
-  },
-  {
-    title: "A checkpoint per completed node",
-    copy: "Each finished node records its input and output. Resume continues from the last successful step. Replay loads that same input for one node.",
-  },
-] as const;
+/** The four pieces that run an agent, and what they do when a worker stops or a person has to decide. */
+export default async function ArchitecturePage() {
+  const reading = await relatedPosts("", ["Runtime", "Ops"], 3);
 
-/* Each figure restates something this site already says; nothing here is a new claim. */
-const FACTS = [
-  { value: "1 graph", label: "published version: the canvas, the checkpoint and the replay target share its node ids" },
-  { value: "30 s", label: "worker lease: if a worker dies, another picks the run up" },
-  { value: "Every node", label: "records its input and output when it completes" },
-  { value: "4 pieces", label: "one data model: graph, API, workers and checkpoint" },
-] as const;
-
-export default function ArchitecturePage() {
   return (
-    <SiteChrome>
-      <main>
-        <PageHero
-          eyebrow="Architecture"
-          title="The host is the graph, the worker, and the checkpoint."
-          lead="Linea executes the version you published. It does not observe a loop running somewhere else, so the checkpoint belongs to the host."
-          actions={
-            <>
-              <Button href="/runtime" shortcut="r" externalIcon={false}>
-                See the runtime
-              </Button>
-              <Button href={DOCS_URL} variant="secondary" shortcut="d">
-                Read the docs
-              </Button>
-            </>
-          }
-        >
-          <FramedShot
-            src={SHOTS.workflow}
-            alt="A published Linea workflow and its executions, with status, trigger, duration, and cost"
-            eager
-            sizes="(min-width: 80rem) 80rem, 100vw"
-          />
-        </PageHero>
-
-        <Section id="facts" className="pt-0!">
-          <KeyFacts items={FACTS} />
-        </Section>
-
-        <Section id="pieces">
-          <SectionHeading
-            eyebrow="What runs"
-            title="Four pieces, one data model."
-            lead="The same node ids are on the canvas, in the checkpoint, and in the replay target."
-          />
-          <div className={HEADING_GAP}>
-            <FlowSteps items={PIECES} />
+    <SitePage page="architecture">
+      <main className="page">
+        <div data-cta-placement="architecture_top" data-ga-location="architecture_top">
+          <PageTop eyebrow="Architecture" title="The host is the graph, the worker, and the checkpoint." action={<Waitlist />}>
+            Linea runs the version you published, so the checkpoint belongs to the host.
+          </PageTop>
+          <div className="part-in architecture-sheet">
+            <Pieces />
+            <p className="architecture-note">
+              Four pieces, one data model: the same node ids are on the canvas, in the checkpoint and in the replay target. The{" "}
+              <a href={DOCS_URL} target="_blank" rel="noreferrer" className="text-link">
+                docs
+              </a>{" "}
+              go deeper.
+            </p>
           </div>
-        </Section>
+        </div>
 
-        <Section id="crash">
-          <div className="grid gap-3 lg:grid-cols-2">
-            <article className={`${CARD} ${CARD_PAD}`}>
-              <h2 className="text-xl font-medium tracking-tight">
-                A crash resumes the run
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                When the worker holding the lease dies, another worker starts
-                from the last checkpoint. Completed steps stay completed. The
-                step that was in flight runs again.
-              </p>
-            </article>
-            <article className={`${CARD} ${CARD_PAD}`}>
-              <h2 className="text-xl font-medium tracking-tight">
-                A wait holds the checkpoint
-              </h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                An approval or a wait pauses the execution at the checkpoint
-                until someone decides or a timer fires. The run then continues
-                from that step. It does not start over.
-              </p>
-            </article>
+        <section data-cta-placement="architecture_crash" className="part part-in">
+          <Words title="A crash resumes the run." href="/runtime" link="See the runtime">
+            Another worker starts from the last checkpoint. Finished steps stay finished, and the interrupted step runs again.
+          </Words>
+          <Demo
+            name="crash"
+            says="A worker stops in the middle of the run’s third step, Review change. About a minute later another worker takes the run over, keeps the two finished steps, starts Review change again and finishes the run."
+          >
+            <Crash />
+          </Demo>
+        </section>
+
+        <section data-cta-placement="architecture_wait" className="part part-in">
+          <Words title="A wait holds the checkpoint." href="/blog/approvals-pause-the-run-not-a-worker" link="How approvals work">
+            An approval or a timer pauses the run there. It then continues from that step and doesn’t start over.
+          </Words>
+          <div data-arrive="">
+            <Wait />
           </div>
-        </Section>
+        </section>
 
-        <RelatedPosts tags={["Runtime", "Ops"]} />
-        <Faq
-          items={faqsFor("How is this different from LangGraph?", "What is Linea?")}
-          title="Questions about this page."
-        />
+        {reading.length > 0 ? (
+          <section data-cta-placement="architecture_reading" data-ga-location="architecture_reading" className="part part-in">
+            <div data-arrive="" className="part-head">
+              <h2 className={HEADING}>Read more</h2>
+            </div>
+            <PostCards posts={reading} />
+          </section>
+        ) : null}
+
+        <section data-cta-placement="architecture_questions" data-ga-location="architecture_questions" className="part part-in column">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Questions</h2>
+          </div>
+          <Questions items={faqsFor("How is this different from LangGraph?", "What is Linea?")} />
+        </section>
+
+        <NextStep placement="architecture_next" title="Give your graph a host.">
+          <Waitlist />
+        </NextStep>
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

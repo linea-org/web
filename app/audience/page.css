@@ -1,0 +1,11 @@
+/* These cards are short and are what the page is for, so their text is never cut. */
+.audience-cards .card-copy {
+  display: block;
+}
+
+/* Three notes, so a tablet has them side by side too. */
+@media (min-width: 48rem) {
+  .who.audience-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
