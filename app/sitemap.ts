@@ -18,9 +18,8 @@ const STATIC = [
   "/pricing",
   "/architecture",
   "/sdk",
+  "/faq",
 ] as const;
-
-// /faq is not listed yet: until the redesign it redirected to the home page. It is a page of its own now, so it can be.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await listPosts();

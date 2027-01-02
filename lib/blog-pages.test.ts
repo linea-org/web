@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { pageMeta } from "./seo";
 import { blogPage, laterPages, pageHref, pageLinks, pageNumber, topicPage, topicsOf } from "./blog-pages";
 
 const posts = (count: number, tags: string[] = ["Runtime"]) => Array.from({ length: count }, (_, i) => ({ id: i, tags }));
@@ -62,5 +63,15 @@ describe("addresses and numbers", () => {
     expect(pageLinks(4, 12)).toEqual([1, 2, 3, 4, 5, "gap", 12]);
     expect(pageLinks(6, 12)).toEqual([1, "gap", 5, 6, 7, "gap", 12]);
     expect(pageLinks(9, 12)).toEqual([1, "gap", 8, 9, 10, 11, 12]);
+  });
+});
+
+describe("search", () => {
+  it("gives a page kept out of search no canonical address, and every other page its own", () => {
+    const meta = { title: "Blog: Memory", description: "", path: "/blog/topic/memory" };
+    const hidden = pageMeta({ ...meta, index: false });
+    expect(hidden.robots).toEqual({ index: false, follow: true });
+    expect(hidden.alternates?.canonical).toBeNull();
+    expect(pageMeta({ ...meta, path: "/blog/page/2" }).alternates?.canonical).toBe("https://www.getlinea.app/blog/page/2");
   });
 });
