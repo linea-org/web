@@ -215,7 +215,8 @@
 }
 
 /* A browser window shows the desktop console at every size. A phone gets it drawn smaller, from edge to edge. */
-.runtime-later {
+.runtime-later,
+.replay-later {
   --w: 1280;
   --h: 836;
 }
@@ -231,6 +232,7 @@
 }
 
 .runtime-later,
+.replay-later,
 .crash-later,
 .memory-later {
   --room: min(100vw - 1.5rem, 44rem);
@@ -478,7 +480,8 @@
     margin-top: 2.75rem;
   }
 
-  .runtime-later {
+  .runtime-later,
+  .replay-later {
     --room: min(100vw - 4rem, 70rem, (100svh - 9.5rem) * 1.531);
   }
 

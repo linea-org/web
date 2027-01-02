@@ -1252,7 +1252,7 @@
   min-width: 0;
 }
 
-.card h3 {
+.card :is(h2, h3) {
   font-size: 1.375rem;
   line-height: 1.16;
   letter-spacing: -0.015em;
@@ -1260,18 +1260,18 @@
 }
 
 /* The title's link covers the card. */
-.card h3 > a::after {
+.card :is(h2, h3) > a::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
 
-.page .card h3 > a:focus-visible {
+.page .card :is(h2, h3) > a:focus-visible {
   outline: 0;
 }
 
-.card:has(h3 > a:focus-visible) {
+.card:has(:is(h2, h3) > a:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -1361,7 +1361,7 @@
     padding: 1.75rem;
   }
 
-  .card:is([data-size="wide"], [data-size="full"]) h3 {
+  .card:is([data-size="wide"], [data-size="full"]) :is(h2, h3) {
     font-size: 2rem;
     line-height: 1.1;
     letter-spacing: -0.02em;

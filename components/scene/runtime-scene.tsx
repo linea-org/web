@@ -9,7 +9,6 @@ import { RUNTIME_CURSOR, RUNTIME_MS, RUNTIME_PARTS, runtimeAt } from "@/componen
 import { useCursor } from "@/components/scene/use-cursor";
 import { useScene } from "@/components/scene/use-scene";
 import { AppWindow } from "@/components/scene/window";
-import "./scene.css";
 
 /** The step the story opens. */
 const review = WHOLE.bars[2].step;

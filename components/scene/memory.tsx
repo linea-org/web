@@ -11,11 +11,11 @@ import { useScene } from "@/components/scene/use-scene";
 import { AppWindow } from "@/components/scene/window";
 
 /** Two runs side by side, both there all the time: the one that saved a rule, and a later one, which waits in the queue and then reads it. */
-export default function Memory() {
+export default function Memory({ placement = "home_memory" }: { placement?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const drawCursor = useCursor(box, cursor, MEMORY_CURSOR);
-  const { layers, root, paused, player } = useScene({ placement: "home_memory", length: MEMORY_MS, parts: MEMORY_PARTS, at: memoryAt, onFrame: drawCursor });
+  const { layers, root, paused, player } = useScene({ placement, length: MEMORY_MS, parts: MEMORY_PARTS, at: memoryAt, onFrame: drawCursor });
   return (
     <div ref={root}>
       <div inert aria-hidden className="scene-demo fit memory-fit">

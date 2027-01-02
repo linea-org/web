@@ -46,8 +46,8 @@ describe("trackEvent and consent", () => {
   });
 
   it("reports whether the event was taken", async () => {
-    expect((await load(null)).trackEvent("demo_start")).toBe(false);
-    expect((await load("granted")).trackEvent("demo_start")).toBe(true);
+    expect((await load(null)).trackEvent("newsletter_submit")).toBe(false);
+    expect((await load("granted")).trackEvent("newsletter_submit")).toBe(true);
   });
 });
 

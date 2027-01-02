@@ -10,7 +10,6 @@ import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
 import { AUDIENCE } from "@/lib/audience";
 import { relatedPosts } from "@/lib/blog";
-import { cardSizes } from "@/lib/card-rows";
 import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
 import "./page.css";
@@ -46,7 +45,6 @@ const NOT_FOR = [
 /** Three readers, each with the page for them, how they work with Linea, and who it does not suit. */
 export default async function AudiencePage() {
   const reading = await relatedPosts("", ["Principles", "Builder"], 3);
-  const sizes = cardSizes(AUDIENCE.length);
 
   return (
     <SitePage page="audience">
@@ -58,7 +56,7 @@ export default async function AudiencePage() {
           <div className="part-in mt-10">
             <div className="cards audience-cards">
               {AUDIENCE.map(({ label, title, copy, href, link, drawing }, i) => (
-                <Card key={label} href={href} kind={label} title={title} copy={copy} label={link} drawing={drawing} size={sizes[i]} heading="h2" />
+                <Card key={label} href={href} kind={label} title={title} copy={copy} label={link} drawing={drawing} size={i === 0 ? "wide" : "narrow"} heading="h2" />
               ))}
             </div>
           </div>

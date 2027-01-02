@@ -13,11 +13,7 @@
  *   waitlist_click  { location }
  *   view_pricing    {}
  *   outbound_click  { destination, location }
- *   cta_click       { cta_id, placement, destination }  every link inside a `data-cta-placement` block
- *   demo_start      { placement }                       once per demo: `home_demo`, `home_crash` or `replay_demo`
- *   demo_replay     { placement, prompt }               every replay (the home page and /replay)
- *   demo_crash      { placement }                       every "Crash the worker" on the home page
- *   demo_complete   { placement }                       once per demo, when the run is fixed or has recovered
+ *   cta_click       { cta_id, placement, destination }  every link inside a `data-cta-placement` block, and a demo's play and pause
  *   newsletter_submit  { placement }                    the preview page's newsletter form was sent; never the address
  *   newsletter_success { placement }                    and the address was added
  *
@@ -34,10 +30,6 @@ export type AnalyticsEvent =
   | "view_pricing"
   | "outbound_click"
   | "cta_click"
-  | "demo_start"
-  | "demo_replay"
-  | "demo_crash"
-  | "demo_complete"
   | "newsletter_submit"
   | "newsletter_success";
 

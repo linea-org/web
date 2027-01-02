@@ -16,6 +16,7 @@ type CardProps = {
   copy: string;
   drawing: Drawing;
   size: CardSize;
+  heading?: "h2" | "h3";
   /** What the card leads to, when its title does not say so. */
   label?: string;
   /** Smaller links of their own inside the card. */
@@ -23,7 +24,7 @@ type CardProps = {
 };
 
 /** One card: the whole of it is the title's link. */
-export function Card({ href, kind, date, title, copy, drawing, size, label, children }: CardProps) {
+export function Card({ href, kind, date, title, copy, drawing, size, heading: Heading = "h3", label, children }: CardProps) {
   return (
     <article className="card" data-size={size}>
       <p className="card-top">
@@ -32,9 +33,9 @@ export function Card({ href, kind, date, title, copy, drawing, size, label, chil
       </p>
       <div className="card-in">
         <div className="card-words">
-          <h3 className="font-serif">
+          <Heading className="font-serif">
             <Link href={href}>{title}</Link>
-          </h3>
+          </Heading>
           <p className="card-copy">{copy}</p>
           {label || children ? (
             <div className="card-foot">
