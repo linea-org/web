@@ -59,7 +59,7 @@ export default function ContactPage() {
           One address reaches the whole team. We read everything that comes in and reply as soon as we can.
         </PageTop>
 
-        <section id="email" data-cta-placement="contact_email" data-ga-location="contact_email" className="part-in column">
+        <section id="email" data-ga-location="contact_email" className="part-in column">
           <div className="contact-card">
             <div aria-hidden className="contact-sky scenery">
               <Paint name="band" widths={[1200, 2400]} phone="39.99rem" least={1120} first />
@@ -74,7 +74,7 @@ export default function ContactPage() {
           </div>
         </section>
 
-        <section id="what-to-write-to-us-about" data-cta-placement="contact_about" data-ga-location="contact_about" className="part">
+        <section id="what-to-write-to-us-about" data-ga-location="contact_about" className="part">
           <div data-arrive="" className="part-head part-in column">
             <h2 className={HEADING}>What to write to us about</h2>
           </div>
@@ -88,7 +88,7 @@ export default function ContactPage() {
           </ul>
         </section>
 
-        <section id="elsewhere" data-cta-placement="contact_elsewhere" data-ga-location="contact_elsewhere" className="part part-in column">
+        <section id="elsewhere" data-ga-location="contact_elsewhere" className="part part-in column">
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Elsewhere</h2>
           </div>

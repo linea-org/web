@@ -28,7 +28,7 @@ export default function NotFound() {
         >
           The address moved, or it never existed.
         </PageTop>
-        <div data-cta-placement="not_found" data-ga-location="not_found" className="part-in column">
+        <div data-ga-location="not_found" className="part-in column">
           <div aria-hidden className="missing-cat">
             <Cat />
           </div>

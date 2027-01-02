@@ -86,7 +86,7 @@ export function LegalPage({
         <PageTop eyebrow={eyebrow} title={title}>
           {lead}
         </PageTop>
-        <div data-cta-placement={`${page}_text`} data-ga-location={`${page}_text`} className="article legal part-in">
+        <div data-ga-location={`${page}_text`} className="article legal part-in">
           <Contents blocks={blocks} />
           <div className="article-body">
             <p className="legal-date">Last updated {updated}.</p>

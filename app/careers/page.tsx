@@ -23,12 +23,12 @@ export default function CareersPage() {
   return (
     <SitePage page="careers">
       <main className="page">
-        <div data-cta-placement="careers_top" data-ga-location="careers_top">
+        <div data-ga-location="careers_top">
           <PageTop eyebrow="Careers" title="We are building the first team." action={<Waitlist />}>
             There are no open roles today. As Linea grows, we will post new ones here with clear ownership, scope, and expectations.
           </PageTop>
         </div>
-        <div data-cta-placement="careers_next" data-ga-location="careers_next" className="part-in column mt-6">
+        <div data-ga-location="careers_next" className="part-in column mt-6">
           <LinkRows items={NEXT} />
         </div>
       </main>

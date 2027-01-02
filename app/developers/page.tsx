@@ -45,7 +45,7 @@ export default function DevelopersPage() {
           The API description, the documentation, the SDK and the source, for a developer or an agent.
         </PageTop>
 
-        <section id="linea-api" data-cta-placement="developers_api" data-ga-location="developers_api" className="part part-in column developers-first">
+        <section id="linea-api" data-ga-location="developers_api" className="part part-in column developers-first">
           <Words title="Linea API">
             The public API is versioned under <code className="developers-code">/v1</code>, and errors come back as JSON with a stable error code.
           </Words>
@@ -55,12 +55,12 @@ export default function DevelopersPage() {
           </p>
         </section>
 
-        <section id="documentation" data-cta-placement="developers_docs" data-ga-location="developers_docs" className="part part-in column">
+        <section id="documentation" data-ga-location="developers_docs" className="part part-in column">
           <Words title="Documentation, SDK and source.">The code is open source. The SDK is built from source for now and is not published to npm yet.</Words>
           <LinkRows items={MORE} />
         </section>
 
-        <section id="for-agents" data-cta-placement="developers_agents" data-ga-location="developers_agents" className="part part-in column">
+        <section id="for-agents" data-ga-location="developers_agents" className="part part-in column">
           <Words title="For agents" href="/llms.txt" link="Open llms.txt">
             Ask any page here for Markdown and it answers in Markdown. Anything under <code className="developers-code">/api</code> answers in JSON, never HTML. llms.txt tells a language model when Linea is the right tool.
           </Words>

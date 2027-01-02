@@ -44,7 +44,7 @@ export default async function AboutPage() {
   return (
     <SitePage page="about">
       <main className="page">
-        <div data-cta-placement="about_top" data-ga-location="about_top">
+        <div data-ga-location="about_top">
           <PageTop eyebrow="About" title="We are building the runtime and control plane for production agents." action={<Waitlist />}>
             You ship the agent. Linea executes the graph behind it and keeps the records around the run.
           </PageTop>
@@ -58,7 +58,7 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        <section id="company" data-cta-placement="about_company" data-ga-location="about_company" className="part part-in column">
+        <section id="company" data-ga-location="about_company" className="part part-in column">
           <Words title="Linea Labs is a small team." href="/careers" link="Careers">
             We build what production agents need: durable execution, memory, human approval, and a fix loop that sits on the same data model.
           </Words>
@@ -78,7 +78,7 @@ export default async function AboutPage() {
           </ul>
         </section>
 
-        <section id="product" data-cta-placement="about_product" data-ga-location="about_product" className="part part-in">
+        <section id="product" data-ga-location="about_product" className="part part-in">
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Runtime, replay, and memory.</h2>
           </div>
@@ -98,7 +98,7 @@ export default async function AboutPage() {
           </ul>
         </section>
 
-        <section id="faq" data-cta-placement="about_questions" data-ga-location="about_questions" className="part part-in column">
+        <section id="faq" data-ga-location="about_questions" className="part part-in column">
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Questions</h2>
           </div>
@@ -106,7 +106,7 @@ export default async function AboutPage() {
         </section>
 
         {posts.length > 0 ? (
-          <section id="reading" data-cta-placement="about_reading" data-ga-location="about_reading" className="part part-in column">
+          <section id="reading" data-ga-location="about_reading" className="part part-in column">
             <div data-arrive="" className="part-head">
               <h2 className={HEADING}>Keep reading</h2>
             </div>

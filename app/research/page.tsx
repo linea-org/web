@@ -34,7 +34,7 @@ export default function ResearchPage() {
           Notes from the Linea team on operating an agent from the records its runs leave.
         </PageTop>
 
-        <div id="thesis" data-cta-placement="research_thesis" data-ga-location="research_thesis" className="part-in">
+        <div id="thesis" data-ga-location="research_thesis" className="part-in">
           {RESEARCH.filter(({ kind }) => kind === "Thesis").map(({ href, title, date, kind, copy }) => (
             <article key={href} className="research-thesis">
               <div aria-hidden className="research-sky scenery">
@@ -54,7 +54,7 @@ export default function ResearchPage() {
           ))}
         </div>
 
-        <section id="notes" data-cta-placement="research_notes" data-ga-location="research_notes" className="part part-in column">
+        <section id="notes" data-ga-location="research_notes" className="part part-in column">
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Checkpoints, memory, and replay.</h2>
           </div>
@@ -76,7 +76,7 @@ export default function ResearchPage() {
           </ul>
         </section>
 
-        <section id="next" data-cta-placement="research_next" data-ga-location="research_next" className="part part-in column">
+        <section id="next" data-ga-location="research_next" className="part part-in column">
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Keep reading</h2>
           </div>
