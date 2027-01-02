@@ -9,7 +9,7 @@ import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
 import { AUDIENCE } from "@/lib/audience";
-import { relatedPosts } from "@/lib/blog";
+import { reading } from "@/lib/reading";
 import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
 import "./page.css";
@@ -44,7 +44,7 @@ const NOT_FOR = [
 
 /** Three readers, each with the page for them, how they work with Linea, and who it does not suit. */
 export default async function AudiencePage() {
-  const reading = await relatedPosts("", ["Principles", "Builder"], 3);
+  const posts = await reading("audience");
 
   return (
     <SitePage page="audience">
@@ -89,12 +89,12 @@ export default async function AudiencePage() {
           <LinkRows items={NOT_FOR} />
         </section>
 
-        {reading.length > 0 ? (
+        {posts.length > 0 ? (
           <section data-cta-placement="audience_reading" data-ga-location="audience_reading" className="part part-in">
             <div data-arrive="" className="part-head">
               <h2 className={HEADING}>Read more</h2>
             </div>
-            <PostCards posts={reading} />
+            <PostCards posts={posts} />
           </section>
         ) : null}
 

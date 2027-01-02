@@ -1,5 +1,5 @@
 import { getImageProps } from "next/image";
-import { pictureAt } from "@/lib/picture";
+import { pictureSet } from "@/lib/picture";
 import { SHOT_SIZE } from "@/lib/shots";
 
 export type ShotTone = "neutral" | "warm" | "cool";
@@ -14,6 +14,7 @@ export function PlatformShot({
   src,
   alt,
   eager = false,
+  soon = false,
   sizes,
   fill = false,
   fit = "contain",
@@ -28,6 +29,8 @@ export function PlatformShot({
   width?: number;
   height?: number;
   eager?: boolean;
+  /** Fetched without waiting for the reader to scroll near it, but after everything else. */
+  soon?: boolean;
   sizes?: string;
   fill?: boolean;
   /** With `fill`: letterbox the whole shot, or crop it to cover the frame from the top-left. */
@@ -36,16 +39,17 @@ export function PlatformShot({
   className?: string;
 }) {
   const { props } = getImageProps({
-    src: pictureAt(src, 1920),
+    src,
     alt,
     width,
     height,
     sizes,
     quality: 70,
-    loading: eager ? "eager" : "lazy",
-    fetchPriority: eager ? "high" : undefined,
+    loading: eager || soon ? "eager" : "lazy",
+    fetchPriority: eager ? "high" : soon ? "low" : undefined,
   });
-  const { alt: imageAlt, ...imageProps } = props;
+  // The blog's library makes the sizes itself. Going through the site's own image server would fetch each picture twice.
+  const { alt: imageAlt, ...imageProps } = { ...props, ...pictureSet(src) };
 
   return (
     <div

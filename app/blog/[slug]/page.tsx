@@ -9,35 +9,16 @@ import { PostBodyContent } from "@/components/blog/portable-text";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SitePage } from "@/components/site/site-page";
 import { More } from "@/components/site/words";
-import { formatPostDate, getPost, listPosts, relatedPosts } from "@/lib/blog";
+import { formatPostDate, getPost, listPosts } from "@/lib/blog";
 import { contentsOf } from "@/lib/blog-contents";
 import { faqFromBody } from "@/lib/blog-faq";
-import { drawingsFor } from "@/lib/drawings";
+import { onwardOf } from "@/lib/onward";
 import { getProduct, PRODUCTS, type ProductSlug } from "@/lib/product";
 import { articleGraph, breadcrumbGraph, faqGraph } from "@/lib/schema";
 import { ogImageUrl, pageMeta } from "@/lib/seo";
 
 /** Posts are about the runtime, so an untagged one still points at that page. */
 const FALLBACK_PRODUCT: ProductSlug = "runtime";
-
-/** What a product page's card says at the end of a post. */
-const ONWARD: Record<ProductSlug, { title: string; copy: string; label: string }> = {
-  runtime: {
-    title: "Linea runs your agent and saves every step",
-    copy: "If a worker stops, another one takes over, and finished steps stay finished.",
-    label: "See how the runtime works",
-  },
-  replay: {
-    title: "Linea replays the step that failed",
-    copy: "Run one step again with the exact input it saw, without running the rest.",
-    label: "See how replay works",
-  },
-  memory: {
-    title: "Linea remembers between runs",
-    copy: "One run saves a fact, and a later run reads it back.",
-    label: "See how memory works",
-  },
-};
 
 /** The product pages a post's tags name, in the order the tags are given. */
 function productsFor(tags: readonly string[]) {
@@ -103,11 +84,14 @@ export default async function PostPage({ params }: PostPageProps) {
   }
 
   const { meta, body } = post;
-  const related = (await relatedPosts(slug, meta.tags)).slice(0, 2);
+  const listed = await listPosts();
+  // A post can be open a minute before the list, which is kept for that long, has it.
+  const posts = listed.some((item) => item.slug === slug) ? listed : [meta, ...listed];
+  const onward = onwardOf(posts)[posts.findIndex((item) => item.slug === slug)];
+  const more = onward.more.map((place) => posts[place]);
 
   const contents = contentsOf(body);
-  const [product, ...others] = productsFor(meta.tags);
-  const drawings = drawingsFor(related, [product.slug]);
+  const others = productsFor(meta.tags).filter(({ href }) => href !== onward.lead.href);
   const faq = faqFromBody(body);
 
   return (
@@ -144,6 +128,7 @@ export default async function PostPage({ params }: PostPageProps) {
           </header>
           <Cover
             src={meta.image}
+            blur={meta.imageBlur}
             alt={meta.imageAlt}
             eager
             sizes="(min-width: 48rem) 54rem, 100vw"
@@ -161,7 +146,7 @@ export default async function PostPage({ params }: PostPageProps) {
           </h2>
           <div className="cards">
             <div id="product" data-cta-placement="article_product" data-ga-location="article_product" className="contents">
-              <Card href={product.href} kind="Product" drawing={product.slug} size={related.length === 2 ? "wide" : "full"} {...ONWARD[product.slug]}>
+              <Card {...onward.lead} kind="Product" size={more.length === 2 ? "wide" : "full"}>
                 {others.length > 0 ? (
                   <p className="card-also">
                     Also:{" "}
@@ -175,7 +160,7 @@ export default async function PostPage({ params }: PostPageProps) {
               </Card>
             </div>
             <div id="more" data-cta-placement="article_more" className="contents">
-              {related.length === 2 ? related.map((post, i) => <PostCard key={post.slug} post={post} drawing={drawings[i]} size="narrow" />) : null}
+              {more.length === 2 ? more.map((post) => <PostCard key={post.slug} post={post} size="narrow" />) : null}
             </div>
           </div>
           <More href="/blog" className="mt-6">

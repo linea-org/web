@@ -15,7 +15,7 @@ export function LatestPosts({ posts }: { posts: readonly BlogMeta[] }) {
           className={`lp-press relative flex flex-col overflow-hidden rounded-[10px] border border-white/10 bg-card hover:bg-[color-mix(in_srgb,var(--card),#8a3c1a_5%)] active:bg-[color-mix(in_srgb,var(--card),#8a3c1a_9%)] ${SWIPE_ITEM}`}
         >
           <div className="p-2">
-            <Cover src={post.image} eager sizes="(min-width: 768px) 26rem, 100vw" />
+            <Cover src={post.image} blur={post.imageBlur} eager sizes="(min-width: 768px) 26rem, 100vw" />
           </div>
           <div className="flex flex-1 flex-col px-4 pt-3 pb-4 sm:px-5">
             <h2 className="font-serif text-xl leading-6 text-balance">{post.title}</h2>

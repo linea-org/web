@@ -47,5 +47,3 @@ export const RUNTIME_GRAPH = `{
     { "from": "review_change", "to": "post_comment" }
   ]
 }`;
-
-export const READING = ["what-is-an-ai-agent-runtime", "linea-labs-vs-langgraph-agent-runtime", "approvals-pause-the-run-not-a-worker"] as const;

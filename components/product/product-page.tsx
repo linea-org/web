@@ -8,9 +8,9 @@ import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
-import { relatedPosts } from "@/lib/blog";
 import { faqsFor } from "@/lib/faq";
 import type { Product } from "@/lib/product";
+import { reading, type READING } from "@/lib/reading";
 import { breadcrumbGraph } from "@/lib/schema";
 
 type Section = { title: string; copy: string; href: string; link: string };
@@ -23,7 +23,7 @@ export async function ProductPage({
   notes,
   example,
   questions,
-  tags,
+  read,
   last,
 }: {
   product: Product;
@@ -32,8 +32,8 @@ export async function ProductPage({
   notes: Section & { items: readonly { what: string; linea: string; small: string }[] };
   example: Section & { code: string };
   questions: string[];
-  /** What the posts under "Read more" are about, the subject first. */
-  tags: string[];
+  /** Whose posts to show under "Read more". */
+  read: keyof typeof READING;
   last: string;
 }) {
   const { slug, name, href, title } = product;
@@ -90,7 +90,7 @@ export async function ProductPage({
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Read more</h2>
           </div>
-          <PostCards posts={await relatedPosts("", tags, 3)} />
+          <PostCards posts={await reading(read)} />
         </section>
 
         <NextStep placement={`${slug}_next`} title={last}>

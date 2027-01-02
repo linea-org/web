@@ -7,7 +7,7 @@ import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
-import { relatedPosts } from "@/lib/blog";
+import { reading } from "@/lib/reading";
 import { DOCS_URL } from "@/lib/docs";
 import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
@@ -24,7 +24,7 @@ export const metadata = pageMeta({
 
 /** The four pieces that run an agent, and what they do when a worker stops or a person has to decide. */
 export default async function ArchitecturePage() {
-  const reading = await relatedPosts("", ["Runtime", "Ops"], 3);
+  const posts = await reading("architecture");
 
   return (
     <SitePage page="architecture">
@@ -66,12 +66,12 @@ export default async function ArchitecturePage() {
           </div>
         </section>
 
-        {reading.length > 0 ? (
+        {posts.length > 0 ? (
           <section data-cta-placement="architecture_reading" data-ga-location="architecture_reading" className="part part-in">
             <div data-arrive="" className="part-head">
               <h2 className={HEADING}>Read more</h2>
             </div>
-            <PostCards posts={reading} />
+            <PostCards posts={posts} />
           </section>
         ) : null}
 

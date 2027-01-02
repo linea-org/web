@@ -40,7 +40,7 @@ export function BlogCatalog({
                 href={`/blog/${post.slug}`}
                 className="lp-press flex min-w-0 flex-col focus-visible:-outline-offset-2 gap-4 p-3 hover:bg-white/[0.04] active:bg-white/[0.07] sm:flex-row sm:items-center sm:gap-6 sm:pr-6"
               >
-                <Cover src={post.image} sizes="(min-width: 1024px) 14rem, (min-width: 640px) 11rem, 100vw" className="sm:w-44 sm:shrink-0 lg:w-56" />
+                <Cover src={post.image} blur={post.imageBlur} soon sizes="(min-width: 1024px) 14rem, (min-width: 640px) 11rem, 100vw" className="sm:w-44 sm:shrink-0 lg:w-56" />
                 {/* One text column that uses the row's width: tag, date and author on a single
                     meta line, then title and excerpt. */}
                 <div className="min-w-0 flex-1 px-2 pb-2 sm:p-0">

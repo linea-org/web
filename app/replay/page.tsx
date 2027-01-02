@@ -22,12 +22,14 @@ const NOTES = [
 ] as const;
 
 const SAVED_INPUT = `{
-  "runId": "run_4f2a",
-  "step": "draft_reply",
+  "nodeId": "review_change",
   "input": {
-    "thread": "cust_8891",
-    "facts": ["plan is annual", "last invoice failed"],
-    "draft": null
+    "found": true,
+    "value": "Keep table names lowercase."
+  },
+  "references": {
+    "steps.start.data.diff":
+      "+ -- Old tables we no longer use\\n+ DROP TABLE customers;"
   }
 }`;
 
@@ -53,13 +55,13 @@ export default function ReplayPage() {
       }}
       example={{
         title: "It starts from what was saved.",
-        copy: "Linea saves what each step receives as the run goes. This is the input of a step that drafts a reply, and a replay starts from it.",
+        copy: "Linea saves what each step receives as the run goes. This is what Review change received in the run above, and its replay starts from it.",
         href: "/blog/why-replay-needs-the-checkpoint",
         link: "Why replay needs the checkpoint",
         code: SAVED_INPUT,
       }}
       questions={["What is step-level replay?", "How is this different from LangGraph?", "How is this different from n8n or Zapier?"]}
-      tags={["Replay", "Runtime"]}
+      read="replay"
       last="Fix the step, not the whole run."
     />
   );

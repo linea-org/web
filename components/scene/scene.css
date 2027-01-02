@@ -591,9 +591,9 @@
     --corner: 28px;
   }
 
-  .later .scene-cursor {
+  /* On the picture, not on what places it: the scale would move the place as well. */
+  .later .scene-cursor > div {
     scale: 1.8;
-    transform-origin: 0 0;
   }
 }
 

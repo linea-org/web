@@ -21,6 +21,9 @@ function pointIn(root: HTMLElement, target: string, fx: number, fy: number): Poi
   return { x: (box.left + box.width * fx - frame.left) / scale, y: (box.top + box.height * fy - frame.top) / scale };
 }
 
+/** How much larger than itself the pointer is drawn: a small page shows it larger. */
+const sizeOf = (picture: HTMLElement) => Number.parseFloat(getComputedStyle(picture).scale) || 1;
+
 /** Minimum-jerk: how a hand speeds up and settles. */
 const reach = (p: number) => p * p * p * (p * (p * 6 - 15) + 10);
 
@@ -52,13 +55,18 @@ export function useCursor(rootRef: RefObject<HTMLElement | null>, cursorRef: Ref
       const p = move.to > move.from ? Math.min(1, (t - move.from) / (move.to - move.from)) : 1;
       const eased = reach(p);
       const bend = Math.sin(Math.PI * eased) * move.bow;
-      const x = from.x + (to.x - from.x) * eased - (to.y - from.y) * bend;
-      const y = from.y + (to.y - from.y) * eased + (to.x - from.x) * bend;
+      // The pointer never leaves the scene. Near the right edge its name moves over, so that its tip stays on the target.
+      const [picture, name] = [cursor.firstElementChild as HTMLElement, cursor.querySelector<HTMLElement>("[data-name]")];
+      const size = sizeOf(picture);
+      const hold = (value: number, room: number) => Math.min(Math.max(value, 0), room);
+      const x = hold(from.x + (to.x - from.x) * eased - (to.y - from.y) * bend, root.offsetWidth - 18 * size);
+      const y = hold(from.y + (to.y - from.y) * eased + (to.x - from.x) * bend, root.offsetHeight - 42 * size);
+      if (name) name.style.translate = `${Math.min(0, (root.offsetWidth - x) / size - 15 - name.offsetWidth).toFixed(1)}px 0`;
       const click = clicks.find((at) => Math.abs(t - at) < 130);
       const press = click === undefined ? 1 : 1 - 0.14 * (1 - Math.abs(t - click) / 130);
 
       cursor.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      (cursor.firstElementChild as HTMLElement).style.transform = `scale(${press.toFixed(3)})`;
+      picture.style.transform = `scale(${press.toFixed(3)})`;
     },
     [rootRef, cursorRef, moves, shown, clicks],
   );

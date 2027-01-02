@@ -8,7 +8,7 @@ import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
-import { relatedPosts } from "@/lib/blog";
+import { reading } from "@/lib/reading";
 import { faqsFor } from "@/lib/faq";
 import { PRODUCTS } from "@/lib/product";
 import { pageMeta } from "@/lib/seo";
@@ -39,7 +39,7 @@ const BELIEFS = [
 
 /** Who makes Linea, what they hold to, and what they ship. */
 export default async function AboutPage() {
-  const posts = await relatedPosts("", ["Principles"], 3);
+  const posts = await reading("about");
 
   return (
     <SitePage page="about">
@@ -85,14 +85,12 @@ export default async function AboutPage() {
           <ul data-arrive="" className="about-ship">
             {PRODUCTS.map(({ slug, href, name, hint }) => (
               <li key={slug}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/linea/drawings/${slug}.svg`} alt="" width={160} height={160} loading="lazy" decoding="async" draggable={false} />
-                <h3 className="font-serif">
-                  <Link href={href} className="text-link">
-                    {name}
-                  </Link>
-                </h3>
-                <p>{hint}</p>
+                <Link href={href}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/linea/drawings/${slug}.svg`} alt="" width={160} height={160} loading="lazy" decoding="async" draggable={false} />
+                  <h3 className="font-serif">{name}</h3>
+                  <p>{hint}</p>
+                </Link>
               </li>
             ))}
           </ul>

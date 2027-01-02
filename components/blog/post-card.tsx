@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/scene/icon";
 import { formatPostDate, type BlogMeta } from "@/lib/blog-meta";
-import { drawingsFor, type Drawing } from "@/lib/drawings";
+import { drawingOf, type Drawing } from "@/lib/drawings";
 
 /** A row of the grid is four parts: a wide card takes two of them and a narrow one takes one. */
 type CardSize = "full" | "wide" | "narrow";
@@ -56,7 +56,7 @@ export function Card({ href, kind, date, title, copy, drawing, size, heading: He
   );
 }
 
-export function PostCard({ post, drawing, size }: { post: BlogMeta; drawing: Drawing; size: CardSize }) {
+export function PostCard({ post, size }: { post: BlogMeta; size: CardSize }) {
   return (
     <Card
       href={`/blog/${post.slug}`}
@@ -64,7 +64,7 @@ export function PostCard({ post, drawing, size }: { post: BlogMeta; drawing: Dra
       date={post.date}
       title={post.title}
       copy={post.excerpt}
-      drawing={drawing}
+      drawing={drawingOf(post)}
       size={size}
     />
   );
@@ -76,11 +76,10 @@ const ROWS: readonly (readonly CardSize[])[] = [[], ["full"], ["wide", "wide"], 
 /** Up to three posts to go on to, in one full row. */
 export function PostCards({ posts }: { posts: readonly BlogMeta[] }) {
   const shown = posts.slice(0, 3);
-  const drawings = drawingsFor(shown);
   return (
     <div className="cards">
       {shown.map((post, i) => (
-        <PostCard key={post.slug} post={post} drawing={drawings[i]} size={ROWS[shown.length][i]} />
+        <PostCard key={post.slug} post={post} size={ROWS[shown.length][i]} />
       ))}
     </div>
   );

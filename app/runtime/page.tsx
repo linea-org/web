@@ -9,10 +9,10 @@ import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
-import { listPosts } from "@/lib/blog";
 import { faqsFor } from "@/lib/faq";
 import { getProduct } from "@/lib/product";
-import { READING, RUNTIME_GRAPH, WHO_DOES_WHAT } from "@/lib/runtime-page";
+import { RUNTIME_GRAPH, WHO_DOES_WHAT } from "@/lib/runtime-page";
+import { reading } from "@/lib/reading";
 import { breadcrumbGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,8 +26,7 @@ export const metadata = pageMeta({
 
 /** What a runtime is, one run of it from graph to record, who does what, and the graph itself. */
 export default async function RuntimePage() {
-  const posts = await listPosts();
-  const reading = READING.map((slug) => posts.find((post) => post.slug === slug)).filter((post) => post !== undefined);
+  const posts = await reading("runtime");
 
   return (
     <SitePage page="runtime">
@@ -85,12 +84,12 @@ export default async function RuntimePage() {
           <Questions items={faqsFor("What is Linea?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
         </section>
 
-        {reading.length > 0 ? (
+        {posts.length > 0 ? (
           <section data-cta-placement="runtime_reading" data-ga-location="runtime_reading" className="part part-in">
             <div data-arrive="" className="part-head">
               <h2 className={HEADING}>Read more</h2>
             </div>
-            <PostCards posts={reading} />
+            <PostCards posts={posts} />
           </section>
         ) : null}
 

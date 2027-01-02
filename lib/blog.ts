@@ -17,6 +17,7 @@ const META_FIELDS = /* groq */ `
   "author": coalesce(author, "Linea Labs"),
   "excerpt": coalesce(excerpt, ""),
   "image": coalesce(image.asset->url, ""),
+  "imageBlur": coalesce(image.asset->metadata.lqip, ""),
   "imageWidth": coalesce(image.asset->metadata.dimensions.width, 0),
   "imageHeight": coalesce(image.asset->metadata.dimensions.height, 0),
   "imageAlt": coalesce(image.alt, ""),
@@ -62,18 +63,6 @@ export const listPosts = cache(async (): Promise<BlogMeta[]> => {
 
   return fetchPosts<BlogMeta[]>(LIST_QUERY);
 });
-
-export async function relatedPosts(
-  slug: string,
-  tags: string[],
-  limit = 4,
-): Promise<BlogMeta[]> {
-  const others = (await listPosts()).filter((post) => post.slug !== slug);
-  // A post's first tag is its subject, so that counts for most. Posts that are equally near stay newest first.
-  const near = ({ tags: theirs }: BlogMeta) => theirs.filter((tag) => tags.includes(tag)).length + (theirs[0] === tags[0] ? 2 : 0);
-
-  return others.toSorted((a, b) => near(b) - near(a)).slice(0, limit);
-}
 
 /** Returns null when the slug does not exist (callers should 404). */
 export const getPost = cache(

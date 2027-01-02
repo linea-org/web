@@ -8,7 +8,7 @@ import { Questions } from "@/components/site/questions";
 import { SitePage } from "@/components/site/site-page";
 import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
-import { relatedPosts } from "@/lib/blog";
+import { reading } from "@/lib/reading";
 import { DOCS_GETTING_STARTED_URL, DOCS_URL } from "@/lib/docs";
 import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
@@ -57,7 +57,7 @@ function Right({ may }: { may: boolean }) {
 
 /** The code that starts a run and reads it, what crosses to the host, what comes back, and who may publish. */
 export default async function SdkPage() {
-  const reading = await relatedPosts("", ["Builder"], 3);
+  const posts = await reading("sdk");
 
   return (
     <SitePage page="sdk">
@@ -126,12 +126,12 @@ export default async function SdkPage() {
           <p className="sdk-note">The SDK also verifies webhooks. It is TypeScript only: there is no Python client.</p>
         </section>
 
-        {reading.length > 0 ? (
+        {posts.length > 0 ? (
           <section data-cta-placement="sdk_reading" data-ga-location="sdk_reading" className="part part-in">
             <div data-arrive="" className="part-head">
               <h2 className={HEADING}>Read more</h2>
             </div>
-            <PostCards posts={reading} />
+            <PostCards posts={posts} />
           </section>
         ) : null}
 

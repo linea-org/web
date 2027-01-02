@@ -63,7 +63,7 @@ export default function MemoryPage() {
         code: MEMORY_NODE,
       }}
       questions={["What is Linea?", "Do I have to use the visual builder?", "Is this a workflow-automation tool?"]}
-      tags={["Memory"]}
+      read="memory"
       last="Give your agent a memory."
     />
   );
