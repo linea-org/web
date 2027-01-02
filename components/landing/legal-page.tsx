@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import { Band } from "@/components/landing/frame";
-import { PageHero } from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Container, SECTION_Y } from "@/components/landing/ui";
+import { Icon } from "@/components/scene/icon";
+import { PageTop } from "@/components/site/page-top";
+import { SitePage } from "@/components/site/site-page";
+import "./legal-page.css";
 
 export type LegalBlock = {
   heading: string;
@@ -18,81 +18,94 @@ export function blockId(heading: string): string {
     .replace(/^-|-$/g, "");
 }
 
-const LINK = "text-link";
-
 export function Mail({ address }: { address: string }) {
   return (
-    <a href={`mailto:${address}`} className={LINK}>
+    <a href={`mailto:${address}`} className="text-link">
       {address}
     </a>
   );
 }
 
-export function TextLink({
-  href,
-  children,
-}: {
-  href: string;
-  children: ReactNode;
-}) {
+export function TextLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} className={LINK}>
+    <a href={href} className="text-link">
       {children}
     </a>
   );
 }
 
-/** A plain reading page: the hero, then headed blocks of text. For pages a person (or an agent) reads top to bottom. */
+/** What is on the page: beside the text where there is a margin for it, folded above it where there is not. */
+function Contents({ blocks }: { blocks: LegalBlock[] }) {
+  const list = (
+    <ol>
+      {blocks.map(({ heading }) => (
+        <li key={heading}>
+          <a href={`#${blockId(heading)}`}>{heading}</a>
+        </li>
+      ))}
+    </ol>
+  );
+
+  return (
+    <>
+      <nav aria-label="On this page" className="toc toc-wide">
+        <p>On this page</p>
+        {list}
+      </nav>
+      <details data-twice className="toc toc-phone">
+        <summary>
+          On this page
+          <Icon name="plus" className="size-4" />
+        </summary>
+        {list}
+      </details>
+    </>
+  );
+}
+
+/** The privacy policy and the terms: laid out as an article is, with what is in them in the margin. */
 export function LegalPage({
+  page,
   eyebrow,
   title,
   lead,
   updated,
   blocks,
 }: {
+  /** Names the page in analytics. */
+  page: string;
   eyebrow: string;
   title: string;
   lead: string;
-  updated?: string;
+  updated: string;
   blocks: LegalBlock[];
 }) {
   return (
-    <SiteChrome>
-      <main>
-        <PageHero eyebrow={eyebrow} title={title} lead={lead} />
-        <Band rule={false}>
-          <Container className={SECTION_Y}>
-            <div className="mx-auto flex max-w-3xl flex-col gap-10">
-              {updated ? (
-                <p className="text-sm text-muted">Last updated {updated}.</p>
-              ) : null}
-              {blocks.map((block) => (
-                <section
-                  key={block.heading}
-                  id={blockId(block.heading)}
-                  className="flex scroll-mt-24 flex-col gap-3"
-                >
-                  <h2 className="text-xl font-medium tracking-tight">
-                    {block.heading}
-                  </h2>
-                  {block.paragraphs?.map((paragraph, index) => (
-                    <p key={index} className="text-base leading-7 text-muted">
-                      {paragraph}
-                    </p>
-                  ))}
-                  {block.items ? (
-                    <ul className="flex list-disc flex-col gap-2 pl-5 text-base leading-7 text-muted">
-                      {block.items.map((item, index) => (
-                        <li key={index}>{item}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </section>
-              ))}
-            </div>
-          </Container>
-        </Band>
+    <SitePage page={page}>
+      <main className="page">
+        <PageTop eyebrow={eyebrow} title={title}>
+          {lead}
+        </PageTop>
+        <div data-ga-location={`${page}_text`} className="article legal part-in">
+          <Contents blocks={blocks} />
+          <div className="article-body">
+            <p className="legal-date">Last updated {updated}.</p>
+            {blocks.map(({ heading, paragraphs, items }) => (
+              <section key={heading} id={blockId(heading)} className="legal-block">
+                <h2 className="font-serif">{heading}</h2>
+                {paragraphs?.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                {items ? (
+                  <ul>
+                    {items.map((item, index) => (
+                      <li key={index}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            ))}
+          </div>
+        </div>
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

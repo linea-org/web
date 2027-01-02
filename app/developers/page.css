@@ -1,0 +1,28 @@
+/* The top has no picture under it, so the first section stands closer. */
+.page .developers-first {
+  margin-top: 4.5rem;
+}
+
+.developers-code {
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: rgb(31 24 19 / 0.065);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* What is not open yet, right under what describes it. */
+.developers-note {
+  margin-top: 1.5rem;
+  padding: 1.125rem 1.25rem;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--scene-sentence);
+  line-height: 1.6;
+}
+
+.developers-note > strong {
+  color: var(--accent);
+  font-weight: 500;
+}

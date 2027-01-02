@@ -13,6 +13,7 @@ export const metadata = pageMeta({
 export default function TermsPage() {
   return (
     <LegalPage
+      page="terms"
       eyebrow="Terms"
       title="The terms for using this site."
       lead="Plain terms for reading the site and trying Linea while it is in early access. If something here is unclear, ask us."
