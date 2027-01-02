@@ -120,6 +120,7 @@ export function SearchPanel({
 
   return (
     <dialog
+      data-cta-placement="search"
       ref={dialogRef}
       id={id}
       className="lp-search"
@@ -158,7 +159,7 @@ export function SearchPanel({
           type="button"
           onClick={hide}
           aria-label="Close search"
-          className="inline-flex h-6 items-center rounded-md border border-white/10 px-1.5 text-xs text-muted transition-colors hover:bg-white/[0.06] hover:text-foreground"
+          className="relative inline-flex h-6 items-center rounded-md border border-white/10 px-1.5 text-xs text-muted transition-colors after:absolute after:-inset-2.5 hover:bg-white/[0.06] hover:text-foreground"
         >
           Esc
         </button>

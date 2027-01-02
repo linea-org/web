@@ -158,11 +158,3 @@ export function NavIcon({
 }) {
   return <Glyph className={className}>{paths(name)}</Glyph>;
 }
-
-export function NavArrow({ className = "size-4" }: { className?: string }) {
-  return (
-    <Glyph className={className}>
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </Glyph>
-  );
-}

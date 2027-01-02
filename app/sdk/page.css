@@ -1,0 +1,63 @@
+/* What a page's code needs said about it, under the code. */
+.sdk-note {
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Who may do what: one action to a row, and a tick under whoever may. */
+.sdk-rights {
+  width: 100%;
+  margin-top: 2.25rem;
+  border-collapse: collapse;
+}
+
+.sdk-rights :is(th, td) {
+  padding: 1rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.sdk-rights thead th {
+  width: 6.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  vertical-align: bottom;
+}
+
+.sdk-rights :is(thead td, tbody th) {
+  width: auto;
+  padding-left: 0;
+  text-align: left;
+}
+
+.sdk-rights tbody th {
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.sdk-rights svg {
+  margin-inline: auto;
+  color: var(--accent);
+}
+
+.sdk-no {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 48rem) {
+  .sdk-rights thead th {
+    width: 10rem;
+  }
+
+  .sdk-rights tbody th {
+    font-size: 1.0625rem;
+  }
+}

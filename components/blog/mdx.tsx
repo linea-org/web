@@ -109,13 +109,13 @@ function hasMdImage(node: ReactNode): boolean {
 export const mdxComponents = {
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2
-      className="mt-14 scroll-mt-24 text-2xl leading-tight font-medium tracking-[-0.03em] text-balance first:mt-0 sm:text-[1.75rem]"
+      className="mt-14 scroll-mt-24 font-serif text-[1.75rem] leading-[1.12] tracking-[-0.02em] text-balance sm:text-[2.125rem]"
       {...props}
     />
   ),
   h3: (props: ComponentPropsWithoutRef<"h3">) => (
     <h3
-      className="mt-10 scroll-mt-24 text-lg font-medium tracking-tight sm:text-xl"
+      className="mt-10 scroll-mt-24 text-lg leading-snug font-semibold tracking-[-0.01em] sm:text-xl"
       {...props}
     />
   ),
@@ -124,7 +124,7 @@ export const mdxComponents = {
       <>{children}</>
     ) : (
       <p
-        className="mt-5 text-base leading-8 text-pretty text-[#c9c9d1] first:mt-0"
+        className="mt-5 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-pretty text-soft"
         {...props}
       >
         {children}
@@ -132,7 +132,7 @@ export const mdxComponents = {
     ),
   a: ({ href = "", children, ...props }: ComponentPropsWithoutRef<"a">) => {
     const className =
-      "text-foreground underline decoration-white/30 underline-offset-4 hover:decoration-foreground";
+      "text-link";
 
     if (href.startsWith("/")) {
       return (
@@ -157,19 +157,19 @@ export const mdxComponents = {
   },
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
     <ul
-      className="mt-5 list-disc space-y-2 pl-5 text-base leading-8 text-[#c9c9d1] marker:text-white/30"
+      className="mt-5 list-disc space-y-2 pl-5 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-soft marker:text-accent"
       {...props}
     />
   ),
   ol: (props: ComponentPropsWithoutRef<"ol">) => (
     <ol
-      className="mt-5 list-decimal space-y-2 pl-5 text-base leading-8 text-[#c9c9d1] marker:text-white/40"
+      className="mt-5 list-decimal space-y-2 pl-6 text-[1.0625rem] leading-[1.7] sm:text-[1.125rem] sm:leading-[1.65] text-soft marker:text-accent"
       {...props}
     />
   ),
   li: (props: ComponentPropsWithoutRef<"li">) => <li className="pl-1" {...props} />,
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
-    <strong className="font-medium text-foreground" {...props} />
+    <strong className="font-semibold text-foreground" {...props} />
   ),
   code: (props: ComponentPropsWithoutRef<"code">) => (
     <code
@@ -179,7 +179,7 @@ export const mdxComponents = {
   ),
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
     <blockquote
-      className="my-8 border-l-2 border-[#9dbde4] pl-5 text-lg leading-8 text-foreground [&_p]:text-inherit"
+      className="my-8 border-l-2 border-accent pl-5 text-xl leading-8 text-foreground [&_p]:text-inherit"
       {...props}
     />
   ),
@@ -188,19 +188,19 @@ export const mdxComponents = {
   img: MdImage,
   CodeSwitcher: SwitchableCode,
   table: (props: ComponentPropsWithoutRef<"table">) => (
-    <div className="my-8 overflow-x-auto rounded-[10px] border border-white/10 bg-white/[0.02]">
-      <table className="w-full text-left text-sm" {...props} />
+    <div className="my-8 overflow-x-auto rounded-[10px] border border-white/10 bg-card">
+      <table className="w-full text-left text-sm leading-[1.375rem] sm:text-[0.9375rem] sm:leading-6" {...props} />
     </div>
   ),
   thead: (props: ComponentPropsWithoutRef<"thead">) => (
     <thead className="bg-white/[0.04]" {...props} />
   ),
   th: (props: ComponentPropsWithoutRef<"th">) => (
-    <th className="border-b border-white/10 px-4 py-3 font-medium" {...props} />
+    <th className="border-b border-white/10 px-3 py-3 font-medium sm:px-4" {...props} />
   ),
   td: (props: ComponentPropsWithoutRef<"td">) => (
     <td
-      className="border-b border-white/10 px-4 py-3 text-muted [tr:last-child_&]:border-b-0"
+      className="border-b border-white/10 px-3 py-3 align-top text-soft sm:px-4 [tr:last-child_&]:border-b-0"
       {...props}
     />
   ),

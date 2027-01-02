@@ -1,7 +1,7 @@
 export const FAQS = [
   {
     q: "What is Linea?",
-    a: "Linea is an agentic runtime and control plane. You ship an agent to your users. Linea executes the workflow graph behind it — model calls, tools, waits, approvals, and memory — and keeps the records around the run: checkpoints, signals, approvals, and regressions.",
+    a: "Linea is an agentic runtime and control plane. You ship an agent to your users. Linea executes the workflow graph behind it (model calls, tools, waits, approvals, and memory) and keeps the records around the run: checkpoints, signals, approvals, and regressions.",
   },
   {
     q: "Is this a workflow-automation tool?",
@@ -18,6 +18,14 @@ export const FAQS = [
   {
     q: "What is step-level replay?",
     a: "Because Linea executes the graph, it holds the checkpoint: the exact input a node received. Replay runs that one step again against that input. No deploy, no reproducing state, no re-running the steps before it. Tools that record beside your agent can replay the calls they captured. Linea replays from the checkpoint the runtime already writes as it runs each step, the same record that resumes a run after its worker dies, so replay, recovery and approvals come from one record.",
+  },
+  {
+    q: "What happens after the fix?",
+    a: "Once a replay gives the right answer, publish the change as your workflow’s next version. Keep the step as a regression case, so you do not have to find the same mistake again. Run the whole workflow again when you want to test it end to end.",
+  },
+  {
+    q: "What happens to a run when a worker stops?",
+    a: "Another worker takes it over once a 30-second claim runs out. Finished steps stay finished, and only the interrupted step starts again. A run that waits for an approval is different: it pauses until someone answers, and then goes on.",
   },
   {
     q: "Do I have to use the visual builder?",

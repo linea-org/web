@@ -7,6 +7,8 @@ export type BlogMeta = {
   author: string;
   excerpt: string;
   image: string;
+  /** A few pixels of `image`, as a data address, to show until it is there. Empty when unknown. */
+  imageBlur: string;
   /** Pixel size of `image`, so the page can reserve its space. Zero when unknown. */
   imageWidth: number;
   imageHeight: number;

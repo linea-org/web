@@ -1,9 +1,10 @@
 import { BlogCatalog } from "@/components/blog/catalog";
-import { PostCards } from "@/components/blog/post-cards";
-import { PageHero, Section, SectionHeading } from "@/components/landing/section";
+import { LatestPosts } from "@/components/blog/latest-posts";
+import { PageHero, Section } from "@/components/landing/section";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { HEADING_GAP } from "@/components/landing/ui";
 import { listPosts } from "@/lib/blog";
+import { blogPage } from "@/lib/blog-pages";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -16,24 +17,23 @@ export const metadata = pageMeta({
 
 export default async function BlogPage() {
   const posts = await listPosts();
-  const featured = posts.slice(0, 3);
-  const rest = posts.slice(3);
+  const { top, list, pages } = blogPage(posts, 1)!;
 
   return (
-    <SiteChrome cta={false}>
+    <SiteChrome>
       <main>
         <PageHero
           eyebrow="Blog"
           title="From the Linea team."
           lead="Notes on the host, the checkpoint, and the loop after a failure."
         >
-          <PostCards posts={featured} eager />
+          <LatestPosts posts={top} />
         </PageHero>
-        {rest.length > 0 ? (
+        {list.length > 0 ? (
           <Section id="latest">
-            <SectionHeading title="Read the latest" />
-            <div className={HEADING_GAP}>
-              <BlogCatalog posts={rest} />
+            <h2 className="text-center font-serif text-4xl tracking-tight sm:text-5xl">Read the latest</h2>
+            <div data-cta-placement="blog_list" className={HEADING_GAP}>
+              <BlogCatalog posts={posts} list={list} page={1} pages={pages} heading="h3" />
             </div>
           </Section>
         ) : null}

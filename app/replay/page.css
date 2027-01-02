@@ -1,0 +1,59 @@
+/* The pull request's title and change say enough: its team is left out, so the two steps are about as tall. */
+.replay-start .space-y-4 .h-10 + .flex {
+  display: none;
+}
+
+/* The editor is as tall as the two answers beside it, whatever follows it in the panel. */
+.replay-edit {
+  position: relative;
+  min-height: 21rem;
+}
+
+.replay-edit > div {
+  position: absolute;
+  inset: 0;
+}
+
+/* Two answers, one under the other, to compare. Only the answer: the tokens under it are the same story twice. */
+.replay-answers > .tile-screen {
+  border-radius: 12px;
+}
+
+.replay-answers {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.replay-answers .space-y-4 .flex.border-b:not(.h-10) ~ .flex.border-b {
+  display: none;
+}
+
+.replay-answers .space-y-4 .flex.border-b:not(.h-10) {
+  border-bottom-color: transparent;
+}
+
+/* A phone goes straight to what is being changed. */
+@media (max-width: 47.99rem) {
+  .replay-edit {
+    min-height: 17.25rem;
+  }
+
+  .replay-edit > div > :not(:nth-child(2)),
+  .replay-edit > div > :nth-child(2) > :nth-child(2) {
+    display: none;
+  }
+
+  .replay-edit > div > :nth-child(2) {
+    margin-top: 0;
+  }
+
+  .replay-answers .space-y-4 .font-mono.shrink-0 {
+    width: 3.25rem;
+  }
+
+  .replay-answers {
+    gap: 0.75rem;
+    padding-bottom: 1.25rem;
+  }
+}

@@ -17,6 +17,7 @@ const META_FIELDS = /* groq */ `
   "author": coalesce(author, "Linea Labs"),
   "excerpt": coalesce(excerpt, ""),
   "image": coalesce(image.asset->url, ""),
+  "imageBlur": coalesce(image.asset->metadata.lqip, ""),
   "imageWidth": coalesce(image.asset->metadata.dimensions.width, 0),
   "imageHeight": coalesce(image.asset->metadata.dimensions.height, 0),
   "imageAlt": coalesce(image.alt, ""),
@@ -62,22 +63,6 @@ export const listPosts = cache(async (): Promise<BlogMeta[]> => {
 
   return fetchPosts<BlogMeta[]>(LIST_QUERY);
 });
-
-export async function relatedPosts(
-  slug: string,
-  tags: string[],
-  limit = 4,
-): Promise<BlogMeta[]> {
-  const others = (await listPosts()).filter((post) => post.slug !== slug);
-  const tagSet = new Set(tags);
-  const matching = others.filter((post) =>
-    post.tags.some((tag) => tagSet.has(tag)),
-  );
-  const used = new Set(matching.map((post) => post.slug));
-  const rest = others.filter((post) => !used.has(post.slug));
-
-  return [...matching, ...rest].slice(0, limit);
-}
 
 /** Returns null when the slug does not exist (callers should 404). */
 export const getPost = cache(

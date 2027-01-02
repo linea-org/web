@@ -1,0 +1,4 @@
+/* These cards are short and are what the page is for, so their text is never cut. */
+.audience-cards .card-copy {
+  display: block;
+}

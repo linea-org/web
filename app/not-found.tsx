@@ -1,23 +1,40 @@
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, SparseMain } from "@/components/landing/ui";
+import { Cat } from "@/components/site/cat";
+import { LinkRows } from "@/components/site/link-rows";
+import { PageTop } from "@/components/site/page-top";
+import { SitePage } from "@/components/site/site-page";
+import { Button } from "@/components/landing/button";
+import { DOCS_URL } from "@/lib/docs";
+import "./not-found.css";
 
+const INSTEAD = [
+  { href: "/runtime", title: "How the runtime works", copy: "Checkpoints, recovery and approvals." },
+  { href: "/blog", title: "Read the blog", copy: "Notes from the Linea team." },
+  { href: DOCS_URL, title: "Read the docs", copy: "Architecture, the public API and the security boundaries." },
+] as const;
+
+/** Nothing is at this address. The cat sits on the list of what is. */
 export default function NotFound() {
   return (
-    <SiteChrome cta={false}>
-      <SparseMain title="This page is not here.">
-        <p className="mt-5 max-w-xl text-sm leading-6 text-muted sm:text-base">
-          The URL moved, or it never existed. Everything else on the
-          site is still there.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/" shortcut="h" externalIcon={false}>
-            Back home
-          </Button>
-          <Button href="/blog" variant="secondary" shortcut="b">
-            Read the blog
-          </Button>
+    <SitePage page="not_found">
+      <main className="page">
+        <PageTop
+          eyebrow="404"
+          title="This page is not here."
+          action={
+            <Button href="/" className="h-11! px-5!">
+              Back home
+            </Button>
+          }
+        >
+          The address moved, or it never existed.
+        </PageTop>
+        <div data-ga-location="not_found" className="part-in column">
+          <div aria-hidden className="missing-cat">
+            <Cat />
+          </div>
+          <LinkRows items={INSTEAD} />
         </div>
-      </SparseMain>
-    </SiteChrome>
+      </main>
+    </SitePage>
   );
 }

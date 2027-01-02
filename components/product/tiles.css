@@ -1,0 +1,150 @@
+/* Three close looks at the app, on the colours of the canyon: one large and two small. */
+.tiles {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.tile[data-tone="sky"] {
+  background: linear-gradient(170deg, #cbd8e4, #e9dfcf 85%);
+}
+
+.tile[data-tone="sand"] {
+  background: linear-gradient(170deg, #ecd3b0, #eee0ca 85%);
+}
+
+.tile[data-tone="rust"] {
+  background: linear-gradient(170deg, #e6c0aa, #eddac7 85%);
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/linea/grain.png") 0 0 / 128px;
+  mix-blend-mode: overlay;
+  opacity: 0.12;
+}
+
+.tile-words {
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.tile-words h3 {
+  font-size: 1.625rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tile-words p {
+  margin-top: 0.375rem;
+  color: #4b3c33;
+  text-wrap: balance;
+}
+
+/* The screens run on to the tile's foot, so there is no colour left over under them. */
+.tile-screens {
+  display: grid;
+  flex: 1;
+  gap: 1rem;
+  padding-inline: 1.25rem;
+}
+
+.tile-screen {
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(60 32 18 / 0.1),
+    0 18px 40px -18px rgb(60 32 18 / 0.45);
+}
+
+/* Of a step's details, its name and its output. */
+.tile-output > div > *,
+.tile-output .space-y-4 > :not(:last-child),
+.tile-output > div > .items-center.gap-3 > :nth-child(2),
+.tile-output > div > .items-center.gap-3 > div > p + p {
+  display: none;
+}
+
+.tile-output > div > .items-center.gap-3 {
+  display: flex;
+}
+
+.tile-output > div > .space-y-4 {
+  display: block;
+}
+
+/* Without the row that names the columns. */
+.tile-brief .h-10.border-b {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  .tile-screen .tablet-none,
+  .tile-screens:has(> .tile-side) .h-11 > .bg-\(--c-muted\):nth-child(2) {
+    display: none;
+  }
+}
+
+/* A phone shows only what each tile is about, and gives the values the room. */
+@media (max-width: 47.99rem) {
+  .tile-output .space-y-4 .font-mono.shrink-0 {
+    width: 5.25rem;
+  }
+
+  .tile-words {
+    padding-block: 1.25rem 1rem;
+  }
+
+  .tile-field[data-phone="false"],
+  .tile-screen.phone-none,
+  .tile-screen .phone-none,
+  .tile-output .h-10.border-b,
+  .tile-output .h-11 > .bg-\(--c-muted\):nth-child(2) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 3.25rem;
+  }
+
+  .tiles[data-shape="top"] > :first-child,
+  .tiles[data-shape="bottom"] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .tiles[data-shape="left"] > :first-child {
+    grid-row: 1 / 3;
+  }
+
+  .tile-words {
+    padding: 1.75rem 2rem 1.5rem;
+  }
+
+  .tile-screens {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .tile-screens:has(> .tile-side) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,6 +1,8 @@
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, SparseMain } from "@/components/landing/ui";
-import { DOCS_URL, PLATFORM_URL } from "@/lib/docs";
+import { LinkRows } from "@/components/site/link-rows";
+import { PageTop } from "@/components/site/page-top";
+import { SitePage } from "@/components/site/site-page";
+import { Waitlist } from "@/components/site/waitlist";
+import { DOCS_URL } from "@/lib/docs";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -10,23 +12,26 @@ export const metadata = pageMeta({
   path: "/careers",
 });
 
+/* What a person who wants to work here would want to read first. */
+const NEXT = [
+  { href: "/about", title: "About Linea Labs", copy: "What we are building, and what we will not trade away." },
+  { href: "/runtime", title: "How the runtime works", copy: "Checkpoints, recovery and approvals." },
+  { href: DOCS_URL, title: "Read the docs", copy: "Architecture, the public API and the security boundaries." },
+] as const;
+
 export default function CareersPage() {
   return (
-    <SiteChrome cta={false}>
-      <SparseMain title="We are building the first team.">
-        <p className="mt-5 max-w-xl text-sm leading-6 text-muted sm:text-base">
-          There are no open roles today. As Linea grows, we will post new
-          opportunities here with clear ownership, scope, and expectations.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-            Join the waitlist
-          </Button>
-          <Button href={DOCS_URL} variant="secondary" shortcut="d">
-            Read the docs
-          </Button>
+    <SitePage page="careers">
+      <main className="page">
+        <div data-ga-location="careers_top">
+          <PageTop eyebrow="Careers" title="We are building the first team." action={<Waitlist />}>
+            There are no open roles today. As Linea grows, we will post new ones here with clear ownership, scope, and expectations.
+          </PageTop>
         </div>
-      </SparseMain>
-    </SiteChrome>
+        <div data-ga-location="careers_next" className="part-in column mt-6">
+          <LinkRows items={NEXT} />
+        </div>
+      </main>
+    </SitePage>
   );
 }

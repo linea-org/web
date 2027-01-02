@@ -1,32 +1,12 @@
 import type { ReactNode } from "react";
-import { Announcement } from "@/components/landing/announcement";
 import { Frame } from "@/components/landing/frame";
-import { PageCta } from "@/components/landing/page-cta";
-import { SiteFooter } from "@/components/landing/site-footer";
-import { SiteHeader } from "@/components/landing/site-header";
-import { Story } from "@/components/landing/story";
+import { SitePage } from "@/components/site/site-page";
 
-/**
- * Every page ends the same way: optional centered CTA, the newsletter card,
- * then the footer card 12px below it, as on the landing page.
- */
-export function SiteChrome({
-  children,
-  cta = true,
-}: {
-  children: ReactNode;
-  cta?: boolean;
-}) {
+/** The frame of the blog's list pages: the shared header and footer, around a wide column. */
+export function SiteChrome({ children }: { children: ReactNode }) {
   return (
-    <Frame>
-      <div id="top">
-        <Announcement />
-        <SiteHeader />
-        {children}
-        {cta ? <PageCta /> : null}
-        <Story />
-        <SiteFooter />
-      </div>
-    </Frame>
+    <SitePage page="page">
+      <Frame>{children}</Frame>
+    </SitePage>
   );
 }

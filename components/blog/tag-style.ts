@@ -1,19 +1,19 @@
 const TAG_DOT: Record<string, string> = {
-  Replay: "bg-orange-400",
-  Runtime: "bg-sky-400",
-  SDK: "bg-violet-400",
-  Builder: "bg-pink-400",
-  Ops: "bg-emerald-400",
-  Memory: "bg-amber-400",
+  Replay: "bg-orange-800",
+  Runtime: "bg-sky-800",
+  SDK: "bg-violet-800",
+  Builder: "bg-pink-800",
+  Ops: "bg-emerald-800",
+  Memory: "bg-amber-800",
 };
 
 const TAG_BADGE: Record<string, string> = {
-  Replay: "border-orange-400/40 text-orange-400",
-  Runtime: "border-sky-400/40 text-sky-400",
-  SDK: "border-violet-400/40 text-violet-400",
-  Builder: "border-pink-400/40 text-pink-400",
-  Ops: "border-emerald-400/40 text-emerald-400",
-  Memory: "border-amber-400/40 text-amber-400",
+  Replay: "border-orange-800/40 text-orange-800",
+  Runtime: "border-sky-800/40 text-sky-800",
+  SDK: "border-violet-800/40 text-violet-800",
+  Builder: "border-pink-800/40 text-pink-800",
+  Ops: "border-emerald-800/40 text-emerald-800",
+  Memory: "border-amber-800/40 text-amber-800",
 };
 
 export function tagDot(tag: string): string {

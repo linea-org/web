@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
+/* Paper and ink. White and black swap jobs, so `bg-white/10` is a faint ink on paper and `text-black` is paper on ink. */
 :root {
-  --background: #000000;
-  --foreground: #f4f4f5;
-  --muted: #a1a1aa;
-  --border: rgb(255 255 255 / 0.12);
-  --card: #0a0a0a;
-  /* Sampled from the dashboard window: sky, warm mid, floor. */
-  --stage-sky: #9dbde4;
-  --stage-mist: #c4aea4;
-  --stage-floor: #c45c32;
-  /* Floor card fill: stage-floor darkened until body text reaches 4.5:1. */
-  --surface-floor: #ad4b24;
+  --background: #f6efe2;
+  --foreground: #1f1813;
+  --muted: #5d5148;
+  --border: rgb(31 24 19 / 0.14);
+  --card: #fcf8f0;
+  --color-white: #1f1813;
+  --color-black: #fdf9f1;
+  /* Running text: softer than a heading, darker than a note. */
+  --scene-sentence: #40362e;
+  /* Small labels and links that stand out from the text. */
+  --accent: #8a3c1a;
 }
 
 @theme inline {
@@ -20,6 +21,8 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-card: var(--card);
+  --color-accent: var(--accent);
+  --color-soft: var(--scene-sentence);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
 }
@@ -36,39 +39,13 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  background-color: #000000;
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Card surfaces. Dark type stays local so it does not follow the page. */
-.lp-surface {
-  color: #1c1917;
-}
-
-.lp-surface .text-muted {
-  color: #44403c;
-}
-
-.lp-surface-sky {
-  background-color: var(--stage-sky);
-}
-
-.lp-surface-mist {
-  background-color: var(--stage-mist);
-}
-
-.lp-surface-floor {
-  background-color: var(--surface-floor);
-  color: #fff8f4;
-}
-
-.lp-surface-floor .text-muted {
-  color: rgb(255 248 244 / 0.92);
 }
 
 a,
@@ -109,13 +86,7 @@ a[aria-disabled="true"] {
   background-size: 128px 128px;
 }
 
-/* Same strength as .lp-noise on the other stage surfaces; 0.4 read as sandpaper on flat orange. */
-.lp-grain-strong::after {
-  opacity: 0.16;
-  background-image: url("/linea/grain.png");
-  background-size: 128px 128px;
-}
-
+/* A section further down is laid out when the reader comes near it. */
 .lp-defer {
   content-visibility: auto;
   contain-intrinsic-size: auto 720px;
@@ -126,26 +97,14 @@ a[aria-disabled="true"] {
   z-index: 2;
 }
 
-.lp-wash {
-  background: rgb(0 0 0 / 0.02);
-}
-
 .lp-shot {
   background:
     radial-gradient(
       ellipse 80% 70% at 50% 18%,
-      var(--shot-glow, rgb(255 255 255 / 0.07)),
+      rgb(255 255 255 / 0.07),
       transparent 58%
     ),
     rgb(255 255 255 / 0.025);
-}
-
-.lp-shot-warm {
-  --shot-glow: rgb(255 156 64 / 0.16);
-}
-
-.lp-shot-cool {
-  --shot-glow: rgb(130 168 255 / 0.12);
 }
 
 .lp-code pre {
@@ -175,27 +134,67 @@ a[aria-disabled="true"] {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  /* Leaving settles a touch slower than entering. */
-  transition: opacity 220ms ease;
+  transition: opacity 150ms ease;
 }
 
 .lp-btn-primary::before {
-  background: rgb(0 0 0 / 0.1);
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* The quiet button: ink, thinly laid over whatever is behind it. */
+.lp-btn-secondary {
+  border-color: transparent;
+  background: rgb(31 24 19 / 0.07);
 }
 
 .lp-btn-secondary::before {
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(31 24 19 / 0.06);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .lp-btn:hover::before {
     opacity: 1;
-    transition-duration: 150ms;
   }
 }
 
 .lp-btn:not(:disabled):active {
   transform: scale(0.97);
+}
+
+/* A press shows on a touch screen too, and where nothing may move. */
+.lp-btn:not(:disabled):active::before {
+  opacity: 1;
+  transition-duration: 0ms;
+}
+
+.lp-btn-primary:not(:disabled):active::before {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.lp-btn-secondary:not(:disabled):active::before {
+  background: rgb(31 24 19 / 0.12);
+}
+
+/* A link in a sentence. Its line is always there, and only the colours answer the pointer. */
+.text-link {
+  color: var(--foreground);
+  text-decoration: underline 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 4px;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease;
+}
+
+.text-link:active {
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: var(--link-hover, var(--accent));
+    text-decoration-color: currentColor;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -235,51 +234,6 @@ a[aria-disabled="true"] {
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
-
-    /* Run graph: steps light up in order as the card scrolls in. */
-    .lp-run-graph {
-      view-timeline: --run-graph block;
-    }
-
-    .lp-run-node {
-      animation: lp-run-node both linear;
-      animation-timeline: --run-graph;
-      animation-range: entry calc(30% + var(--i) * 12%) entry
-        calc(50% + var(--i) * 12%);
-    }
-  }
-
-  /* Mobile menu: panel fades in, rows follow 18ms apart (capped so the last row is not late). */
-  .lp-menu[open] .lp-menu-panel {
-    animation: lp-fade-in 180ms var(--ease-out);
-  }
-
-  .lp-menu[open] .lp-menu-row {
-    animation: lp-menu-row 260ms var(--ease-out) both;
-    animation-delay: calc(min(var(--i, 0), 10) * 18ms);
-  }
-
-  /* Accordion groups: height eases open (snaps where ::details-content is unsupported). */
-  .lp-menu-group {
-    interpolate-size: allow-keywords;
-  }
-
-  .lp-menu-group::details-content {
-    block-size: 0;
-    overflow: hidden;
-    transition:
-      block-size 220ms var(--ease-out),
-      content-visibility 220ms allow-discrete;
-  }
-
-  .lp-menu-group[open]::details-content {
-    block-size: auto;
-  }
-
-  /* A separate class from .lp-menu-row so the stagger replays each time a group opens. */
-  .lp-menu-group[open] .lp-menu-subrow {
-    animation: lp-menu-row 240ms var(--ease-out) both;
-    animation-delay: calc(var(--j, 0) * 25ms);
   }
 }
 
@@ -289,117 +243,10 @@ a[aria-disabled="true"] {
   }
 }
 
-/*
- * Sticky header backdrop: clear at the top of the page so the hero glow runs
- * behind it, then fades to solid black over the first 96px of scroll.
- * Without scroll-driven animations it simply stays solid.
- */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .lp-header-band::before {
-      animation: lp-header-backdrop both linear;
-      animation-timeline: scroll(root);
-      animation-range: 0 96px;
-    }
-  }
-}
-
-/*
- * A nav menu is open: banner strip, nav row and panel share one fill (--card),
- * so they read as a single surface. The nav row's fill lives on its own layer
- * (::after, above the scroll-driven ::before) so it fades both ways: in with a
- * 100ms delay and 150ms ease-out, matching the panel, and out in 100ms,
- * instead of snapping off while the panel is still fading.
- */
-.lp-header-band::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: 50%;
-  z-index: -9;
-  width: 100vw;
-  translate: -50% 0;
-  background: var(--card);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms var(--ease-out);
-}
-
-.lp-header-band:has(.lp-nav-menu:hover, .lp-nav-menu :focus-visible)::after {
-  opacity: 1;
-  transition: opacity 150ms var(--ease-out) 100ms;
-}
-
-/*
- * Phone menu open: the panel below is the page's pure black, so the banner strip
- * and the nav row go pure black with it (no delay: the panel appears at once).
- */
-.lp-header-band:has(.lp-menu[open])::after {
-  background: #000;
-  opacity: 1;
-  transition: opacity 150ms var(--ease-out);
-}
-
-/*
- * Banner strip: transparent over the hero glow, but while a nav menu is open
- * the header row goes solid black, so the strip behind the banner follows it
- * (full-bleed, same 100ms delay and 150ms fade) instead of staying glowy.
- */
-.lp-announce::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: 50%;
-  z-index: -1;
-  width: 100vw;
-  translate: -50% 0;
-  /* Same fill as the dropdown panel (bg-card), so the chrome reads as one surface. */
-  background: var(--card);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms var(--ease-out);
-}
-
-#top:has(.lp-nav-menu:hover, .lp-nav-menu :focus-visible) .lp-announce::before {
-  opacity: 1;
-  transition: opacity 150ms var(--ease-out) 100ms;
-}
-
-#top:has(.lp-menu[open]) .lp-announce::before {
-  background: #000;
-  opacity: 1;
-  transition: opacity 150ms var(--ease-out);
-}
-
-@keyframes lp-header-backdrop {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes lp-reveal {
   from {
     opacity: 0;
     translate: 0 16px;
-  }
-}
-
-@keyframes lp-run-node {
-  from {
-    opacity: 0.2;
-  }
-}
-
-@keyframes lp-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes lp-menu-row {
-  from {
-    opacity: 0;
-    translate: 0 -6px;
   }
 }
 
@@ -436,13 +283,10 @@ a[aria-disabled="true"] {
   max-height: calc(100dvh - 15dvh - 1.5rem);
   margin: 15dvh auto auto;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.1);
+  border: 1px solid rgb(31 24 19 / 0.1);
   border-radius: 14px;
-  background: rgb(10 10 10);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.4),
-    0 32px 64px -16px rgb(0 0 0 / 0.8),
-    0 12px 24px -8px rgb(0 0 0 / 0.5);
+  background: #fcf8f0;
+  box-shadow: 0 32px 64px -16px rgb(64 38 20 / 0.35);
   color: inherit;
   padding: 0;
 }
@@ -456,11 +300,21 @@ a[aria-disabled="true"] {
  * The page behind the search panel must not scroll. Keyed to the dialog's real
  * [open] state, so it covers the button, the ⌘K shortcut, Escape and a click on
  * the backdrop alike, with no JS to fall out of sync. The gutter keeps the
- * page from shifting sideways when the scrollbar goes away.
+ * page from shifting sideways when the scrollbar goes away. The backdrop does not reach the gutter, so it gets the
+ * colour the paper has under the backdrop.
  */
 html:has(.lp-search[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  background: #62605a;
+}
+
+/*
+ * Back to another page of the blog's list puts the page where it was. The browser would then move it again by the height
+ * of what the two pages do not share, because it keeps the list in place.
+ */
+html:has(.blog-list) {
+  overflow-anchor: none;
 }
 
 /* No blur and no open animation: ⌘K is used constantly and should appear on the next frame. */
@@ -470,5 +324,5 @@ html:has(.lp-search[open]) {
 
 .lp-search-list {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+  scrollbar-color: rgb(31 24 19 / 0.2) transparent;
 }

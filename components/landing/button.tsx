@@ -13,7 +13,7 @@ function buttonClass(variant: ButtonVariant, iconOnly: boolean): string {
       case "primary":
         return "lp-btn lp-btn-primary group inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-white bg-white text-black";
       case "secondary":
-        return "lp-btn lp-btn-secondary group inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-white/20 bg-background text-foreground";
+        return "lp-btn lp-btn-secondary group inline-flex size-9 shrink-0 items-center justify-center rounded-md border text-foreground";
       default: {
         const _never: never = variant;
         return _never;
@@ -25,7 +25,7 @@ function buttonClass(variant: ButtonVariant, iconOnly: boolean): string {
     case "primary":
       return `${BUTTON_BASE} lp-btn-primary border-white bg-white text-black`;
     case "secondary":
-      return `${BUTTON_BASE} lp-btn-secondary border-white/30 bg-[#0f0f10] text-foreground`;
+      return `${BUTTON_BASE} lp-btn-secondary text-foreground`;
     default: {
       const _never: never = variant;
       return _never;
@@ -40,6 +40,7 @@ export function Button({
   iconOnly = false,
   label,
   className = "",
+  ctaId,
   children,
 }: {
   href: string;
@@ -49,6 +50,8 @@ export function Button({
   iconOnly?: boolean;
   label?: string;
   className?: string;
+  /** Names this button in GA4's cta_click when its destination is not a good name (see lib/analytics.ts). */
+  ctaId?: string;
   children: ReactNode;
 }) {
   const external = /^https?:\/\//.test(href);
@@ -66,6 +69,7 @@ export function Button({
         href={href}
         className={classes}
         aria-label={iconOnly ? label : undefined}
+        data-cta-id={ctaId}
         target="_blank"
         rel="noreferrer"
       >
@@ -79,6 +83,7 @@ export function Button({
       href={href}
       className={classes}
       aria-label={iconOnly ? label : undefined}
+      data-cta-id={ctaId}
     >
       {content}
     </Link>

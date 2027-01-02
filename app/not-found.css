@@ -1,0 +1,11 @@
+/* The cat sits on the first line of the list. */
+.missing-cat {
+  position: relative;
+  width: 6.5rem;
+  aspect-ratio: 549 / 719;
+  margin: 2.5rem auto -2px;
+}
+
+.missing-cat + .rows {
+  margin-top: 0;
+}

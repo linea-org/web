@@ -1,163 +1,114 @@
-import { RelatedPosts } from "@/components/blog/related-posts";
-import { Faq } from "@/components/landing/faq";
+import Link from "next/link";
+import { RuntimeScene } from "@/components/scene/runtime-scene";
+import { Demo } from "@/components/scene/room";
+import { LinkRows } from "@/components/site/link-rows";
+import { NextStep } from "@/components/site/next-step";
+import { PageTop } from "@/components/site/page-top";
+import { Questions } from "@/components/site/questions";
+import { SitePage } from "@/components/site/site-page";
+import { Waitlist } from "@/components/site/waitlist";
+import { HEADING, Words } from "@/components/site/words";
+import { reading } from "@/lib/reading";
 import { faqsFor } from "@/lib/faq";
-import { FramedShot } from "@/components/landing/framed-shot";
-import { PathCards } from "@/components/landing/path-cards";
-import {
-  CARD,
-  CARD_PAD,
-  Eyebrow,
-  PageHero,
-  Section,
-  SectionHeading,
-  SURFACES,
-} from "@/components/landing/section";
-import { SiteChrome } from "@/components/landing/site-chrome";
-import { Button, HEADING_GAP } from "@/components/landing/ui";
-import { PLATFORM_URL } from "@/lib/docs";
 import { PRODUCTS } from "@/lib/product";
 import { pageMeta } from "@/lib/seo";
-import { SHOTS } from "@/lib/shots";
+import "./page.css";
 
 export const metadata = pageMeta({
   title: "About Linea Labs",
   fullTitle: "About us and the AI agent runtime we build | Linea Labs",
   description:
-    "Linea Labs builds Linea, an AI agent runtime and control plane for production agents. Meet the team and see how the host, checkpoint, and fix loop fit together.",
+    "Linea Labs builds Linea, an AI agent runtime and control plane for production agents. Read what we hold to, and how the host, checkpoint, and fix loop fit together.",
   path: "/about",
 });
 
-const WHO = [
-  {
-    label: "The company",
-    title: "Linea Labs",
-    copy: "A small team building the substrate production agents need: durable execution, memory, human-in-the-loop, and the fix loop that sits on the same data model.",
-  },
-  {
-    label: "The product",
-    title: "Linea",
-    copy: "An agentic runtime and control plane. Author the graph, run it on the host, and operate the agent from the records that execution wrote.",
-  },
+const BELIEFS = [
+  { drawing: "checkpoint", title: "We execute the graph", copy: "Linea runs the workflow, so it holds the checkpoint." },
+  { drawing: "toolbox", title: "The fix loop is on the host", copy: "Replay the failing step, publish, and let the suite check the fix." },
+  { drawing: "versions", title: "One versioned graph", copy: "The version you reviewed is the version that runs." },
 ] as const;
 
-const SAID = [
-  {
-    title: "We execute the graph",
-    copy: "Not observe it, not orchestrate a call out to something else. Because Linea runs the workflow, it holds the checkpoint, the signal, and the case you freeze from a failure.",
-  },
-  {
-    title: "The fix loop is on the host",
-    copy: "Replay the failing step against the input it saw. Publish a version. The suite checks the fix. Replay uses the checkpoint the host already writes at each step, the same record that resumes a run.",
-  },
-  {
-    title: "One versioned graph",
-    copy: "The builder saves the workflow as a graph, and every publish freezes it as a version. The host runs that exact version, so what you reviewed is what runs.",
-  },
-] as const;
+/** Who makes Linea, what they hold to, and what they ship. */
+export default async function AboutPage() {
+  const posts = await reading("about");
 
-const PRODUCT_SURFACES = {
-  runtime: "lp-surface-sky",
-  replay: "lp-surface-mist",
-  memory: "lp-surface-floor",
-} as const;
-
-export default function AboutPage() {
   return (
-    <SiteChrome>
-      <main>
-        <PageHero
-          eyebrow="About"
-          title="We are building the runtime and control plane for production agents."
-          lead="You ship the agent. Linea executes the graph and keeps the records around the run. Workflow stays the name of that graph, not the name of the product."
-          actions={
-            <>
-              <Button href={PLATFORM_URL} shortcut="s" externalIcon={false}>
-                Join the waitlist
-              </Button>
-              <Button href="/careers" variant="secondary" shortcut="c">
-                Careers
-              </Button>
-            </>
-          }
-        >
-          <FramedShot
-            src={SHOTS.builder}
-            alt="The Linea builder canvas showing a refund workflow graph"
-            eager
-            sizes="(min-width: 80rem) 80rem, 100vw"
-          />
-        </PageHero>
+    <SitePage page="about">
+      <main className="page">
+        <div data-ga-location="about_top">
+          <PageTop eyebrow="About" title="We are building the runtime and control plane for production agents." action={<Waitlist />}>
+            You ship the agent. Linea executes the graph behind it and keeps the records around the run.
+          </PageTop>
+          <div className="part-in">
+            <Demo
+              name="runtime"
+              says="Linea’s builder shows a workflow as a graph: Start, Load team rules, Review change, Post comment. A pull request starts a run of it. The run’s steps appear under the graph as they finish, and opening Review change shows the input it received and the review it wrote."
+            >
+              <RuntimeScene />
+            </Demo>
+          </div>
+        </div>
 
-        <Section id="company">
-          <div className="grid gap-3 md:grid-cols-2">
-            {WHO.map((item) => (
-              <article key={item.label} className={`${CARD} ${CARD_PAD}`}>
-                <Eyebrow>{item.label}</Eyebrow>
-                <h2 className="mt-3 text-2xl font-medium tracking-[-0.03em]">
-                  {item.title}
-                </h2>
-                <p className="mt-3 text-sm leading-6 text-muted">
-                  {item.copy}
-                </p>
-              </article>
+        <section id="beliefs" className="part">
+          <div data-arrive="" className="part-head part-in column">
+            <h2 className={HEADING}>Three things we will not trade away.</h2>
+          </div>
+          <ul data-arrive="" className="about-beliefs part-in">
+            {BELIEFS.map(({ drawing, title, copy }) => (
+              <li key={title}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/linea/drawings/${drawing}.svg`} alt="" width={160} height={160} loading="lazy" decoding="async" draggable={false} />
+                <h3 className="font-serif">{title}</h3>
+                <p>{copy}</p>
+              </li>
             ))}
-          </div>
-        </Section>
+          </ul>
+        </section>
 
-        <Section id="beliefs">
-          <SectionHeading
-            eyebrow="What we believe"
-            title="Three things we will not trade away."
-          />
-          <div className={`${HEADING_GAP} grid gap-3 md:grid-cols-3`}>
-            {SAID.map((item, index) => (
-              <article
-                key={item.title}
-                className={`lp-surface relative overflow-hidden rounded-[10px] ${CARD_PAD} ${SURFACES[index] ?? SURFACES[1]}`}
-              >
-                <div aria-hidden className="lp-noise absolute inset-0" />
-                <div className="relative">
-                  <p className="font-mono text-xs text-muted tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-4 text-lg font-medium tracking-tight">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-6 text-muted">
-                    {item.copy}
-                  </p>
-                </div>
-              </article>
+        <section id="company" data-ga-location="about_company" className="part part-in column">
+          <Words title="Linea Labs is a small team." href="/careers" link="Careers">
+            We build what production agents need: durable execution, memory, human approval, and a fix loop that sits on the same data model.
+          </Words>
+        </section>
+
+        <section id="product" data-ga-location="about_product" className="part part-in">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Runtime, replay, and memory.</h2>
+          </div>
+          <ul data-arrive="" className="about-ship">
+            {PRODUCTS.map(({ slug, href, name, hint }) => (
+              <li key={slug}>
+                <Link href={href}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/linea/drawings/${slug}.svg`} alt="" width={160} height={160} loading="lazy" decoding="async" draggable={false} />
+                  <h3 className="font-serif">{name}</h3>
+                  <p>{hint}</p>
+                </Link>
+              </li>
             ))}
-          </div>
-        </Section>
+          </ul>
+        </section>
 
-        <Section id="product">
-          <SectionHeading
-            eyebrow="What we ship"
-            title="Runtime, replay, and memory."
-            lead="One host, one data model, three ways to operate the agent you ship."
-          />
-          <div className={HEADING_GAP}>
-            <PathCards
-              items={PRODUCTS.map((item) => ({
-                href: item.href,
-                label: item.name,
-                title: item.hint,
-                copy: item.excerpt,
-                image: item.image,
-                surface: PRODUCT_SURFACES[item.slug],
-              }))}
-            />
+        <section id="faq" data-ga-location="about_questions" className="part part-in column">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Questions</h2>
           </div>
-        </Section>
-        <RelatedPosts tags={["Principles"]} />
-        <Faq
-          items={faqsFor("Is Linea the same as Consensys Linea?", "What is Linea?", "Is this a workflow-automation tool?")}
-          title="Questions about this page."
-          align="center"
-        />
+          <Questions items={faqsFor("Is Linea the same as Consensys Linea?", "What is Linea?", "Is this a workflow-automation tool?")} />
+        </section>
+
+        {posts.length > 0 ? (
+          <section id="reading" data-ga-location="about_reading" className="part part-in column">
+            <div data-arrive="" className="part-head">
+              <h2 className={HEADING}>Keep reading</h2>
+            </div>
+            <LinkRows items={posts.map(({ slug, title }) => ({ href: `/blog/${slug}`, title }))} />
+          </section>
+        ) : null}
+
+        <NextStep placement="about_next" title="You write the agent. We execute the graph.">
+          <Waitlist />
+        </NextStep>
       </main>
-    </SiteChrome>
+    </SitePage>
   );
 }

@@ -1,10 +1,11 @@
-import { PortableText, type PortableTextComponents } from "next-sanity";
+import { PortableText, type PortableTextBlockComponent, type PortableTextComponents } from "next-sanity";
 import { CodeSwitcher } from "@/components/code/code-switcher";
 import { langLabel } from "@/components/code/lang-label";
 import { SwitchableCode } from "@/components/code/switchable-code";
 import { MdImage, mdxComponents } from "@/components/blog/mdx";
 import { MermaidDiagram } from "@/components/blog/mermaid-diagram";
 import type { PostBody } from "@/lib/blog";
+import type { ContentsItem } from "@/lib/blog-contents";
 import { highlightCode } from "@/lib/highlight";
 
 /** Studio language ids to the ids lib/highlight.ts loads. */
@@ -78,7 +79,6 @@ function Table({ value }: { value: TableValue }) {
 const components: PortableTextComponents = {
   block: {
     normal: ({ children }) => <mdxComponents.p>{children}</mdxComponents.p>,
-    h2: ({ children }) => <mdxComponents.h2>{children}</mdxComponents.h2>,
     h3: ({ children }) => <mdxComponents.h3>{children}</mdxComponents.h3>,
     blockquote: ({ children }) => (
       <mdxComponents.blockquote>{children}</mdxComponents.blockquote>
@@ -125,6 +125,14 @@ const components: PortableTextComponents = {
   },
 };
 
-export function PostBodyContent({ value }: { value: PostBody }) {
-  return <PortableText value={value} components={components} />;
+/** The post as written. `contents` gives each main heading the id that the list of contents links to. */
+export function PostBodyContent({ value, contents }: { value: PostBody; contents: ContentsItem[] }) {
+  const ids = new Map(contents.map(({ key, id }) => [key, id]));
+  const block = {
+    ...(components.block as Record<string, PortableTextBlockComponent>),
+    h2: ({ value: heading, children }) => (
+      <mdxComponents.h2 id={ids.get(heading._key ?? "")}>{children}</mdxComponents.h2>
+    ),
+  } satisfies Record<string, PortableTextBlockComponent>;
+  return <PortableText value={value} components={{ ...components, block }} />;
 }
