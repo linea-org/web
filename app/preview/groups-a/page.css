@@ -1,0 +1,196 @@
+.groups-a {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+.groups-a-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(170deg, #cbd8e4, #e9dfcf 85%);
+}
+
+.groups-a-tile:nth-child(2) {
+  background: linear-gradient(170deg, #ecd3b0, #eee0ca 85%);
+}
+
+.groups-a-tile:nth-child(3) {
+  background: linear-gradient(170deg, #e6c0aa, #eddac7 85%);
+}
+
+.groups-a-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/linea/grain.png") 0 0 / 128px;
+  mix-blend-mode: overlay;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.groups-a-head {
+  position: relative;
+  padding: 1.5rem 1.25rem 1.25rem;
+}
+
+.groups-a-head h3 {
+  font-size: 1.625rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.groups-a-head p {
+  margin-top: 0.375rem;
+  color: #4b3c33;
+  text-wrap: balance;
+}
+
+.groups-a-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(60 32 18 / 0.1),
+    0 18px 40px -18px rgb(60 32 18 / 0.45);
+}
+
+/* The screen runs off the tile's foot: there is more of it than the tile shows. */
+.groups-a-tile > .groups-a-screen {
+  flex: 1;
+  margin-left: 1.25rem;
+  border-radius: 12px 0 0;
+}
+
+.groups-a-tile[data-wide] > .groups-a-screen {
+  margin-inline: 1.25rem;
+  border-radius: 12px 12px 0 0;
+  padding: 0.25rem 0.5rem 0.75rem;
+}
+
+/* The step that is being worked on. */
+.groups-a-trace[data-picked="review"] [data-cursor="review"],
+.groups-a-trace[data-picked="replay"] [data-cursor="replay"] {
+  background: var(--c-row);
+}
+
+/* As tall as the tile beside it, whatever is in it. */
+.groups-a-editor {
+  min-height: 25rem;
+}
+
+.groups-a-editor > div {
+  position: absolute;
+  inset: 0;
+}
+
+/* Of a step's details, its name and the text of its output. */
+.groups-a-answer > div > .items-center.gap-3 > :nth-child(2),
+.groups-a-answer > div > .items-center.gap-3 > div > p + p,
+.groups-a-answer .space-y-4 .flex.border-b ~ .flex.border-b ~ .flex.border-b,
+.groups-a-answer > div > *,
+.groups-a-answer .space-y-4 > :not(:last-child) {
+  display: none;
+}
+
+.groups-a-answer > div > .items-center.gap-3 {
+  display: flex;
+}
+
+.groups-a-answer > div > .space-y-4 {
+  display: block;
+}
+
+.groups-a-answers {
+  position: relative;
+  padding: 0 1.25rem 1.5rem;
+}
+
+.groups-a-answer {
+  transition:
+    transform 620ms var(--ease-out),
+    opacity 420ms var(--ease-out);
+}
+
+.groups-a-answer + .groups-a-answer {
+  margin-top: 1rem;
+}
+
+.groups-a-answers[data-done="false"] .groups-a-answer:first-child {
+  transform: translateY(4rem);
+}
+
+.groups-a-answers[data-done="false"] .groups-a-answer + .groups-a-answer {
+  opacity: 0;
+  transform: translateY(3rem);
+}
+
+.groups-a-answer .space-y-4 .flex.border-b {
+  border-bottom-color: transparent;
+}
+
+.groups-a-answer .space-y-4 .h-10.border-b {
+  border-bottom-color: var(--c-border);
+}
+
+/* The replay's name needs the room, and its type is the same as the step's above it. */
+.groups-a-trace [data-cursor="replay"] .truncate + .truncate {
+  display: none;
+}
+
+/* On a phone a row has room for the step's name, and a card for its title, and not for what the console puts beside them. */
+@media (max-width: 47.99rem) {
+  .groups-a-trace .truncate + .truncate,
+  .groups-a-answer .h-11 > .bg-\(--c-muted\):nth-child(2) {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .groups-a {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 3.25rem;
+  }
+
+  .groups-a-tile[data-wide] {
+    grid-column: 1 / -1;
+  }
+
+  .groups-a-head {
+    padding: 1.75rem 2rem 1.5rem;
+  }
+
+  .groups-a-tile > .groups-a-screen {
+    margin-left: 2rem;
+  }
+
+  .groups-a-tile[data-wide] > .groups-a-screen {
+    margin-inline: 2rem;
+  }
+
+  .groups-a-answers {
+    padding-inline: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .groups-a-answer {
+    transition: none;
+  }
+}
+
+/* Keeps the replay's row free until it is there, so nothing below it moves. */
+.groups-a-trace[data-picked="review"] > .console > div {
+  padding-bottom: 2.75rem;
+}
+
+@container (min-width: 64rem) {
+  .groups-a-trace[data-picked="review"] > .console > div {
+    padding-bottom: 1.75rem;
+  }
+}
