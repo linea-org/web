@@ -1,0 +1,222 @@
+/* The four pieces as one sheet: what each holds for the same run, and under it what the piece is. */
+.architecture-sheet {
+  margin-top: 2.5rem;
+}
+
+.architecture-pieces,
+.architecture-wait {
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.architecture-pieces > li {
+  position: relative;
+  padding: 1.5rem 1.25rem 1.75rem;
+}
+
+.architecture-pieces > li + li,
+.architecture-wait > li + li {
+  border-top: 1px solid var(--border);
+}
+
+/* The way from one piece to the next: an arrow on the line between them. */
+.architecture-pieces > li + li::before,
+.architecture-wait > li + li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -0.875rem;
+  left: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: -0.875rem;
+  border-radius: 50%;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fdf9f1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14h11M15 9.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E") center / 100% no-repeat;
+  rotate: 90deg;
+}
+
+.architecture-holds {
+  padding: 0.875rem 1rem;
+  border-radius: 12px;
+  background: var(--background);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.architecture-holds > p {
+  color: var(--muted);
+}
+
+.architecture-holds > :is(ul, dl) {
+  margin-top: 0.5rem;
+}
+
+.architecture-holds :is(li, dl > div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.125rem;
+  border-top: 1px solid var(--border);
+}
+
+.architecture-holds dt {
+  color: var(--muted);
+}
+
+.architecture-pieces code,
+.architecture-wait code {
+  font-size: 0.8125rem;
+}
+
+/* One step, followed through the graph, the worker and the checkpoint. */
+.architecture-holds [data-now]:not([data-now="false"]) code {
+  margin-inline: -0.4375rem;
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: #6f2f14;
+  font-weight: 600;
+}
+
+.architecture-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+
+.architecture-state > svg {
+  color: var(--accent);
+}
+
+.architecture-pieces h2 {
+  margin-top: 1.25rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.architecture-pieces h2 + p {
+  margin-top: 0.5rem;
+  color: var(--scene-sentence);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.architecture-note {
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+  color: var(--scene-sentence);
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.architecture-wait {
+  margin-top: 2.25rem;
+}
+
+.architecture-wait > li {
+  position: relative;
+  padding: 1.5rem 1.25rem;
+}
+
+.architecture-wait > [data-now="true"] {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.architecture-wait .architecture-state {
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+
+.architecture-wait code {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.architecture-wait code + p {
+  margin-top: 0.25rem;
+  color: var(--scene-sentence);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (min-width: 48rem) {
+  .architecture-pieces {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .architecture-pieces > li {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+
+  .architecture-pieces > li:nth-child(2) {
+    border-top: 0;
+  }
+
+  .architecture-pieces > li:nth-child(even),
+  .architecture-wait > li + li {
+    border-left: 1px solid var(--border);
+  }
+
+  .architecture-pieces > li:nth-child(even)::before,
+  .architecture-wait > li + li::before {
+    top: 50%;
+    left: 0;
+    margin-top: -0.875rem;
+    rotate: none;
+  }
+
+  /* From the second piece back to the start of the next row. */
+  .architecture-pieces > li:nth-child(3)::before {
+    left: 100%;
+    rotate: 135deg;
+  }
+
+  .architecture-wait {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .architecture-wait > li {
+    padding: 1.75rem;
+  }
+
+  .architecture-wait > li + li {
+    border-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .architecture-pieces {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .architecture-pieces > li {
+    padding: 1.25rem 1.25rem 1.75rem;
+  }
+
+  .architecture-pieces > li + li {
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+
+  .architecture-holds {
+    min-height: 12rem;
+  }
+
+  .architecture-pieces > li:nth-child(n + 2)::before {
+    top: 7.25rem;
+    left: 0;
+    margin-top: -0.875rem;
+    rotate: none;
+  }
+}
