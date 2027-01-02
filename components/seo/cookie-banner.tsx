@@ -42,6 +42,7 @@ export function CookieBanner() {
   return (
     <div
       role="region"
+      data-own-event
       aria-label="Cookie consent"
       className="fixed inset-x-4 bottom-4 z-50 rounded-xl border border-white/20 bg-card p-4 text-sm text-foreground shadow-[0_16px_40px_-12px_rgb(64_38_20/0.45)] sm:left-auto sm:max-w-sm"
     >

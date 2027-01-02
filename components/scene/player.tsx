@@ -21,7 +21,7 @@ export function Player({
   onToggle: () => void;
 }) {
   return (
-    <div className="scene-player mx-auto flex w-fit items-center text-sm">
+    <div data-own-event className="scene-player mx-auto flex w-fit items-center text-sm">
       <button
         type="button"
         aria-label={`${playing ? "Pause" : "Play"} the ${name} example`}

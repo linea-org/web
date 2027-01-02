@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const GA = "G-TEST123";
@@ -48,6 +49,25 @@ describe("trackEvent and consent", () => {
   it("reports whether the event was taken", async () => {
     expect((await load(null)).trackEvent("newsletter_submit")).toBe(false);
     expect((await load("granted")).trackEvent("newsletter_submit")).toBe(true);
+  });
+});
+
+describe("what the privacy page promises", () => {
+  it("never sends an email address", async () => {
+    const { trackEvent, gtag } = await load("granted");
+    trackEvent("newsletter_submit", { placement: "reader@example.com" });
+    trackEvent("cta_click", { cta_id: "contact_mail", placement: "contact", destination: "/unsubscribe/reader%40example.com/now" });
+    const sent = JSON.stringify(gtag.mock.calls);
+    expect(sent).not.toMatch(/@|%40|reader|example/i);
+    expect(sent).toContain("/unsubscribe/email/now");
+  });
+
+  it("sends the newsletter form's page and result, and nothing that was typed", () => {
+    const form = readFileSync("components/site/newsletter.tsx", "utf8");
+    expect([...form.matchAll(/trackEvent\(.*?\);/g)].map(([call]) => call)).toEqual([
+      'trackEvent("newsletter_submit", { placement });',
+      'trackEvent("newsletter_success", { placement });',
+    ]);
   });
 });
 

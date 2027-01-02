@@ -18,7 +18,7 @@ export const metadata = pageMeta({
   title: "About Linea Labs",
   fullTitle: "About us and the AI agent runtime we build | Linea Labs",
   description:
-    "Linea Labs builds Linea, an AI agent runtime and control plane for production agents. Meet the team and see how the host, checkpoint, and fix loop fit together.",
+    "Linea Labs builds Linea, an AI agent runtime and control plane for production agents. Read what we hold to, and how the host, checkpoint, and fix loop fit together.",
   path: "/about",
 });
 

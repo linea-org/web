@@ -13,11 +13,11 @@
  *   waitlist_click  { location }
  *   view_pricing    {}
  *   outbound_click  { destination, location }
- *   cta_click       { cta_id, placement, destination }  every link inside a `data-cta-placement` block, and a demo's play and pause
+ *   cta_click       { cta_id, placement, destination }  every link and button, with the part of the page it was in, and a demo's play and pause
  *   newsletter_submit  { placement }                    the preview page's newsletter form was sent; never the address
  *   newsletter_success { placement }                    and the address was added
  *
- * A waitlist or GitHub link in such a block sends cta_click as well as its own event, so never add the two up.
+ * A waitlist or GitHub link sends cta_click as well as its own event, so never add the two up.
  * GA4's enhanced measurement also sends its own `click` for links that leave getlinea.app.
  */
 
@@ -49,6 +49,7 @@ export function onLiveHost(): boolean {
 /** `window.gtag` appears once the init script has run, a moment after the page is interactive. */
 const GTAG_POLL_MS = 250;
 const GTAG_POLL_TRIES = 40;
+const EMAIL = /[^\s/@]+(@|%40)[^\s/@]+/gi;
 
 /** Returns whether the event was taken: false when analytics is off or the visitor has not accepted it. */
 export function trackEvent(name: AnalyticsEvent, params: Record<string, string> = {}): boolean {
@@ -56,10 +57,13 @@ export function trackEvent(name: AnalyticsEvent, params: Record<string, string> 
     return false;
   }
 
+  // No event is meant to carry an address. This makes sure of it, whatever a link or a field holds.
+  const safe = Object.fromEntries(Object.entries(params).map(([key, value]) => [key, value.replace(EMAIL, "email")]));
+
   let tries = 0;
   const send = () => {
     if (typeof window.gtag === "function") {
-      window.gtag("event", name, params);
+      window.gtag("event", name, safe);
     } else if (tries++ < GTAG_POLL_TRIES) {
       window.setTimeout(send, GTAG_POLL_MS);
     }
@@ -145,7 +149,8 @@ export function ctaParams(
  * One delegated click handler for the whole site, so no link needs its own `onClick`:
  *  - waitlist_click: a link to platform.getlinea.app (the waitlist) or a /waitlist page.
  *  - outbound_click: a link to github.com/linea-org, x.com/getlinea_ai or linkedin.com/company/getlinea.
- *  - cta_click: any link inside a `data-cta-placement` block (the header, the footer and the landing page's sections).
+ *  - cta_click: any link or button. Its place is the nearest `data-cta-placement`, else the same as `location`.
+ * What is inside `data-own-event` (a demo's player, the cookie banner) and a form's own button are not counted here.
  * Mark a section with `data-ga-location="hero"` (or nav, pricing, blog...) to name the `location`.
  */
 export function trackLinkClick(event: MouseEvent): void {
@@ -153,10 +158,23 @@ export function trackLinkClick(event: MouseEvent): void {
     return;
   }
 
-  const link = event.target.closest<HTMLAnchorElement>("a[href]");
-  if (!link) {
+  const control = event.target.closest<HTMLElement>("a[href], button");
+  if (!control || control.closest("[data-own-event]")) {
     return;
   }
+
+  const placement = control.closest<HTMLElement>("[data-cta-placement]")?.dataset.ctaPlacement ?? locationOf(control);
+
+  if (!(control instanceof HTMLAnchorElement)) {
+    if (control.getAttribute("type") === "submit") {
+      return;
+    }
+    const name = control.dataset.ctaId ?? slug(control.getAttribute("aria-label") ?? control.textContent ?? "");
+    trackEvent("cta_click", { cta_id: `${placement}_${name}`, placement, destination: "button" });
+    return;
+  }
+
+  const link = control;
 
   let url: URL;
   try {
@@ -165,10 +183,7 @@ export function trackLinkClick(event: MouseEvent): void {
     return;
   }
 
-  const placement = link.closest<HTMLElement>("[data-cta-placement]")?.dataset.ctaPlacement;
-  if (placement) {
-    trackEvent("cta_click", ctaParams(placement, url, window.location, link.dataset.ctaId));
-  }
+  trackEvent("cta_click", ctaParams(placement, url, window.location, link.dataset.ctaId));
 
   const host = url.hostname.toLowerCase();
 

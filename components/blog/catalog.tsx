@@ -28,7 +28,7 @@ export function BlogCatalog({
   const filters = [{ name: "All", href: BLOG, count: posts.length }, ...topicsOf(posts)];
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
+    <div className="blog-list grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
       <div className="min-w-0">
         <div className={`${CARD} divide-y divide-white/10 overflow-hidden`}>
           {list.map((post) => {

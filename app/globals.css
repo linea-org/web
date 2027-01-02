@@ -346,11 +346,21 @@ a[aria-disabled="true"] {
  * The page behind the search panel must not scroll. Keyed to the dialog's real
  * [open] state, so it covers the button, the ⌘K shortcut, Escape and a click on
  * the backdrop alike, with no JS to fall out of sync. The gutter keeps the
- * page from shifting sideways when the scrollbar goes away.
+ * page from shifting sideways when the scrollbar goes away. The backdrop does not reach the gutter, so it gets the
+ * colour the paper has under the backdrop.
  */
 html:has(.lp-search[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  background: #62605a;
+}
+
+/*
+ * Back to another page of the blog's list puts the page where it was. The browser would then move it again by the height
+ * of what the two pages do not share, because it keeps the list in place.
+ */
+html:has(.blog-list) {
+  overflow-anchor: none;
 }
 
 /* No blur and no open animation: ⌘K is used constantly and should appear on the next frame. */

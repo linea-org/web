@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       eyebrow="Privacy"
       title="What this site collects, and why."
       lead="We collect little. This page lists what, who handles it for us, and how to ask us about it."
-      updated="January 1, 2027"
+      updated="January 2, 2027"
       blocks={[
         {
           heading: "Who this covers",
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             "Your email address, if you subscribe to the newsletter. It is the only thing the signup form asks for.",
             "Anything you put in an email to us, including your address and name, if you write to us.",
             "Technical data about your visit: the pages you open, your approximate location from your IP address, your browser and device type, and the page you came from. Our hosting and analytics providers record this.",
-            "Which links you click, if you accept Google Analytics: we record clicks on links in the header, the site search, the footer, the home page and the replay demo, clicks on the waitlist buttons, and clicks that leave the site (the destination and the part of the page the link was in). We also record visits to the pricing page, when you start, replay or finish the replay demo and which of its two prompts you chose, and when you start, crash or finish the crash demo on the home page.",
+            "Which links and buttons you click on this site, if you accept Google Analytics, including the part of the page they were in and clicks that leave the site. We also record visits to the pricing page, when you play or pause a demo, and when the newsletter form is sent, which page it was sent from and whether it worked. We never send your email address to Google Analytics.",
           ],
         },
         {
