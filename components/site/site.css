@@ -620,8 +620,7 @@
   }
 }
 
-@media (min-width: 40rem) and (max-width: 63.99rem) {
-
+@media (min-width: 40rem) {
   .part-sentence {
     margin-inline: auto;
     text-wrap: balance;

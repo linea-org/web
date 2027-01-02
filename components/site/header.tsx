@@ -11,6 +11,7 @@ import { NavIcon } from "@/components/landing/nav-icon";
 import { PLATFORM_URL } from "@/lib/docs";
 import { NAV, type NavMenu, type NavMenuItem } from "@/lib/nav";
 import { GITHUB_URL } from "@/lib/socials";
+import { pictureAt } from "@/lib/picture";
 
 /** The picture of each blog post, by its address. */
 type Covers = Readonly<Record<string, string | undefined>>;
@@ -78,7 +79,7 @@ function Panel({ menu, cover, id, open }: { menu: NavMenu; cover?: string; id: s
         <div className="mt-2 border-t border-(--border) pt-2">
           <Link href={menu.featured.href} data-cta-id="featured" className="scene-quiet flex items-center gap-3 rounded-lg p-2.5">
             <span className={`scene-chip relative grid h-9 shrink-0 place-items-center overflow-hidden rounded-md ${cover ? "w-[3.75rem]" : "w-9"}`}>
-              {cover ? <Image src={cover} alt="" fill sizes="128px" className="object-cover" /> : <NavIcon name="blog" className="size-4" />}
+              {cover ? <Image src={pictureAt(cover, 256)} alt="" fill sizes="128px" className="object-cover" /> : <NavIcon name="blog" className="size-4" />}
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm leading-5 font-medium text-(--foreground)">{menu.featured.title}</span>

@@ -15,11 +15,11 @@ import "./scene.css";
 const review = WHOLE.bars[2].step;
 
 /** One window: a graph, a run of it underneath, and what the run kept of one step. */
-export function RuntimeScene() {
+export function RuntimeScene({ placement = "runtime_run" }: { placement?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLDivElement>(null);
   const drawCursor = useCursor(box, cursor, RUNTIME_CURSOR);
-  const { layers, root, paused, player } = useScene({ placement: "runtime_run", length: RUNTIME_MS, parts: RUNTIME_PARTS, at: runtimeAt, onFrame: drawCursor });
+  const { layers, root, paused, player } = useScene({ placement, length: RUNTIME_MS, parts: RUNTIME_PARTS, at: runtimeAt, onFrame: drawCursor });
   return (
     <div ref={root}>
       <div inert aria-hidden className="scene-demo fit">

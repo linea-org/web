@@ -8,8 +8,8 @@ import { useScene } from "@/components/scene/use-scene";
 import { AppWindow } from "@/components/scene/window";
 
 /** One wide window: the run's whole page, while the worker that runs it stops and another one takes over. */
-export default function Crash() {
-  const { layers, root, paused, player } = useScene({ placement: "home_crash", length: CRASH_MS, parts: CRASH_PARTS, at: crashAt });
+export default function Crash({ placement = "home_crash" }: { placement?: string }) {
+  const { layers, root, paused, player } = useScene({ placement, length: CRASH_MS, parts: CRASH_PARTS, at: crashAt });
   return (
     <div ref={root}>
       <div inert aria-hidden className="scene-demo fit crash-fit">

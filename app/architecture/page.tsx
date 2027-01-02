@@ -54,7 +54,7 @@ export default async function ArchitecturePage() {
             name="crash"
             says="A worker stops in the middle of the run’s third step, Review change. About a minute later another worker takes the run over, keeps the two finished steps, starts Review change again and finishes the run."
           >
-            <Crash />
+            <Crash placement="architecture_crash" />
           </Demo>
         </section>
 

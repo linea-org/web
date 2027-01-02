@@ -1,4 +1,5 @@
 import { getImageProps } from "next/image";
+import { pictureAt } from "@/lib/picture";
 import { SHOT_SIZE } from "@/lib/shots";
 
 export type ShotTone = "neutral" | "warm" | "cool";
@@ -35,7 +36,7 @@ export function PlatformShot({
   className?: string;
 }) {
   const { props } = getImageProps({
-    src,
+    src: pictureAt(src, 1920),
     alt,
     width,
     height,

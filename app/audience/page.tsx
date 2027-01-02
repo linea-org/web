@@ -71,7 +71,7 @@ export default async function AudiencePage() {
               name="runtime"
               says="Linea’s builder shows a workflow as a graph: Start, Load team rules, Review change, Post comment. A pull request starts a run of it. The run’s steps appear under the graph as they finish, and opening Review change shows the input it received and the review it wrote."
             >
-              <RuntimeScene />
+              <RuntimeScene placement="audience_runtime" />
             </Demo>
           </div>
           <ul data-arrive="" className="who audience-three part-in">
