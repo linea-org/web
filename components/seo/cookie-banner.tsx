@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { GA_ID, onLiveHost } from "@/lib/analytics";
 import {
@@ -14,11 +13,10 @@ import {
 
 const subscribeNothing = () => () => {};
 
-/** There is something to consent to only where Google Analytics would load: a measurement ID, on getlinea.app, outside /preview. */
+/** There is something to consent to only where Google Analytics would load: a measurement ID, on getlinea.app. */
 function useAnalyticsActive(): boolean {
   const live = useSyncExternalStore(subscribeNothing, onLiveHost, () => false);
-  const preview = usePathname().startsWith("/preview");
-  return Boolean(GA_ID) && live && !preview;
+  return Boolean(GA_ID) && live;
 }
 
 const BUTTON =

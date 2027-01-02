@@ -14,7 +14,7 @@
  *   view_pricing    {}
  *   outbound_click  { destination, location }
  *   cta_click       { cta_id, placement, destination }  every link and button, with the part of the page it was in, and a demo's play and pause
- *   newsletter_submit  { placement }                    the preview page's newsletter form was sent; never the address
+ *   newsletter_submit  { placement }                    a page's newsletter form was sent; never the address
  *   newsletter_success { placement }                    and the address was added
  *
  * A waitlist or GitHub link sends cta_click as well as its own event, so never add the two up.

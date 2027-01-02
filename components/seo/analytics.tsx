@@ -34,7 +34,7 @@ function GoogleAnalyticsSwitch({ enabled }: { enabled: boolean }) {
 }
 
 /**
- * Site analytics. Skipped on the Sanity Studio so editors do not count as traffic, and on design previews. Vercel Web Analytics
+ * Site analytics. Skipped on the Sanity Studio so editors do not count as traffic. Vercel Web Analytics
  * is cookieless and always on. Google Analytics sets cookies, so it loads only on getlinea.app (localhost
  * and preview builds stay out of the numbers) and only after the visitor accepts it in the cookie banner.
  */
@@ -44,7 +44,7 @@ export function SiteAnalytics() {
   const consent = useSyncExternalStore(subscribeConsent, consentSnapshot, () => "unset");
   const granted = consent.startsWith("granted");
 
-  if (pathname.startsWith("/studio") || pathname.startsWith("/preview")) {
+  if (pathname.startsWith("/studio")) {
     return null;
   }
 

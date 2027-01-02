@@ -20,7 +20,7 @@ export default async function BlogPage() {
   const { top, list, pages } = blogPage(posts, 1)!;
 
   return (
-    <SiteChrome cta={false}>
+    <SiteChrome>
       <main>
         <PageHero
           eyebrow="Blog"

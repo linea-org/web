@@ -6,7 +6,7 @@ import { SiteChrome } from "@/components/landing/site-chrome";
 /** A later page of the blog, or a page of one topic: a short top, then the list. */
 export function ListPage({ title, ...catalog }: { title: string } & ComponentProps<typeof BlogCatalog>) {
   return (
-    <SiteChrome cta={false}>
+    <SiteChrome>
       <main>
         <PageHero eyebrow="Blog" title={title}>
           <div data-cta-placement="blog_list">

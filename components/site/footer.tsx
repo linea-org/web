@@ -45,7 +45,7 @@ const COLUMNS: readonly { title: string; links: readonly { href: string; label: 
 const LINK = "foot-link inline-flex min-h-10 items-center gap-1.5 text-[15px]";
 
 /**
- * The preview page's footer: the near ledge of the closing picture. The cat sits on it under the closing words, and
+ * The site's footer: the near ledge of the closing picture. The cat sits on it under the closing words, and
  * its front goes down into the dark that the links, and the name in the rock, stand on.
  */
 export function SceneFooter() {
