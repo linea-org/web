@@ -4,6 +4,7 @@ import { PageHero, Section } from "@/components/landing/section";
 import { SiteChrome } from "@/components/landing/site-chrome";
 import { HEADING_GAP } from "@/components/landing/ui";
 import { listPosts } from "@/lib/blog";
+import { blogPage } from "@/lib/blog-pages";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -16,8 +17,7 @@ export const metadata = pageMeta({
 
 export default async function BlogPage() {
   const posts = await listPosts();
-  const featured = posts.slice(0, 3);
-  const rest = posts.slice(3);
+  const { top, list, pages } = blogPage(posts, 1)!;
 
   return (
     <SiteChrome cta={false}>
@@ -27,13 +27,13 @@ export default async function BlogPage() {
           title="From the Linea team."
           lead="Notes on the host, the checkpoint, and the loop after a failure."
         >
-          <LatestPosts posts={featured} />
+          <LatestPosts posts={top} />
         </PageHero>
-        {rest.length > 0 ? (
+        {list.length > 0 ? (
           <Section id="latest">
             <h2 className="text-center font-serif text-4xl tracking-tight sm:text-5xl">Read the latest</h2>
-            <div className={HEADING_GAP}>
-              <BlogCatalog posts={rest} />
+            <div data-cta-placement="blog_list" className={HEADING_GAP}>
+              <BlogCatalog posts={posts} list={list} page={1} pages={pages} heading="h3" />
             </div>
           </Section>
         ) : null}

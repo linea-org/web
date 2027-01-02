@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
         destination: "https://www.getlinea.app/:path*",
         permanent: true,
       },
+      // The blog's first page, and a topic's, have no number.
+      { source: "/blog/page/1", destination: "/blog", permanent: true },
+      { source: "/blog/topic/:topic/page/1", destination: "/blog/topic/:topic", permanent: true },
       {
         source: "/docs",
         destination: "https://docs.getlinea.app",

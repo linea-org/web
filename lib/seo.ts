@@ -23,6 +23,7 @@ export function pageMeta({
   fullTitle,
   description,
   path,
+  imagePath = path,
   type = "website",
   index = true,
 }: {
@@ -35,11 +36,13 @@ export function pageMeta({
   fullTitle?: string;
   description: string;
   path: string;
+  /** The page whose share image to use, when this one has none of its own. */
+  imagePath?: string;
   type?: "website" | "article";
   index?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
-  const image = ogImageUrl(path);
+  const image = ogImageUrl(imagePath);
   const shareTitle = socialTitle(fullTitle ?? title);
 
   return {

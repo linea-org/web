@@ -12,7 +12,6 @@ import { DOCS_URL } from "@/lib/docs";
 import { faqsFor } from "@/lib/faq";
 import { pageMeta } from "@/lib/seo";
 import { Pieces, Wait } from "./diagram";
-import "@/components/scene/scene.css";
 import "./page.css";
 
 export const metadata = pageMeta({

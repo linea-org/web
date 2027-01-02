@@ -5,7 +5,7 @@ import { SWIPE_ITEM, SWIPE_ROW } from "@/components/landing/ui";
 import { formatPostDate, type BlogMeta } from "@/lib/blog-meta";
 
 /** The newest posts, as cards with their pictures. */
-export function LatestPosts({ posts }: { posts: BlogMeta[] }) {
+export function LatestPosts({ posts }: { posts: readonly BlogMeta[] }) {
   return (
     <div className={SWIPE_ROW}>
       {posts.map((post) => (
