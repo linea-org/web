@@ -10,24 +10,6 @@ export function Frame({ children }: { children: ReactNode }) {
   );
 }
 
-export function Band({
-  children,
-  wash = false,
-  grain = false,
-  rule = true,
-  className = "",
-}: {
-  children: ReactNode;
-  wash?: boolean;
-  grain?: boolean;
-  rule?: boolean;
-  className?: string;
-}) {
-  return (
-    <div
-      className={`${rule ? "border-b border-white/10" : ""} relative ${wash ? "lp-wash" : ""} ${wash || grain ? "lp-grain" : ""} ${className}`}
-    >
-      {children}
-    </div>
-  );
+export function Band({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <div className={`relative ${className}`}>{children}</div>;
 }

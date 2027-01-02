@@ -266,7 +266,7 @@ function PhoneMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) 
 }
 
 /**
- * The preview's own header. At the top of the page it has no surface. Once the page scrolls it becomes a bar with one,
+ * The site's header. At the top of the page it has no surface. Once the page scrolls it becomes a bar with one,
  * and when the page's waitlist button has gone, the same button appears here. Nothing in it changes size, so nothing shifts.
  */
 export function SceneHeader({ search, covers }: { search: ReactNode; covers: Covers }) {
