@@ -1,5 +1,7 @@
 import { PostCards } from "@/components/blog/post-card";
 import { CodeBlock } from "@/components/product/code-block";
+import { Choice, Code, Field, NodePanel } from "@/components/product/node-panel";
+import { Screen, Tile, Tiles } from "@/components/product/tiles";
 import { Demo } from "@/components/scene/room";
 import { RuntimeScene } from "@/components/scene/runtime-scene";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -11,10 +13,11 @@ import { Waitlist } from "@/components/site/waitlist";
 import { HEADING, Words } from "@/components/site/words";
 import { faqsFor } from "@/lib/faq";
 import { getProduct } from "@/lib/product";
-import { RUNTIME_GRAPH, WHO_DOES_WHAT } from "@/lib/runtime-page";
+import { RUNTIME_GRAPH } from "@/lib/runtime-page";
 import { reading } from "@/lib/reading";
 import { breadcrumbGraph } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
+import { RunList } from "./run-list";
 
 const product = getProduct("runtime");
 
@@ -23,6 +26,16 @@ export const metadata = pageMeta({
   description: product.description,
   path: product.href,
 });
+
+const TRIGGERS = ["Manual", "Schedule", "Webhook", "API"] as const;
+
+const RETRY = `{
+  "maxAttempts": 3,
+  "backoff": {
+    "type": "exponential",
+    "delayMs": 500
+  }
+}`;
 
 /** What a runtime is, one run of it from graph to record, who does what, and the graph itself. */
 export default async function RuntimePage() {
@@ -54,18 +67,49 @@ export default async function RuntimePage() {
         <section data-cta-placement="runtime_compare" className="part">
           <div className="part-in column">
             <Words title="You write the agent. Linea runs it.">
-              Keep your prompts, models, tools and business logic. These are the parts you no longer build or operate.
+              Keep your prompts, models, tools and business logic. We operate the workers: if one stops, another takes over, and finished steps stay finished.
             </Words>
           </div>
-          <ul data-arrive="" className="who part-in">
-            {WHO_DOES_WHAT.map(({ what, own, linea }) => (
-              <li key={what}>
-                <h3 className="font-serif">{what}</h3>
-                <p>{linea}</p>
-                <small>Instead of {own}</small>
-              </li>
-            ))}
-          </ul>
+          <Tiles shape="bottom">
+            <Tile
+              tone="rust"
+              title="Start it your way"
+              line="By hand, on a schedule, by webhook or from your app."
+              says={`The Start step’s settings. Its trigger is a choice of ${TRIGGERS.join(", ")}.`}
+            >
+              <Screen>
+                <NodePanel title="Start">
+                  <Field label="Trigger">
+                    <Choice among={TRIGGERS}>Webhook</Choice>
+                  </Field>
+                </NodePanel>
+              </Screen>
+            </Tile>
+            <Tile
+              tone="sky"
+              title="Retry a failed call"
+              line="Set it on the step. You write no retry code."
+              says="The Post comment step’s settings. Its retry policy allows three attempts, each after a longer wait."
+            >
+              <Screen>
+                <NodePanel title="Post comment">
+                  <Field label="Retry policy" info>
+                    <Code>{RETRY}</Code>
+                  </Field>
+                </NodePanel>
+              </Screen>
+            </Tile>
+            <Tile
+              tone="sand"
+              title="See every run"
+              line="Open one for each step’s input, output, tokens and cost."
+              says="A list of runs of Review pull requests, each with its status, trigger, duration, cost and time. One is paused: it waits for a person to approve."
+            >
+              <Screen>
+                <RunList />
+              </Screen>
+            </Tile>
+          </Tiles>
         </section>
 
         <section data-cta-placement="runtime_graph" className="part part-in column">
@@ -81,7 +125,7 @@ export default async function RuntimePage() {
           <div data-arrive="" className="part-head">
             <h2 className={HEADING}>Questions</h2>
           </div>
-          <Questions items={faqsFor("What is Linea?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
+          <Questions items={faqsFor("What is Linea?", "What happens to a run when a worker stops?", "Is this a workflow-automation tool?", "How is this different from LangGraph?")} />
         </section>
 
         {posts.length > 0 ? (

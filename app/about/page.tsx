@@ -23,18 +23,9 @@ export const metadata = pageMeta({
 });
 
 const BELIEFS = [
-  {
-    title: "We execute the graph",
-    copy: "We do not only observe it. Because Linea runs the workflow, it holds the checkpoint, the signal, and the case you freeze from a failure.",
-  },
-  {
-    title: "The fix loop is on the host",
-    copy: "Replay the failing step against the input it saw, then publish a version. The suite checks the fix.",
-  },
-  {
-    title: "One versioned graph",
-    copy: "Every publish freezes the graph as a version. The host runs that exact version, so what you reviewed is what runs.",
-  },
+  { drawing: "checkpoint", title: "We execute the graph", copy: "Linea runs the workflow, so it holds the checkpoint." },
+  { drawing: "toolbox", title: "The fix loop is on the host", copy: "Replay the failing step, publish, and let the suite check the fix." },
+  { drawing: "versions", title: "One versioned graph", copy: "The version you reviewed is the version that runs." },
 ] as const;
 
 /** Who makes Linea, what they hold to, and what they ship. */
@@ -58,24 +49,26 @@ export default async function AboutPage() {
           </div>
         </div>
 
-        <section id="company" data-ga-location="about_company" className="part part-in column">
-          <Words title="Linea Labs is a small team." href="/careers" link="Careers">
-            We build what production agents need: durable execution, memory, human approval, and a fix loop that sits on the same data model.
-          </Words>
-        </section>
-
         <section id="beliefs" className="part">
           <div data-arrive="" className="part-head part-in column">
             <h2 className={HEADING}>Three things we will not trade away.</h2>
           </div>
-          <ul data-arrive="" className="who part-in">
-            {BELIEFS.map(({ title, copy }) => (
+          <ul data-arrive="" className="about-beliefs part-in">
+            {BELIEFS.map(({ drawing, title, copy }) => (
               <li key={title}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/linea/drawings/${drawing}.svg`} alt="" width={160} height={160} loading="lazy" decoding="async" draggable={false} />
                 <h3 className="font-serif">{title}</h3>
                 <p>{copy}</p>
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="company" data-ga-location="about_company" className="part part-in column">
+          <Words title="Linea Labs is a small team." href="/careers" link="Careers">
+            We build what production agents need: durable execution, memory, human approval, and a fix loop that sits on the same data model.
+          </Words>
         </section>
 
         <section id="product" data-ga-location="about_product" className="part part-in">

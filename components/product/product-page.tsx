@@ -15,7 +15,7 @@ import { breadcrumbGraph } from "@/lib/schema";
 
 type Section = { title: string; copy: string; href: string; link: string };
 
-/** A part of Linea on a page of its own: what it is, a real screen of it at work, what it does for you, its data, and where to go on. */
+/** A part of Linea on a page of its own: what it is, a real screen of it at work, three close looks at it, its data, and where to go on. */
 export async function ProductPage({
   product,
   says,
@@ -29,7 +29,7 @@ export async function ProductPage({
   product: Product;
   says: string;
   demo: ReactNode;
-  notes: Section & { items: readonly { what: string; linea: string; small: string }[] };
+  notes: Section & { /** Three tiles. */ tiles: ReactNode };
   example: Section & { code: string };
   questions: string[];
   /** Whose posts to show under "Read more". */
@@ -59,15 +59,7 @@ export async function ProductPage({
               {notes.copy}
             </Words>
           </div>
-          <ul data-arrive="" className="who part-in">
-            {notes.items.map(({ what, linea, small }) => (
-              <li key={what}>
-                <h3 className="font-serif">{what}</h3>
-                <p>{linea}</p>
-                <small>{small}</small>
-              </li>
-            ))}
-          </ul>
+          {notes.tiles}
         </section>
 
         <section data-cta-placement={`${slug}_example`} data-ga-location={`${slug}_example`} className="part part-in column">

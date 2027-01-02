@@ -973,46 +973,6 @@
   }
 }
 
-/* What Linea does, and what it is instead of: short notes side by side, each on its own line down the page. */
-.who {
-  display: grid;
-  gap: 2rem;
-  margin-top: 2.5rem;
-}
-
-.who > li {
-  padding-left: 1.25rem;
-  border-left: 1px solid var(--border);
-}
-
-.who h3 {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-}
-
-.who p {
-  margin-top: 0.625rem;
-  color: var(--scene-sentence);
-  font-size: 1.0625rem;
-  line-height: 1.55;
-}
-
-.who small {
-  display: block;
-  margin-top: 0.625rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-
-@media (min-width: 40rem) {
-  .who {
-    grid-template-columns: 1fr 1fr;
-    gap: 2.75rem 2rem;
-  }
-}
-
 /* A page's last word, under the canyon's sky. */
 .next-step {
   position: relative;
@@ -1084,11 +1044,6 @@
 
   .page .part {
     margin-top: 9rem;
-  }
-
-  .who {
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: 3.5rem;
   }
 
   .next-step {

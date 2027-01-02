@@ -22,12 +22,6 @@ export const metadata = pageMeta({
   path: "/audience",
 });
 
-const FIT = [
-  { title: "Draw it, publish it, run it", copy: "Each published version is the exact graph the host runs, and your app starts runs through the API." },
-  { title: "Bring the agent logic", copy: "Prompts, tools and business logic stay yours. Linea runs the graph and holds the checkpoint." },
-  { title: "Publish into the fix loop", copy: "Replay a failing step, freeze the case, publish again, and check what used to pass still does." },
-] as const;
-
 /** Who should look elsewhere, as llms.txt says it, each with the comparison that explains it. */
 const NOT_FOR = [
   {
@@ -64,7 +58,7 @@ export default async function AudiencePage() {
 
         <section data-cta-placement="audience_fit" className="part">
           <div className="part-in">
-            <Words title="Keep the logic. Give us the host.">Linea is the control plane under the agent, not a rewrite of it.</Words>
+            <Words title="Keep the logic. Give us the host.">Prompts, tools and business logic stay yours. Linea runs each version exactly as you published it, and your app starts the runs through the API.</Words>
             <Demo
               name="runtime"
               says="Linea’s builder shows a workflow as a graph: Start, Load team rules, Review change, Post comment. A pull request starts a run of it. The run’s steps appear under the graph as they finish, and opening Review change shows the input it received and the review it wrote."
@@ -72,14 +66,6 @@ export default async function AudiencePage() {
               <RuntimeScene placement="audience_runtime" />
             </Demo>
           </div>
-          <ul data-arrive="" className="who audience-three part-in">
-            {FIT.map(({ title, copy }) => (
-              <li key={title}>
-                <h3 className="font-serif">{title}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section data-cta-placement="audience_not" data-ga-location="audience_not" className="part part-in column">

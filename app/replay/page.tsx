@@ -1,8 +1,13 @@
 import { ProductPage } from "@/components/product/product-page";
+import { StepOutput, Tile, Tiles } from "@/components/product/tiles";
 import { ReplayScene } from "@/components/scene/replay-scene";
 import { Demo } from "@/components/scene/room";
+import { FIRST, REPLAYED, RIGHT_REVIEW, WRONG_REVIEW } from "@/components/scene/runs";
+import { FIXED_PROMPT } from "@/components/scene/story";
 import { getProduct } from "@/lib/product";
 import { pageMeta } from "@/lib/seo";
+import { ChangeIt } from "./change-it";
+import "./page.css";
 
 const product = getProduct("replay");
 
@@ -11,15 +16,6 @@ export const metadata = pageMeta({
   description: product.description,
   path: product.href,
 });
-
-const NOTES = [
-  { what: "What runs", linea: "Only the step you choose", small: "Instead of every step again" },
-  { what: "Its input", linea: "Exactly what it received, with the memory and tool results it had then", small: "Instead of new context from a new run" },
-  { what: "The steps before it", linea: "Kept as they were", small: "Instead of repeating finished work" },
-  { what: "What you can change", linea: "The step’s prompt, model or configuration", small: "Instead of a new deploy" },
-  { what: "The result", linea: "A new output to compare with the original", small: "Instead of two runs that started differently" },
-  { what: "After the fix", linea: "Keep the step as a regression case", small: "Instead of finding the same mistake again" },
-] as const;
 
 const SAVED_INPUT = `{
   "nodeId": "review_change",
@@ -48,10 +44,36 @@ export default function ReplayPage() {
       }
       notes={{
         title: "Fix one step. Keep the rest.",
-        copy: "Replay works on a finished run. Run the whole workflow again to test it end to end, and replay a step to get that step right.",
+        copy: "Replay takes one step of a finished run and runs only that step again, with the input, memory and tool results it had then.",
         href: "/runtime",
         link: "See the runtime behind it",
-        items: NOTES,
+        tiles: (
+          <Tiles shape="top">
+            <Tile
+              tone="sky"
+              title="Keep what is done"
+              line="The steps before it stay as they were."
+              says="Two finished steps of the run and what they returned: Start has the pull request and its change, and Load team rules has the rule it found."
+            >
+              <StepOutput line={FIRST} id="start" className="tile-side replay-start phone-none" />
+              <StepOutput line={FIRST} id="load" />
+            </Tile>
+            <Tile
+              tone="sand"
+              title="Change the step"
+              line="Its prompt, model or configuration. No deploy."
+              says={`The step’s configuration, open for editing. Its prompt now says: ${FIXED_PROMPT} Under it are two buttons: Run replay, and Add to regression suite.`}
+            >
+              <ChangeIt />
+            </Tile>
+            <Tile tone="rust" title="Compare the answers" line="Same input, new answer." says={`The step’s first answer: ${WRONG_REVIEW} Its replay’s answer: ${RIGHT_REVIEW}`}>
+              <div className="replay-answers">
+                <StepOutput line={REPLAYED} id="review" />
+                <StepOutput line={REPLAYED} id="replay" />
+              </div>
+            </Tile>
+          </Tiles>
+        ),
       }}
       example={{
         title: "It starts from what was saved.",
@@ -60,7 +82,7 @@ export default function ReplayPage() {
         link: "Why replay needs the checkpoint",
         code: SAVED_INPUT,
       }}
-      questions={["What is step-level replay?", "How is this different from LangGraph?", "How is this different from n8n or Zapier?"]}
+      questions={["What is step-level replay?", "What happens after the fix?", "How is this different from LangGraph?", "How is this different from n8n or Zapier?"]}
       read="replay"
       last="Fix the step, not the whole run."
     />

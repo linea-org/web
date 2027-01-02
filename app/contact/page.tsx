@@ -17,10 +17,11 @@ export const metadata = pageMeta({
   path: "/contact",
 });
 
-const ABOUT = [
-  { title: "Questions", copy: "Linea, how the runtime works, or whether it fits the agent you are building." },
-  { title: "Early access", copy: "What is and is not available today." },
-  { title: "Press", copy: "Press, partnerships and speaking requests." },
+const BEFORE = [
+  {
+    title: "Security",
+    copy: "Put “Security” in the subject, and say what you found and how to reproduce it. Please keep the details private until we have had a chance to respond.",
+  },
   {
     title: "Privacy",
     copy: (
@@ -28,10 +29,6 @@ const ABOUT = [
         The <TextLink href="/privacy">privacy policy</TextLink> says what we hold and how to ask us to change or delete it.
       </>
     ),
-  },
-  {
-    title: "Security",
-    copy: "Put “Security” in the subject, and say what you found and how to reproduce it. Please keep the details private until we have had a chance to respond.",
   },
   {
     title: "Careers",
@@ -50,7 +47,7 @@ const ELSEWHERE = [
   { href: LINKEDIN_URL, title: "LinkedIn" },
 ] as const;
 
-/** One address, what to write to it about, and where else we are. */
+/** One address, what to know before writing to it, and where else we are. */
 export default function ContactPage() {
   return (
     <SitePage page="contact">
@@ -70,22 +67,23 @@ export default function ContactPage() {
                 {CONTACT_EMAIL}
               </a>
             </p>
-            <p className="contact-note">We do not publish a postal address or a phone number yet.</p>
+            <p className="contact-note">Ask about Linea, early access, press, partnerships or speaking.</p>
           </div>
         </section>
 
-        <section id="what-to-write-to-us-about" data-ga-location="contact_about" className="part">
-          <div data-arrive="" className="part-head part-in column">
-            <h2 className={HEADING}>What to write to us about</h2>
+        <section id="before-you-write" data-ga-location="contact_about" className="part part-in column">
+          <div data-arrive="" className="part-head">
+            <h2 className={HEADING}>Before you write</h2>
           </div>
-          <ul data-arrive="" className="who part-in">
-            {ABOUT.map(({ title, copy }) => (
-              <li key={title}>
-                <h3 className="font-serif">{title}</h3>
-                <p>{copy}</p>
-              </li>
+          <dl data-arrive="" className="contact-lines">
+            {BEFORE.map(({ title, copy }) => (
+              <div key={title}>
+                <dt className="font-serif">{title}</dt>
+                <dd>{copy}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
+          <p className="contact-post">We do not publish a postal address or a phone number yet.</p>
         </section>
 
         <section id="elsewhere" data-ga-location="contact_elsewhere" className="part part-in column">

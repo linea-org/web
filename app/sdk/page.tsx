@@ -24,12 +24,6 @@ export const metadata = pageMeta({
   path: "/sdk",
 });
 
-const HANDOFF = [
-  { title: "Name the workflow", copy: "The host runs the version an admin bound to the Environment, so the graph you reviewed is the graph that runs." },
-  { title: "Pass the input", copy: "Send the data the first step reads. Prompts, tools and edges stay on the host." },
-  { title: "Read the record", copy: "Get each step’s input and output: the same record you see in the console." },
-] as const;
-
 const RIGHTS = [
   { what: "Start a run", key: true },
   { what: "Read every step", key: true },
@@ -82,29 +76,15 @@ export default async function SdkPage() {
           </div>
         </div>
 
-        <section data-cta-placement="sdk_handoff" className="part">
-          <div className="part-in column">
-            <Words title="Three things cross between your app and the host.">Your app holds a key and a workflow’s ID. The graph itself stays with Linea.</Words>
-          </div>
-          <ol data-arrive="" className="who sdk-three part-in">
-            {HANDOFF.map(({ title, copy }) => (
-              <li key={title}>
-                <h3 className="font-serif">{title}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <section data-cta-placement="sdk_record" className="part part-in column">
-          <Words title="Every step comes back with what it saw.">Here is one step of a run that reviews pull requests, without its IDs and times.</Words>
+          <Words title="Every step comes back with what it saw.">It is the same record you see in the console. Here is one step of a run that reviews pull requests, without its IDs and times.</Words>
           <div data-arrive="" className="mt-9">
             <CodeBlock code={STEP_RECORD} lang="json" />
           </div>
         </section>
 
         <section data-cta-placement="sdk_rights" className="part part-in column">
-          <Words title="Your app starts the run. An admin publishes the graph.">A server key can prepare a version, but only a signed-in admin can make it live.</Words>
+          <Words title="Your app starts the run. An admin publishes the graph.">Your app holds a key and a workflow’s ID. Prompts, tools and edges stay with Linea, which runs the version an admin bound to the Environment.</Words>
           <table data-arrive="" className="sdk-rights">
             <thead>
               <tr>

@@ -61,10 +61,3 @@
     font-size: 1.0625rem;
   }
 }
-
-/* Three notes, so a tablet has them side by side too. */
-@media (min-width: 48rem) {
-  .who.sdk-three {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
