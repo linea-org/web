@@ -4,9 +4,9 @@ import { BADGE } from "@/components/scene/console";
 import { Icon } from "@/components/scene/icon";
 import { RUNS, type Run } from "@/components/scene/runs";
 
-/** As the app lists them: the newest first, and a run that has not ended has no duration yet. */
+/** As the app lists them: the newest first, and a run that waits for a person has no duration yet. */
 const ROWS: readonly { run: Run; status: keyof typeof BADGE; ran?: string }[] = [
-  { run: RUNS.approval, status: "Paused", ran: "Running…" },
+  { run: RUNS.approval, status: "Paused", ran: "" },
   { run: RUNS.crash, status: "Succeeded", ran: "1m08s" },
   { run: RUNS.whole, status: "Succeeded" },
   { run: RUNS.first, status: "Succeeded" },
